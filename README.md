@@ -8,114 +8,311 @@ app_port: 7860
 pinned: false
 ---
 
+<div align="center">
+
 # StartupLens — Autonomous AI Co-Pilot for Market Validation
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://startup-lens-ten.vercel.app)
-[![Tech Stack](https://img.shields.io/badge/Stack-FastAPI%20%7C%20LangGraph%20%7C%20ChromaDB%20%7C%20Gemini%202.5%20Flash%20%7C%20React-blue?style=for-the-badge)](https://github.com/sumithshetty2005/StartupLens)
+**Venture Intelligence & Autonomous Market Validation Engineering Specification**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?style=flat-square&logo=vercel)](https://startup-lens-ten.vercel.app)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-Google_Drive-4285F4?style=flat-square&logo=googledrive&logoColor=white)](https://drive.google.com/drive/u/0/folders/1Fiobl0-W6ajw6asrBZznjJ7qF0629BAj)
+[![Stack](https://img.shields.io/badge/Stack-FastAPI_%7C_LangGraph_%7C_ChromaDB_%26_Qdrant_%7C_Gemini_2.5_%7C_React-009688?style=flat-square)](https://github.com/sumithshetty2005/StartupLens)
+[![RAG Engine](https://img.shields.io/badge/RAG_Engine-Hybrid_Dense_%2B_BM25_%2B_Cross--Encoder_CRAG-6366F1?style=flat-square)](https://github.com/sumithshetty2005/StartupLens)
+
+<br/>
+
+[![01 UI Showcase](https://img.shields.io/badge/01_UI_Showcase-1E293B?style=flat-square)](#product-interface-showcase)
+[![02 System HLD](https://img.shields.io/badge/02_System_HLD-1E293B?style=flat-square)](#high-level-design-hld)
+[![03 System LLD](https://img.shields.io/badge/03_System_LLD-1E293B?style=flat-square)](#low-level-design-lld)
+[![04 Capabilities](https://img.shields.io/badge/04_Capabilities-1E293B?style=flat-square)](#core-capabilities-and-multi-agent-architecture)
+[![05 Math Models](https://img.shields.io/badge/05_Math_Models-1E293B?style=flat-square)](#mathematical-formulation-and-scoring-logic)
+[![06 Setup & Deploy](https://img.shields.io/badge/06_Setup_%26_Deploy-1E293B?style=flat-square)](#local-installation-and-setup)
+
+<br/>
+<br/>
 
 StartupLens is an autonomous venture intelligence and market validation co-pilot engineered to transform raw startup hypotheses into rigorous, data-grounded investment memos in seconds. By orchestrating multi-agent reasoning, real-time web grounding, and corrective retrieval over historical startup post-mortems, the platform enables founders and venture evaluators to de-risk capital allocation before building.
+
+</div>
 
 ---
 
 ## Product Interface Showcase
 
-<table width="100%">
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/landing-hero.png" alt="StartupLens Landing Interface & 3D Simulation" style="max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb;" />
-      <br />
-      <em><b>Figure 1:</b> Interactive Landing Interface & 3D Autonomous Simulation Scene</em>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/dashboard-input.png" alt="Startup Hypothesis & Market Targeting Configuration" style="max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb;" />
-      <br />
-      <em><b>Figure 2:</b> Startup Hypothesis Input, Sector Specification & Geographic Market Targeting</em>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/realtime-agent-execution.png" alt="Real-Time Proactive Agent Execution & Vector Retrieval Monitor" style="max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb;" />
-      <br />
-      <em><b>Figure 3:</b> Real-Time Multi-Agent Grounding, Crawling & Vector Store Retrieval Monitor</em>
-    </td>
-    <td width="50%" align="center">
-      <img src="docs/screenshots/validation-report.png" alt="Synthesized Venture Intelligence Report & Market Sizing" style="max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb;" />
-      <br />
-      <em><b>Figure 4:</b> Synthesized Viability Score, Whitespace Opportunity & TAM/SAM/SOM Sizing</em>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="docs/screenshots/landing-hero.png" width="100%" alt="StartupLens Landing Interface & 3D Autonomous Simulation"/>
+  <br/>
+  <sub><b>Figure 1:</b> Interactive Landing Interface with 3D Autonomous Simulation Scene and Direct Market Diagnostic Entry</sub>
+</div>
+
+<br/>
+
+<img align="left" width="55%" src="docs/screenshots/dashboard-input.png" alt="Startup Hypothesis & Market Targeting Configuration"/>
+
+### Hypothesis Formulation & Territorial Market Scoping
+- **Structured Parameter Ingestion:** Ingests raw startup thesis narratives, multi-sector industry classifications (`Fintech`, `Health Care`, `Retail Trade`, `EdTech`), and targeted geographic territory bounds (`Global`, `US`, `India`, `EU`).
+- **Flexible Guest & Authenticated Profiles:** Operates with zero friction in guest mode or connects to Supabase Auth to persist historical analyses, pin findings, and audit investment intelligence runs.
+- **Pre-Flight Input Normalization:** Sanitizes prompt vectors, executes regex boundary sanitization, and prepares dual concurrent payload dispatches to the FastAPI gateway.
+
+<br clear="both"/>
 
 ---
 
-## System Architecture
+<img align="right" width="55%" src="docs/screenshots/realtime-agent-execution.png" alt="Real-Time Proactive Agent Execution & Vector Retrieval Monitor"/>
 
-StartupLens deploys a decoupled, microservice-aligned architecture separating interactive presentation, gateway routing and caching, multi-agent reasoning, and corrective hybrid vector retrieval:
+### Real-Time Autonomous Agent Execution & Retrieval Monitor
+- **Live Grounding Telemetry:** Streams real-time sub-agent execution progress as the Web Researcher activates Google Search grounding tools to gather active competitor metrics and market shifts.
+- **Dual Vector Space Matching:** Concurrently executes dense semantic similarity scans across Qdrant and ChromaDB vector collections populated with curated failure post-mortems.
+- **Transparent Audit Trail:** Provides complete visibility into active API key rotation sequences, query variation generation, and cross-encoder relevance reranking milestones.
+
+<br clear="both"/>
+
+---
+
+<img align="left" width="55%" src="docs/screenshots/validation-report.png" alt="Synthesized Venture Intelligence Report & Market Sizing"/>
+
+### Synthesized Venture Intelligence & Viability Scoring
+- **Composite Viability Metric:** Computes an algorithmic 0–100 viability score synthesized across market density, entry barriers, capital intensity, and timing factors.
+- **Whitespace Opportunity Discovery:** Pinpoints defensible market gaps and unserved buyer segments overlooked by dominant incumbents.
+- **Algorithmic Market Sizing:** Calculates empirical TAM, SAM, and SOM financial metrics with multi-currency conversion (`USD`, `INR`, `EUR`, `GBP`) and methodological confidence ratings.
+
+<br clear="both"/>
+
+---
+
+## High-Level Design (HLD)
+
+StartupLens decouples interactive presentation, gateway routing, multi-agent reasoning, and corrective hybrid vector retrieval into distinct, resilient architectural tiers:
 
 ```mermaid
-flowchart TB
-    subgraph ClientTier["Presentation & Client Tier"]
-        Client["React 18 + TypeScript Client<br/>(Vite • Tailwind CSS • Recharts)"]
-        CanvasUI["Interactive Graph Canvas<br/>& Radar Visualizer"]
-        AuthModule["Supabase Authentication<br/>& Cloud History Persistence"]
-        Client <--> CanvasUI
-        Client <--> AuthModule
+flowchart LR
+    subgraph ClientTier["Client Tier (Vercel Edge SPA)"]
+        UI["React 18 + Vite SPA<br/>(Tailwind CSS • Lucide Icons)"]
+        Canvas["Interactive Visual Canvas<br/>& Radar Engine"]
+        Auth["Supabase Authentication<br/>& Session Store"]
+        UI <--> Canvas
+        UI <--> Auth
     end
 
-    subgraph GatewayTier["API Gateway & Distributed Caching Tier"]
-        Gateway["FastAPI Gateway / Reverse Proxy<br/>(REST Endpoints: /analyze • /api/failed-startups)"]
-        CacheStore[("Redis / FakeRedis Cache<br/>(MD5 Hash-Keyed • 24h TTL)")]
-        KeyRotator["Dynamic Key Rotation Engine<br/>(Round-Robin Multi-Tenant Failover)"]
-        Gateway <--> CacheStore
-        Gateway --> KeyRotator
+    subgraph GatewayTier["Gateway & Caching Tier (Hugging Face Spaces :7860)"]
+        Gateway["FastAPI Gateway Controller<br/>(/analyze • /api/failed-startups)"]
+        Cache[("Redis / FakeRedis Cache<br/>(MD5 Hash-Keyed • 24h TTL)")]
+        Rotator["Multi-Key Shifter Engine<br/>(Round-Robin Gemini Rotation)"]
+        Gateway <--> Cache
+        Gateway --> Rotator
     end
 
-    subgraph AgentTier["LangGraph Multi-Agent Orchestration Engine"]
-        Orchestrator["Master Analyst & Orchestration Node<br/>(Thesis Decomposition & KPI Synthesis)"]
-        WebAgent["Web Researcher Agent<br/>(Live Market Grounding & Competitor Intelligence)"]
-        DebateEngine["Adversarial Investment Boardroom<br/>(Bull Agent vs. Bear Agent vs. Venture Judge)"]
-        EconomicsNode["Unit Economics & Market Sizing Node<br/>(TAM / SAM / SOM & Financial Projections)"]
-
-        Orchestrator --> WebAgent
-        Orchestrator --> DebateEngine
-        Orchestrator --> EconomicsNode
+    subgraph AgentTier["Multi-Agent Orchestration Tier (LangGraph)"]
+        MasterNode["Master Analyst & Orchestrator Node<br/>(Thesis Deconstruction & Metric Synthesis)"]
+        WebNode["Web Researcher Agent<br/>(Live Google Search Grounding)"]
+        DebateNode["Adversarial Investment Boardroom<br/>(Bull Agent • Bear Agent • Judge Agent)"]
+        EconNode["Unit Economics & Market Sizing Node<br/>(TAM / SAM / SOM Calculation)"]
+        MasterNode --> WebNode
+        MasterNode --> DebateNode
+        MasterNode --> EconNode
     end
 
-    subgraph RetrievalTier["Corrective RAG (CRAG) & Vector Intelligence Tier"]
-        QueryExpander["Query Expansion Subsystem<br/>(Semantic Tri-Variation Generation)"]
-        VectorDB[("ChromaDB / Qdrant Vector Store<br/>(Dense Embeddings: BAAI/bge-base-en-v1.5)")]
-        BM25Engine["BM25 Lexical Keyword Engine<br/>(Sparse TF-IDF Post-Mortem Index)"]
-        RerankerNode["Cross-Encoder Reranker<br/>(ms-marco-MiniLM-L-6-v2)"]
-        ConfidenceCheck{"Confidence Evaluator<br/>(Hybrid Score >= 0.35?)"}
-        WebFallbackEngine["Agentic Web Fallback Engine<br/>(DuckDuckGo Live Search)"]
-        RiskClusterEngine["Risk Graph & Taxonomy Synthesizer<br/>(Categorical Mortality Clustering)"]
+    subgraph RAGTier["Corrective RAG (CRAG) Tier"]
+        QueryExp["Query Expansion Node<br/>(Tri-Variation Generator)"]
+        VectorDB[("ChromaDB & Qdrant Collections<br/>BAAI/bge-base-en-v1.5 (768d)")]
+        BM25["BM25 Lexical Keyword Engine<br/>(Sparse TF-IDF Post-Mortem Index)"]
+        Rerank["Cross-Encoder Reranker<br/>ms-marco-MiniLM-L-6-v2"]
+        Gate{"Confidence Evaluator<br/>Score_hybrid >= 0.35?"}
+        Fallback["Agentic Web Fallback<br/>(DuckDuckGo Live Search)"]
+        RiskClust["Risk Taxonomy Synthesizer<br/>(Cluster Distribution Engine)"]
 
-        QueryExpander --> VectorDB
-        QueryExpander --> BM25Engine
-        VectorDB --> RerankerNode
-        BM25Engine --> RerankerNode
-        RerankerNode --> ConfidenceCheck
-        ConfidenceCheck -- "Low Confidence (< 0.35)" --> WebFallbackEngine
-        ConfidenceCheck -- "High Confidence (>= 0.35)" --> RiskClusterEngine
-        WebFallbackEngine --> RiskClusterEngine
+        QueryExp --> VectorDB
+        QueryExp --> BM25
+        VectorDB --> Rerank
+        BM25 --> Rerank
+        Rerank --> Gate
+        Gate -- "Low (< 0.35)" --> Fallback
+        Gate -- "High (>= 0.35)" --> RiskClust
+        Fallback --> RiskClust
     end
 
-    subgraph ModelTier["AI Synthesis & Inference Tier"]
-        GeminiFlash["Google Gemini 2.5 Flash<br/>(Primary Reasoning & Google Search Grounding)"]
-        GroqQwen["Groq / Qwen 2.5/3.8 & GPT-OSS-120B<br/>(High-Throughput Post-Mortem Synthesis)"]
+    subgraph FoundationTier["Foundation Model Inference Tier"]
+        Gemini["Google Gemini 2.5 Flash<br/>(Native Search Grounding & Reasoning)"]
+        Groq["Groq Cloud / Qwen 3.8 & GPT-OSS-120B<br/>(High-Throughput Post-Mortem Synthesis)"]
     end
 
-    Client -->|"POST /analyze"| Gateway
-    Client -->|"POST /api/failed-startups"| Gateway
-    KeyRotator --> Orchestrator
-    Gateway --> QueryExpander
-    WebAgent <-->|"Grounding APIs"| GeminiFlash
-    DebateEngine <--> GeminiFlash
-    EconomicsNode <--> GeminiFlash
-    RiskClusterEngine --> GroqQwen
-    GroqQwen --> Gateway
-    GeminiFlash --> Gateway
+    UI -->|"Concurrent POST /analyze"| Gateway
+    UI -->|"Concurrent POST /api/failed-startups"| Gateway
+    Rotator --> MasterNode
+    Gateway --> QueryExp
+    WebNode <-->|"Grounding Calls"| Gemini
+    DebateNode <--> Gemini
+    EconNode <--> Gemini
+    RiskClust --> Groq
+    Groq --> Gateway
+    Gemini --> Gateway
 ```
+
+### Architectural Decision Records (ADRs)
+
+- **ADR-001: Corrective RAG (CRAG) Confidence-Gated Web Fallback (`Score_hybrid < 0.35`)**
+  - *Context:* Historical startup failure datasets cannot cover emerging micro-niches or hyper-recent market events. Relying purely on local vector retrieval produces sparse or hallucinated context for novel business models.
+  - *Decision:* Implemented a tri-part hybrid scoring algorithm ($0.30 \cdot S_{\text{vector}} + 0.20 \cdot S_{\text{BM25}} + 0.50 \cdot S_{\text{cross-encoder}}$). When composite confidence falls below `0.35`, the engine flags the retrieval as **Low Confidence** and activates `DuckDuckGo` web fallback search, dynamically fusing web crawler signals with local records prior to LLM synthesis.
+  - *Consequences:* Eliminates dead-end failure queries for novel business models while protecting vector cache integrity for established industry sectors.
+
+- **ADR-002: Multi-Tenant API Key Rotation & Cross-Vendor LLM Failover**
+  - *Context:* High-concurrency analysis workloads encounter strict per-minute quota limits on free-tier foundation model APIs (`429 Too Many Requests`).
+  - *Decision:* Developed an automatic round-robin key shifter in `src/server.py` supporting comma-separated `GOOGLE_API_KEYS`. If all Gemini keys encounter exhaustion or service unavailability (`503`), the gateway automatically fails over to Groq (`qwen/qwen3.8-27b`) or `openai/gpt-oss-120b`.
+  - *Consequences:* Provides enterprise-grade resilience, prevents request drops during traffic spikes, and ensures uninterrupted demo usability.
+
+- **ADR-003: MD5-Keyed Semantic Memo Caching with 24-Hour TTL**
+  - *Context:* Re-running identical market validation queries generates redundant LLM grounding calls, increasing external latency and API costs.
+  - *Decision:* Deployed `RedisCacheManager` with deterministic MD5 hashing over normalized tuples (`idea:industry:geo_market`). In offline or fallback modes, it automatically routes through an in-memory `fakeredis` dict cache without requiring architectural changes.
+  - *Consequences:* Delivers sub-millisecond memo retrieval for cached analyses and guarantees consistent 24-hour cache invalidation.
+
+---
+
+## Low-Level Design (LLD)
+
+### 1. Corrective RAG & Multi-Agent Execution State Machine
+
+The following state machine illustrates the exact execution transitions implemented across `src/agents/agent.py`, `src/rag/retriever.py`, and `src/server.py`:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: Awaiting Request
+    Idle --> Ingestion: POST /analyze & POST /api/failed-startups
+    
+    state Ingestion {
+        [*] --> CheckCache
+        CheckCache --> CacheHit: MD5 Key Exists in Redis
+        CheckCache --> ParallelFork: Cache Miss
+    }
+    
+    CacheHit --> [*]: Return 200 OK (Sub-Millisecond)
+    
+    state ParallelFork {
+        [*] --> LangGraphPipeline: Branch A (/analyze)
+        [*] --> CRAGPipeline: Branch B (/api/failed-startups)
+        
+        state LangGraphPipeline {
+            [*] --> DeconstructThesis: Master Analyst
+            DeconstructThesis --> LiveWebGrounding: Web Researcher (Gemini 2.5)
+            LiveWebGrounding --> AdversarialDebate: Bull vs Bear Agent
+            AdversarialDebate --> AdjudicateVerdict: Venture Judge Agent (Verdict & Confidence)
+            AdjudicateVerdict --> FinancialProjections: TAM/SAM/SOM & Unit Economics
+            FinancialProjections --> [*]
+        }
+        
+        state CRAGPipeline {
+            [*] --> QueryUnderstanding: Extract Canonical Concept
+            QueryUnderstanding --> QueryExpansion: Generate 3 Semantic Variations
+            QueryExpansion --> HybridSearch: Dense Qdrant + Sparse BM25
+            HybridSearch --> CrossEncoderRerank: ms-marco-MiniLM-L-6-v2 (Top-5)
+            CrossEncoderRerank --> ConfidenceGate: Compute Score_hybrid
+            
+            state ConfidenceGate <<choice>>
+            ConfidenceGate --> LocalSynthesis: Score_hybrid >= 0.35 (High/Med)
+            ConfidenceGate --> WebFallback: Score_hybrid < 0.35 (Low)
+            
+            WebFallback --> LiveSearchScrape: DuckDuckGo DDGS Execution
+            LiveSearchScrape --> ContextEnrichment: Merge Web Signals + Local Corpus
+            ContextEnrichment --> PostMortemSynthesis: Groq / Qwen 3.8 LLM
+            LocalSynthesis --> PostMortemSynthesis: Groq / Qwen 3.8 LLM
+            
+            PostMortemSynthesis --> RiskTaxonomyClustering: Cluster Failure Modes
+            RiskTaxonomyClustering --> ContrarianSynthesis: Consensus vs Reality Take
+            ContrarianSynthesis --> [*]
+        }
+    }
+    
+    ParallelFork --> Aggregation: Both Branches Completed
+    
+    state Aggregation {
+        [*] --> ValidateSchema: Pydantic & JSON Sanitize
+        ValidateSchema --> AutoHealJSON: Repair Missing Brackets / Control Chars
+        AutoHealJSON --> PopulateCache: Write to Redis (TTL 86400s)
+        PopulateCache --> [*]
+    }
+    
+    Aggregation --> Idle: Dispatch Unified JSON Payload to Client
+```
+
+### 2. Analytical Data & Vector Schema Model
+
+The data layer models relationships between raw post-mortem datasets (`data/CSV`), enriched structured records (`data/startup_knowledge_base.json`), dense vector payloads (`data/qdrant`), and synthesized investment memos:
+
+```mermaid
+erDiagram
+    STARTUP_RECORD {
+        string name PK "Startup Name"
+        string sector "Industry Classification"
+        string years_of_operation "Operational Timeline"
+        string what_they_did "Product & Value Proposition"
+        string cash_burned "Capital Raised / Burned"
+        string failure_analysis "Root Cause of Mortality"
+        string learnings "Key Takeaway for Founders"
+        string source "Origin Dataset File"
+    }
+
+    VECTOR_PAYLOAD {
+        string point_id PK "UUID"
+        float768 vector "BAAI/bge-base-en-v1.5 Embedding"
+        string page_content "Narrative Dense Document"
+        json metadata "Enriched Metadata Dictionary"
+    }
+
+    ANALYSIS_MEMO {
+        string memo_id PK "MD5 Hash (idea:industry:geo)"
+        string idea "Startup Thesis Text"
+        string industry "Target Sector"
+        string geographic_market "Target Market"
+        int viability_score "Composite Viability (0-100)"
+        datetime created_at "Generation Timestamp"
+        int cache_ttl "Expiration (86400s)"
+    }
+
+    RESEARCH_DATA {
+        string memo_id FK "Foreign Key to Memo"
+        json competitors "Top 3 Competitor Landscape"
+        string opportunity "Whitespace Discovery"
+        json market_trends "Key Industry Trends"
+        json market_sizing "TAM, SAM, SOM Financial Projections"
+    }
+
+    STRATEGY_DATA {
+        string memo_id FK "Foreign Key to Memo"
+        json roadmap "3-Phase Execution Strategy"
+        json business_models "Monetization Frameworks"
+        json user_acquisition "Go-To-Market Channels"
+        json financials "Unit Economics & Break-Even"
+        json swot "SWOT Strategic Matrix"
+        json investment_debate "Bull, Bear & Judge Verdict"
+    }
+
+    RISK_GRAPH {
+        string memo_id FK "Foreign Key to Memo"
+        int cluster_funding "Funding & Cash Burn %"
+        int cluster_pmf "Product-Market Fit %"
+        int cluster_competition "Competitor Saturation %"
+        int cluster_scaling "Premature Scaling %"
+        int cluster_regulation "Legal & Compliance %"
+    }
+
+    STARTUP_RECORD ||--|| VECTOR_PAYLOAD : "ingested into"
+    ANALYSIS_MEMO ||--|| RESEARCH_DATA : "contains"
+    ANALYSIS_MEMO ||--|| STRATEGY_DATA : "generates"
+    ANALYSIS_MEMO ||--|| RISK_GRAPH : "synthesizes"
+```
+
+### 3. Component & REST API Contract Matrix
+
+| Component / Route | Implementation File | Input Parameters & Signature | Output Structure & Contract | SLA / Resiliency Policy |
+| :--- | :--- | :--- | :--- | :--- |
+| **`POST /analyze`** | `src/server.py` | `{idea, industry, geographic_market, custom_api_key}` | Structured JSON: `research` (Competitors, TAM/SAM/SOM), `strategy` (Viability Score, Roadmap, Boardroom Debate). | Sub-millisecond on Redis cache hit; 20–35s on cold LLM generation with multi-key round-robin failover. |
+| **`POST /api/failed-startups`** | `src/server.py` | `{query, custom_api_key}` | Structured JSON: `startups` (Top 3 failed peers), `summary`, `confidence_level`, `risk_graph`, `synthesis` (Contrarian take). | 15–25s SLA; automated fallback to DuckDuckGo search if hybrid confidence score < 0.35. |
+| **`GET /`** | `src/server.py` | None | `{"status": "StartupLens Flask API is running"}` | Immediate health-check ping for Docker and Hugging Face container probes. |
+| **`create_agent_graph()`** | `src/agents/agent.py` | `(target_model_name, target_api_key)` | `NativeAgentWrapper(client, model_name, config)` with Google Search Grounding tool enabled. | Enforces `gemini-2.5-flash` with zero-temperature structured JSON generation. |
+| **`get_failed_startups_info()`** | `src/rag/retriever.py` | `(query: str, groq_api_key: str)` | Enriched failure dictionary matching `FailedStartupResponse` Pydantic model. | Automated defensive resource management with mandatory `finally: local_client.close()`. |
+| **`CrossEncoderReranker.rerank()`**| `src/rag/reranker.py` | `(query: str, documents: list, top_k=5)` | List of tuples `(sigmoid_score, doc)` sorted descending by cross-encoder relevance. | CPU-optimized local inference with batch prediction over `[query, doc.page_content]` pairs. |
+| **`load_documents_from_csvs()`** | `src/rag/ingestion.py` | None (reads `data/CSV/` & `data/startup_knowledge_base.json`) | Enriched LangChain `Document` list with standardized schema and deduplicated startup keys. | Executed during offline index builds; outputs dense vector payloads to Qdrant storage. |
+
+### 4. End-to-End Multi-Agent & Vector Retrieval Sequence
 
 <details>
 <summary><b>View Detailed Multi-Agent & Vector Retrieval Flow</b></summary>
@@ -261,7 +458,7 @@ StartupLens/
 │   └── startup_knowledge_base.json       # Structured knowledge base records
 ├── docs/                                 # Documentation & media assets
 │   ├── images/                           # System and workflow diagrams
-│   └── screenshots/                      # UI interface capture assets (.gitkeep)
+│   └── screenshots/                      # Framed UI screenshots (landing, input, execution, report)
 ├── frontend/                             # React SPA client application
 │   ├── public/                           # Static favicon, logos, and icons
 │   ├── src/                              # TypeScript application logic
