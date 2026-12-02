@@ -15,20 +15,53 @@ from duckduckgo_search import DDGS
 
 from src.rag.config import (
     QDRANT_DIR,
-    GENERATOR_MODEL_NAME,
     TOP_K_RETRIEVE,
     TOP_K_RERANK,
     CONFIDENCE_THRESHOLD
 )
 from src.rag.embeddings import get_embeddings
 from src.rag.reranker import CrossEncoderReranker
+from src.agents.agent import groq_primary_model_name, groq_secondary_model_name
 
 # In-memory query cache
 QUERY_CACHE = {}
 
-# Load environment variables
-load_dotenv()
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+# Load environment variables without replacing platform-provided secrets.
+load_dotenv(override=False)
+
+GROQ_PRIMARY_MODEL = groq_primary_model_name
+GROQ_SECONDARY_MODEL = groq_secondary_model_name
+
+def _is_groq_key_or_quota_error(error):
+    message = str(error).upper()
+    return any(term in message for term in ("401", "429", "RATE LIMIT", "QUOTA", "INVALID_API_KEY", "RESOURCE_EXHAUSTED"))
+
+def invoke_groq(prompt, groq_key, values=None, temperature=0.0):
+    """Invoke configured Groq models, using Qwen if GPT-OSS is rate limited."""
+    if not groq_key:
+        raise ValueError("A Groq API key is required")
+    models = [GROQ_PRIMARY_MODEL, GROQ_SECONDARY_MODEL]
+    last_error = None
+    for model in models:
+        try:
+            options = {"temperature": temperature, "model_name": model, "groq_api_key": groq_key}
+            if model == GROQ_PRIMARY_MODEL:
+                options["max_tokens"] = 65536
+            if model == GROQ_SECONDARY_MODEL:
+                options["reasoning_format"] = "hidden"
+            llm = ChatGroq(**options)
+            if isinstance(prompt, str):
+                return llm.invoke(prompt)
+            return (prompt | llm).invoke(values or {})
+        except Exception as error:
+            last_error = error
+            message = str(error).upper()
+            is_model_limit = any(term in message for term in ("429", "RATE LIMIT", "TPM", "TOKENS PER MINUTE", "RESOURCE_EXHAUSTED"))
+            if model == GROQ_PRIMARY_MODEL and is_model_limit:
+                print(f"Groq {model} rate-limited; trying {GROQ_SECONDARY_MODEL}.")
+                continue
+            raise
+    raise last_error
 
 try:
     embeddings_model = get_embeddings()
@@ -184,7 +217,6 @@ def understand_query(query: str, groq_key: str) -> dict:
         return QUERY_CACHE[query_hash]
         
     print(f"--> [Cache Miss] Extracting structured query metadata for: '{query[:50]}...'")
-    llm = ChatGroq(temperature=0.0, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     
     prompt = PromptTemplate(
         template="You are an expert business analyst. Analyze this startup idea query and extract query metadata.\n"
@@ -202,9 +234,8 @@ def understand_query(query: str, groq_key: str) -> dict:
         input_variables=["query"]
     )
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({"query": query})
+        res = invoke_groq(prompt, groq_key, {"query": query}, temperature=0.0)
         parsed = robust_parse_json(res.content)
         required_keys = ["industry", "business_model", "core_product", "keywords", "synonyms", "canonical_concept"]
         for k in required_keys:
@@ -216,6 +247,8 @@ def understand_query(query: str, groq_key: str) -> dict:
         return parsed
     except Exception as e:
         print(f"Query understanding failed: {e}")
+        if _is_groq_key_or_quota_error(e):
+            raise
         fallback = {
             "industry": "Unknown",
             "business_model": "Unknown",
@@ -234,7 +267,6 @@ def get_query_expansion(query: str, metadata: dict, groq_key: str) -> list[str]:
     if query_hash in QUERY_CACHE:
         return QUERY_CACHE[query_hash]
         
-    llm = ChatGroq(temperature=0.1, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     
     prompt = PromptTemplate(
         template="You are a search query engineering assistant. Given a startup idea and its analyzed metadata, "
@@ -260,16 +292,15 @@ def get_query_expansion(query: str, metadata: dict, groq_key: str) -> list[str]:
         input_variables=["query", "industry", "business_model", "keywords", "synonyms", "canonical"]
     )
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({
+        res = invoke_groq(prompt, groq_key, {
             "query": query,
             "industry": metadata.get("industry", ""),
             "business_model": metadata.get("business_model", ""),
             "keywords": ", ".join(metadata.get("keywords", [])),
             "synonyms": ", ".join(metadata.get("synonyms", [])),
             "canonical": metadata.get("canonical_concept", "")
-        })
+        }, temperature=0.1)
         parsed = robust_parse_json(res.content)
         variations = []
         for key in ["semantic", "keyword", "synonym", "canonical"]:
@@ -281,6 +312,8 @@ def get_query_expansion(query: str, metadata: dict, groq_key: str) -> list[str]:
         return unique_vars
     except Exception as e:
         print(f"Query expansion failed: {e}")
+        if _is_groq_key_or_quota_error(e):
+            raise
         canonical = metadata.get("canonical_concept", "")
         keywords = metadata.get("keywords", [])
         fallback = [query]
@@ -402,7 +435,6 @@ def web_fallback_search(query: str, groq_key: str, metadata: dict = None, local_
     except Exception as e:
         print(f"DuckDuckGo search failed: {e}")
 
-    llm = ChatGroq(temperature=0, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     
     context_str = "\n\n".join([
         f"Title: {item['title']}\nSnippet: {item['snippet']}\nSource: {item['href']}"
@@ -428,11 +460,12 @@ def web_fallback_search(query: str, groq_key: str, metadata: dict = None, local_
         input_variables=["query", "context"]
     )
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({"query": query, "context": context_str})
+        res = invoke_groq(prompt, groq_key, {"query": query, "context": context_str}, temperature=0)
         return robust_parse_json(res.content)
     except Exception as e:
+        if _is_groq_key_or_quota_error(e):
+            raise
         return {
             "startups": [],
             "summary": f"Low retrieval confidence and web fallback search failed. Error: {str(e)}"
@@ -441,7 +474,6 @@ def web_fallback_search(query: str, groq_key: str, metadata: dict = None, local_
 def generate_similarity_explanations(query: str, startups: list, groq_key: str) -> list:
     if not startups:
         return []
-    llm = ChatGroq(temperature=0.0, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     prompt = PromptTemplate(
         template="Compare the user's startup idea against the following failed startups. "
                  "For each startup, calculate a similarity percentage (0-100) based on domain/product match, "
@@ -467,19 +499,19 @@ def generate_similarity_explanations(query: str, startups: list, groq_key: str) 
         for s in startups
     ])
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({"query": query, "startups_data": startups_data})
+        res = invoke_groq(prompt, groq_key, {"query": query, "startups_data": startups_data}, temperature=0.0)
         parsed = robust_parse_json(res.content)
         return parsed.get("explanations", [])
     except Exception as e:
         print(f"Failed to generate similarity explanations: {e}")
+        if _is_groq_key_or_quota_error(e):
+            raise
         return []
 
 def extract_failure_clusters(startups: list, groq_key: str) -> dict:
     if not startups:
         return {"clusters": {"Funding": 30, "PMF": 30, "Competition": 20, "Scaling": 10, "Regulation": 10}, "summary": "No data available."}
-    llm = ChatGroq(temperature=0.0, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     prompt = PromptTemplate(
         template="Analyze the failure reasons for the following failed startups. "
                  "Categorize/cluster their reasons into exactly these 6 buckets, assigning a percentage value to each based on prevalence. "
@@ -506,9 +538,8 @@ def extract_failure_clusters(startups: list, groq_key: str) -> dict:
         for s in startups
     ])
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({"startups_data": startups_data})
+        res = invoke_groq(prompt, groq_key, {"startups_data": startups_data}, temperature=0.0)
         parsed = robust_parse_json(res.content)
         # Ensure sum is exactly 100
         clusters = parsed.get("clusters", {})
@@ -524,17 +555,19 @@ def extract_failure_clusters(startups: list, groq_key: str) -> dict:
         return parsed
     except Exception as e:
         print(f"Failed to extract failure clusters: {e}")
+        if _is_groq_key_or_quota_error(e):
+            raise
         return {
             "clusters": {"Funding": 40, "PMF": 30, "Competition": 15, "Scaling": 10, "Regulation": 5},
             "summary": "Typical failure patterns are dominated by Funding/Cash issues and Product-Market Fit constraints."
         }
 
-def get_failed_startups_info(query: str, groq_api_key: str):
+def get_failed_startups_info(query: str, groq_api_key):
     start_time = time.time()
     local_client = None
     local_vectorstore = None
     try:
-        groq_api_key = groq_api_key.strip() if groq_api_key else ""
+        groq_api_key = groq_api_key.strip() if isinstance(groq_api_key, str) else groq_api_key
         if not groq_api_key:
             return {"startups": [], "summary": "API Key is required to run RAG pipeline."}
 
@@ -543,7 +576,7 @@ def get_failed_startups_info(query: str, groq_api_key: str):
             local_vectorstore = QdrantVectorStore(
                 client=local_client,
                 collection_name="failed_startups",
-                embeddings=embeddings_model
+                embedding=embeddings_model
             )
         except Exception as e:
             print(f"--> [Qdrant Error] Failed to initialize Qdrant local client inside query: {e}")
@@ -730,12 +763,11 @@ def get_failed_startups_info(query: str, groq_api_key: str):
             context_str = "\n---\n".join([
                 f"- Name: {s['name']}\n- Why They Failed: {s['failure_analysis']}" for s in output_startups
             ])
-            llm = ChatGroq(temperature=0, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_api_key)
             prompt = PromptTemplate(
                 template="Summarize typical failure reasons for a startup in the '{query}' space based strictly on these local examples:\n{context}\nOutput summary in 2 sentences:",
                 input_variables=["query", "context"]
             )
-            summary = (prompt | llm).invoke({"query": query, "context": context_str}).content.strip()
+            summary = invoke_groq(prompt, groq_api_key, {"query": query, "context": context_str}, temperature=0).content.strip()
 
         elif confidence_level == "Medium":
             fallback_reason = "Score is Medium (0.40 - 0.69). Enriched with Web sources."
@@ -826,6 +858,8 @@ def get_failed_startups_info(query: str, groq_api_key: str):
     except Exception as e:
         import traceback
         traceback.print_exc()
+        if _is_groq_key_or_quota_error(e):
+            return {"_groq_retryable_error": str(e)}
         return {
             "startups": [],
             "summary": f"Data processing error: {str(e)}.",
@@ -856,7 +890,6 @@ def get_failed_startups_info(query: str, groq_api_key: str):
                 print(f"--> [Qdrant Error] Failed to release directory lock: {close_e}")
 
 def synthesize_failure_intelligence(query: str, startups: list, local_references: list, groq_key: str) -> dict:
-    llm = ChatGroq(temperature=0.2, model_name=GENERATOR_MODEL_NAME, groq_api_key=groq_key)
     prompt = PromptTemplate(
         template="You are a principal startup investment analyst. "
                  "Perform a final synthesized failure intelligence analysis for a new startup concept:\n"
@@ -891,13 +924,12 @@ def synthesize_failure_intelligence(query: str, startups: list, local_references
         for s in local_references
     ])
     
-    chain = prompt | llm
     try:
-        res = chain.invoke({
+        res = invoke_groq(prompt, groq_key, {
             "query": query,
             "startups_data": startups_data,
             "references_data": references_data
-        })
+        }, temperature=0.2)
         parsed = robust_parse_json(res.content)
         
         default_synthesis = {
@@ -943,6 +975,8 @@ def synthesize_failure_intelligence(query: str, startups: list, local_references
         return parsed
     except Exception as e:
         print(f"Synthesis failed: {e}")
+        if _is_groq_key_or_quota_error(e):
+            raise
         return {
             "competitor_summary": "Data unavailable due to synthesis error.",
             "historical_failure_patterns": "Data unavailable.",

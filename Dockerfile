@@ -15,6 +15,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY data/ ./data/
 
+# Cache the embedding and reranking models in the image so Space startup does
+# not need to reach Hugging Face Hub.
+RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; SentenceTransformer('BAAI/bge-base-en-v1.5'); CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')"
+
 # Expose the port Hugging Face Spaces expects
 EXPOSE 7860
 

@@ -8,6 +8,8 @@ api_key = os.getenv("GOOGLE_API_KEY")
 
 model_primary_name = "gemini-2.5-flash"
 model_fallback_name = "gemini-2.5-flash"
+groq_primary_model_name = "openai/gpt-oss-120b"
+groq_secondary_model_name = "qwen/qwen3.8-27b"
 
 class NativeAgentWrapper:
     def __init__(self, client, model_name, config):

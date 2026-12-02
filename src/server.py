@@ -8,7 +8,7 @@ import fakeredis
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
-load_dotenv(override=True)
+load_dotenv(override=False)
 from src.agents.agent import (
     create_agent_graph, 
     run_agent,
@@ -49,7 +49,7 @@ class RedisCacheManager:
         key = self._get_key(idea, industry, geo_market)
         try:
             serialized = json.dumps(value)
-            self.client.setex(key, ttl_seconds, serialized)
+            self.client.set(key, serialized, ex=ttl_seconds)
             print(f"--> [Cache Write] Saved analysis response to cache under key: {key} (TTL: {ttl_seconds}s)")
         except Exception as e:
             print(f"--> [Cache Error] Write failed: {e}")
@@ -67,7 +67,7 @@ def health_check():
 @app.route('/analyze', methods=['POST'])
 def analyze():
     # Hot-reload environment variables on every request so manual server restarts are unnecessary
-    load_dotenv(override=True)
+    load_dotenv(override=False)
     
     data = request.json
     if not data:
@@ -81,7 +81,7 @@ def analyze():
     
     # Check cache hit
     cached_result = cache_manager.get(idea, industry, geographic_market)
-    if cached_result:
+    if cached_result and not _contains_error_placeholder(cached_result):
         return jsonify(cached_result)
         
     print(f"\n=== Starting KPI Analysis for: {idea} ({industry}) in market: {geographic_market} ===")
@@ -184,7 +184,7 @@ def analyze():
                  
     # If all Gemini keys failed due to exhaustion or invalidity, trigger fallback
     if not json_response and last_error_msg and any(term in last_error_msg.upper() for term in ["QUOTA", "LIMIT", "EXHAUSTED", "INVALID", "UNAVAILABLE", "503", "429", "API KEY"]):
-         print("    -> All Gemini keys exhausted or unavailable! Falling back to Secondary (Groq: qwen/qwen3.8-27b)...")
+         print("    -> All Gemini keys exhausted or unavailable! Falling back to Groq...")
          # Accept comma-separated keys in either variable. GROQ_API_KEYS is the
          # preferred name; GROQ_API_KEY remains supported for existing installs.
          groq_key_setting = os.environ.get("GROQ_API_KEYS") or os.environ.get("GROQ_API_KEY", "")
@@ -193,13 +193,12 @@ def analyze():
              print("    -> Missing GROQ_API_KEY for fallback.")
              return jsonify({"error": "API_QUOTA_EXHAUSTED"}), 429
 
-         from langchain_groq import ChatGroq
+         from src.rag.retriever import invoke_groq
          fallback_error = "Groq fallback failed"
          for groq_index, groq_api_key in enumerate(groq_api_keys):
              try:
                  print(f"    -> Trying Groq fallback key {groq_index + 1}/{len(groq_api_keys)}...")
-                 llm = ChatGroq(temperature=0.2, model_name="qwen/qwen3.8-27b", groq_api_key=groq_api_key)
-                 response = llm.invoke(master_prompt)
+                 response = invoke_groq(master_prompt, groq_api_key, temperature=0.2)
                  json_response = response.content
                  print(f"    -> Success on Secondary (Groq key {groq_index + 1}).")
                  break
@@ -217,6 +216,7 @@ def analyze():
     
     research_data = {}
     strategy_data = {}
+    analysis_parsed = False
     
     try:
         if not json_response:
@@ -250,6 +250,7 @@ def analyze():
                 full_data = json.loads(sanitized)
                 research_data = full_data.get('research', {})
                 strategy_data = full_data.get('strategy', {})
+                analysis_parsed = True
             except Exception as e:
                 # If still failing, try loading the raw extracted_json as fallback
                 print(f"Sanitized JSON load failed: {e}. Trying raw extracted JSON...")
@@ -257,6 +258,7 @@ def analyze():
                     full_data = json.loads(extracted_json)
                     research_data = full_data.get('research', {})
                     strategy_data = full_data.get('strategy', {})
+                    analysis_parsed = True
                 except Exception as raw_e:
                     # Attempt auto-healing of missing closing braces/brackets
                     print(f"Raw extracted JSON failed: {raw_e}. Attempting auto-healing missing brackets...")
@@ -270,6 +272,7 @@ def analyze():
                     full_data = json.loads(healed_json)
                     research_data = full_data.get('research', {})
                     strategy_data = full_data.get('strategy', {})
+                    analysis_parsed = True
         else:
             raise ValueError("No valid JSON found in response")
             
@@ -300,7 +303,8 @@ def analyze():
         "research": research_data,
         "strategy": strategy_data
     }
-    cache_manager.set(idea, industry, geographic_market, response_payload)
+    if analysis_parsed and research_data and strategy_data and not _contains_error_placeholder(response_payload):
+        cache_manager.set(idea, industry, geographic_market, response_payload)
     print("\n=== KPI Analysis Complete ===")
     return jsonify(response_payload)
 
@@ -316,8 +320,9 @@ def failed_startups():
     if not query:
         return jsonify({"error": "No 'query' provided in payload"}), 400
         
-    groq_api_key = custom_api_key or os.environ.get("GROQ_API_KEY")
-    if not groq_api_key:
+    groq_key_setting = custom_api_key or os.environ.get("GROQ_API_KEYS") or os.environ.get("GROQ_API_KEY", "")
+    groq_api_keys = [key.strip() for key in groq_key_setting.split(",") if key.strip()]
+    if not groq_api_keys:
         print("Missing GROQ_API_KEY")
         return jsonify({"error": "Missing GROQ_API_KEY. Please provide it in .env or as custom_api_key."}), 401
     
@@ -326,14 +331,30 @@ def failed_startups():
         
         # Check cache
         cached_result = cache_manager.get(f"failed_startups:{query_safe}", "", "")
-        if cached_result:
+        if cached_result and not _contains_error_placeholder(cached_result):
             return jsonify(cached_result)
             
         print(f"\n=== Starting Failed Startups RAG Analysis for: {query_safe[:50]}... ===")
-        result = get_failed_startups_info(query, groq_api_key)
-        
-        # Save cache
-        cache_manager.set(f"failed_startups:{query_safe}", "", "", result)
+        result = None
+        last_error = None
+        for index, groq_api_key in enumerate(groq_api_keys):
+            try:
+                print(f"    -> Trying RAG Groq key {index + 1}/{len(groq_api_keys)}...")
+                result = get_failed_startups_info(query, groq_api_key)
+                if result.get("_groq_retryable_error"):
+                    last_error = result.pop("_groq_retryable_error")
+                    result = None
+                    continue
+                break
+            except Exception as e:
+                last_error = str(e)
+                if not any(term in last_error.upper() for term in ["401", "429", "RATE LIMIT", "QUOTA", "INVALID_API_KEY", "RESOURCE_EXHAUSTED"]):
+                    raise
+        if result is None or result.get("_groq_retryable_error"):
+            return jsonify({"error": "Groq API keys exhausted or invalid", "details": last_error}), 502
+
+        if not _contains_error_placeholder(result):
+            cache_manager.set(f"failed_startups:{query_safe}", "", "", result)
         
         print("    -> RAG Analysis Complete.")
         return jsonify(result)
@@ -343,6 +364,19 @@ def failed_startups():
             traceback.print_exc(file=f)
         print(f"Error in /api/failed-startups: {e}")
         return jsonify({"error": str(e)}), 500
+
+def _contains_error_placeholder(value):
+    if isinstance(value, dict):
+        return any(_contains_error_placeholder(item) for item in value.values())
+    if isinstance(value, list):
+        return any(_contains_error_placeholder(item) for item in value)
+    if isinstance(value, str):
+        lowered = value.lower()
+        return any(marker in lowered for marker in (
+            "data processing error:", "error running synthesis", "data unavailable due to synthesis error",
+            "analysis generated invalid format.", "error parsing results.", "error retrieving consensus view.",
+        ))
+    return False
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 7860))

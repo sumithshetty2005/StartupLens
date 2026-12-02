@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-11-28 20:45:55",
+  "total_evaluated": 2,
+  "overall_metrics": {
+    "average_context_precision": 0.666,
+    "average_context_recall": 0.6,
+    "average_faithfulness": 0.53,
+    "average_answer_relevance": 0.761,
+    "ragas_composite_score": 0.639
+  },
+  "individual_results": [
+    {
+      "id": "TC-01",
+      "industry": "Quick Commerce / Hyperlocal Delivery",
+      "query": "10-minute ultra-fast grocery and essentials delivery with micro-fulfillment dark stores in tier-1 metros",
+      "retrieved_count": 3,
+      "confidence": "Medium",
+      "hybrid_retrieval_score": 0.4333143234560086,
+      "latency_seconds": 41.4,
+      "metrics": {
+        "context_precision": 1.0,
+        "context_recall": 0.2,
+        "faithfulness": 0.507,
+        "answer_relevance": 0.722,
+        "ragas_composite": 0.607
+      },
+      "retrieved_startups": [
+        "Kozmo.com",
+        "Loop Commerce",
+        "Fridge No More"
+      ],
+      "synthesis_summary": "The instant grocery delivery and quick commerce sector, characterized by 10-15 minute delivery times from micro-fulfillment dark stores, has seen numerous failures due to a combination of unsustainable unit economics, high operational costs, and challenging market conditions. \n\n**Fridge No More**, which promised 10-15 minute delivery with no fees or minimums, raised $15 million but ultimately ran out of cash and shut down in March 2022 after acquisition talks failed. Its Russian funding ties also made it vulnerable to geopolitical events. \n\nSimilarly, **Buyk**, a Russian-backed startup offering 15-minute delivery, secured $46 million but filed for bankruptcy in March 2022. Its failure was directly attributed to the interruption of funding due to the Russia-Ukraine conflict. \n\nAustralian quick commerce pioneer **MilkRun** also collapsed in April 2023, despite securing $75 million in early 2022. The founder blamed worsening economic conditions and a global venture capital pullback, highlighting the sector's struggle with profitability as funding dried up. \n\nCommon themes across these failures include razor-thin margins, high operational costs associated with maintaining dark stores and large courier fleets, and consumer unwillingness to pay premiums for speed. Many quick commerce companies burned through massive amounts of capital, often losing money on every order, and were unable to achieve profitability, especially as post-pandemic demand normalized and funding environments tightened."
+    },
+    {
+      "id": "TC-02",
+      "industry": "EdTech / Career Accelerators",
+      "query": "Income Share Agreement (ISA) coding bootcamp with deferred tuition and 1-on-1 mentorship",
+      "retrieved_count": 3,
+      "confidence": "Medium",
+      "hybrid_retrieval_score": 0.6797131091361486,
+      "latency_seconds": 88.69,
+      "metrics": {
+        "context_precision": 0.333,
+        "context_recall": 1.0,
+        "faithfulness": 0.554,
+        "answer_relevance": 0.8,
+        "ragas_composite": 0.672
+      },
+      "retrieved_startups": [
+        "LendLayer",
+        "Codeacademy",
+        "Lambda School (now Bloom Institute of Technology)"
+      ],
+      "synthesis_summary": "This analysis identifies three failed EdTech startups relevant to the Income Share Agreement (ISA) coding bootcamp model. Lambda School, which later rebranded to Bloom Institute of Technology, faced significant challenges and criticisms regarding its ISA model, misleading job placement rates, and curriculum quality. These issues led to regulatory fines and lawsuits, highlighting the importance of transparency, ethical practices, and educational quality in the EdTech space. Prehired, a software sales bootcamp, filed for bankruptcy after aggressive collection practices for its ISAs led to widespread regulatory investigations, preventing it from enrolling new students or collecting on existing agreements. This case underscores the critical need for legal compliance and ethical conduct in managing ISAs. Lastly, Pactero, a platform for managing ISAs, failed due to a lack of market need, demonstrating that initial hype does not equate to genuine product-market fit."
+    }
+  ]
+}
