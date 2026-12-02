@@ -187,20 +187,28 @@ def analyze():
     # If all Gemini keys failed due to exhaustion or invalidity, trigger fallback
     if not json_response and last_error_msg and any(term in last_error_msg.upper() for term in ["QUOTA", "LIMIT", "EXHAUSTED", "INVALID", "UNAVAILABLE", "503", "429", "API KEY"]):
          print("    -> All Gemini keys exhausted or unavailable! Falling back to Secondary (Groq: qwen/qwen3.8-27b)...")
-         groq_api_key = os.environ.get("GROQ_API_KEY")
-         if not groq_api_key:
+         # Accept comma-separated keys in either variable. GROQ_API_KEYS is the
+         # preferred name; GROQ_API_KEY remains supported for existing installs.
+         groq_key_setting = os.environ.get("GROQ_API_KEYS") or os.environ.get("GROQ_API_KEY", "")
+         groq_api_keys = [key.strip() for key in groq_key_setting.split(",") if key.strip()]
+         if not groq_api_keys:
              print("    -> Missing GROQ_API_KEY for fallback.")
              return jsonify({"error": "API_QUOTA_EXHAUSTED"}), 429
-             
-         try:
-             from langchain_groq import ChatGroq
-             llm = ChatGroq(temperature=0.2, model_name="qwen/qwen3.8-27b", groq_api_key=groq_api_key)
-             response = llm.invoke(master_prompt)
-             json_response = response.content
-             print("    -> Success on Secondary (Groq: qwen/qwen3.8-27b).")
-         except Exception as fallback_e:
-             fallback_error = str(fallback_e)
-             print(f"    -> Error on Secondary: {fallback_error}")
+
+         from langchain_groq import ChatGroq
+         fallback_error = "Groq fallback failed"
+         for groq_index, groq_api_key in enumerate(groq_api_keys):
+             try:
+                 print(f"    -> Trying Groq fallback key {groq_index + 1}/{len(groq_api_keys)}...")
+                 llm = ChatGroq(temperature=0.2, model_name="qwen/qwen3.8-27b", groq_api_key=groq_api_key)
+                 response = llm.invoke(master_prompt)
+                 json_response = response.content
+                 print(f"    -> Success on Secondary (Groq key {groq_index + 1}).")
+                 break
+             except Exception as fallback_e:
+                 fallback_error = str(fallback_e)
+                 print(f"    -> Error on Secondary (Groq key {groq_index + 1}): {fallback_error}")
+         if not json_response:
              return jsonify({"error": "Agent Execution Failed", "details": fallback_error}), 500
     elif not json_response:
          return jsonify({"error": "Agent Execution Failed", "details": last_error_msg}), 500

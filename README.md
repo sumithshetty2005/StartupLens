@@ -519,7 +519,7 @@ Configure `.env` with your API credentials:
 # Separate multiple Gemini keys with commas for automated rotation
 GOOGLE_API_KEYS=AIzaSyYourFirstKey...,AIzaSyYourSecondKey...
 GOOGLE_API_KEY=AIzaSyYourFirstKey...
-GROQ_API_KEY=gsk_your_groq_api_key_here
+GROQ_API_KEYS=gsk_your_first_groq_api_key_here,gsk_your_second_groq_api_key_here
 PORT=8000
 ```
 
@@ -596,7 +596,7 @@ docker run -p 7860:7860 --env-file .env startuplens-backend
 
 | Issue / Symptom | Root Cause | Resolution Protocol |
 | :--- | :--- | :--- |
-| `API_QUOTA_EXHAUSTED` (HTTP 429) | Primary Gemini API key exhausted daily request or token quota. | Add multiple Gemini keys separated by commas in `GOOGLE_API_KEYS`. The system automatically shifts to the next key. Ensure `GROQ_API_KEY` is defined for secondary model failover. |
+| `API_QUOTA_EXHAUSTED` (HTTP 429) | Primary Gemini API key exhausted daily request or token quota. | Add multiple Gemini keys separated by commas in `GOOGLE_API_KEYS`. For secondary failover, configure `GROQ_API_KEYS` as comma-separated keys; each is tried in order. `GROQ_API_KEY` remains supported as a legacy/single-key setting. |
 | `Qdrant Local Lock Error` | Previous process retained the directory lock on `data/qdrant/.lock`. | Terminate orphan Python processes or manually remove the lockfile: `rm data/qdrant/.lock`. The retriever includes defensive `finally` lock release logic. |
 | Cold-Start Timeout on Initial Request | Cloud container spun down on free-tier hosting. | Allow 30–50 seconds for the container to reload model weights (`bge-base-en-v1.5` and `ms-marco-MiniLM-L-6-v2`) into memory. All subsequent requests respond immediately. |
 | Missing `GROQ_API_KEY` in RAG endpoint | `/api/failed-startups` requires Groq for fast failure summarization. | Verify `GROQ_API_KEY` is present in `.env` or input a temporary key via the frontend Key Override modal in the Dashboard. |
