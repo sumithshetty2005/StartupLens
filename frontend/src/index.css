@@ -96,6 +96,16 @@
   box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.1);
 }
 
+.dashboard-content .brand-card {
+  padding: 1.75rem;
+}
+
+@media (min-width: 640px) {
+  .dashboard-content .brand-card {
+    padding: 2rem;
+  }
+}
+
 /* Backward compatibility aliases */
 .bain-btn-primary { @apply brand-btn-primary; }
 .bain-btn-secondary { @apply brand-btn-secondary; }

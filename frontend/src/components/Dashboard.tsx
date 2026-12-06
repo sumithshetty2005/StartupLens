@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Activity, Target, AlertTriangle, CheckCircle, ArrowRight, Zap, Users, TrendingUp, DollarSign, Shield, BarChart3, PieChart as PieChartIcon, Layers, Lock, Unlock, Menu, User, RefreshCw, Download, Home, Info, X, Search, BarChart2, Scale, Trash2, Pin, Plus, LogOut, ChevronLeft } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
 import InteractiveCanvas from './InteractiveCanvas';
-import { supabase } from '../lib/supabase';
+import { getAuthHeaders, supabase } from '../lib/supabase';
 
 const colors = {
     bg: 'bg-white text-[#111827]',
@@ -18,7 +18,7 @@ const colors = {
 
 const COLORS = ['#111827', '#4B5563', '#334155', '#C0C0C0', '#9CA3AF', '#F0F0F0'];
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:7860';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 const renderFormattedText = (text: string) => {
     if (!text) return null;
@@ -82,9 +82,15 @@ const renderFormattedText = (text: string) => {
 const renderBoldText = renderFormattedText;
 
 
-const renderSummaryAsBullets = (text: string) => {
-    if (!text) return null;
-    
+const renderSummaryAsBullets = (text: string | string[]) => {
+    if (!text || (Array.isArray(text) && text.length === 0)) return null;
+    if (Array.isArray(text)) {
+        return (
+            <ul className="space-y-2 list-disc pl-5">
+                {text.map((point, index) => <li key={index} className="text-black/85 text-base leading-relaxed font-medium">{renderFormattedText(point)}</li>)}
+            </ul>
+        );
+    }
     let cleanText = text.trim();
     if (cleanText.startsWith('"') && cleanText.endsWith('"')) {
         cleanText = cleanText.substring(1, cleanText.length - 1).trim();
@@ -132,8 +138,9 @@ const currencyRates = {
     GBP: 0.79
 };
 
-const formatCurrency = (valStr: string, targetCurrency: 'USD' | 'INR' | 'EUR' | 'GBP') => {
-    if (!valStr) return '';
+const formatCurrency = (value: unknown, targetCurrency: 'USD' | 'INR' | 'EUR' | 'GBP') => {
+    const valStr = typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
+    if (!valStr) return 'N/A';
     
     // Clean currency symbols from valStr
     let cleanVal = valStr.replace(/[$\u20B9\u20AC\u00A3]/g, '').trim();
@@ -161,6 +168,252 @@ const formatCurrency = (valStr: string, targetCurrency: 'USD' | 'INR' | 'EUR' | 
     return `${symbol}${formattedNum}${suffix}`;
 };
 
+type JsonRecord = Record<string, any>;
+
+const asRecord = (value: unknown): JsonRecord =>
+    value && typeof value === 'object' && !Array.isArray(value) ? value as JsonRecord : {};
+
+const asArray = (value: unknown): any[] => Array.isArray(value) ? value : [];
+
+const asText = (value: unknown, fallback = 'N/A'): string => {
+    if (typeof value === 'string') return value || fallback;
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+    return fallback;
+};
+
+const asNumber = (value: unknown, fallback = 0): number => {
+    const parsed = typeof value === 'number' ? value : Number.parseFloat(String(value ?? ''));
+    return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const failureBullets = (value: unknown): string[] => {
+    const rawValues = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+    return rawValues.flatMap((value) => asText(value, '').split(/(?:\r?\n|(?<=[.!?;])\s+)/))
+        .map((item) => item.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim())
+        .filter((item) => item && !['n/a', 'na', 'none', 'unknown'].includes(item.toLowerCase()));
+};
+
+const splitKpi = (value: unknown, kind: 'break_even' | 'growth_rate') => {
+    const raw = asText(value, 'N/A').trim();
+    if (raw === 'N/A') return { primary: raw, context: '' };
+    if (kind === 'break_even') {
+        const match = raw.match(/(\d+(?:\.\d+)?\s*(?:months?|years?))/i);
+        if (match) return { primary: match[1].replace(/\s+/g, ' '), context: raw.replace(match[0], '').replace(/[()–—,]/g, ' ').replace(/\s+/g, ' ').trim() };
+    } else {
+        const match = raw.match(/(\d+(?:\.\d+)?\s*%)(?:\s*(?:month[- ]over[- ]month|MoM))?/i);
+        if (match) return { primary: `${match[1].replace(/\s+/g, '')} MoM`, context: raw.replace(match[0], '').replace(/[()–—,]/g, ' ').replace(/\s+/g, ' ').trim() };
+    }
+    const [primary, ...context] = raw.split('(');
+    return { primary: primary.trim(), context: context.join('(').replace(/[)]/g, '').trim() };
+};
+
+const normalizeAnalysisData = (value: unknown): JsonRecord => {
+    const root = asRecord(value);
+    const research = asRecord(root.research);
+    const marketSizing = asRecord(research.market_sizing);
+    const strategy = asRecord(root.strategy);
+    const financials = asRecord(strategy.financials);
+    const breakEven = splitKpi(financials.break_even, 'break_even');
+    const growthRate = splitKpi(financials.user_growth_rate, 'growth_rate');
+    const demographics = asRecord(strategy.demographics);
+    const swot = asRecord(strategy.swot);
+    const debate = asRecord(strategy.investment_debate);
+
+    return {
+        ...root,
+        historical_failures: normalizeFailedStartupsData(root.historical_failures),
+        research: {
+            ...research,
+            opportunity: asText(research.opportunity, 'Analysis pending...'),
+            competitors: asArray(research.competitors).map((value) => {
+                const competitor = asRecord(value);
+                return {
+                    ...competitor,
+                    name: asText(competitor.name),
+                    market_share: competitor.market_share ?? 0,
+                    target_audience: asText(competitor.target_audience),
+                    marketing_strategy: asText(competitor.marketing_strategy),
+                };
+            }),
+            market_sizing: {
+                ...marketSizing,
+                tam: asText(marketSizing.tam),
+                sam: asText(marketSizing.sam),
+                som: asText(marketSizing.som),
+                confidence: asText(marketSizing.confidence),
+                explanation: asText(marketSizing.explanation),
+            },
+            market_trends: asArray(research.market_trends).map((item) => asText(item)),
+            market_share_insight: asText(research.market_share_insight),
+        },
+        strategy: {
+            ...strategy,
+            viability_score: asNumber(strategy.viability_score),
+            roadmap: strategy.roadmap ?? [],
+            financials: {
+                ...financials,
+                revenue_per_user: asText(financials.revenue_per_user),
+                min_investment: asText(financials.min_investment),
+                break_even: asText(financials.break_even),
+                user_growth_rate: asText(financials.user_growth_rate),
+                break_even_primary: breakEven.primary,
+                break_even_context: breakEven.context,
+                growth_rate_primary: growthRate.primary,
+                growth_rate_context: growthRate.context,
+            },
+            demographics: {
+                ...demographics,
+                age_groups: asRecord(demographics.age_groups),
+                demographics_insight: asText(demographics.demographics_insight),
+            },
+            user_acquisition: asArray(strategy.user_acquisition).map((item) => asText(item)),
+            business_models: asArray(strategy.business_models).map((item) => asText(item)),
+            risk_analysis: asText(strategy.risk_analysis),
+            swot: {
+                ...swot,
+                strengths: asArray(swot.strengths).map((item) => asText(item)),
+                weaknesses: asArray(swot.weaknesses).map((item) => asText(item)),
+                opportunities: asArray(swot.opportunities).map((item) => asText(item)),
+                threats: asArray(swot.threats).map((item) => asText(item)),
+            },
+            investment_debate: {
+                ...debate,
+                bull_agent: asArray(debate.bull_agent ?? debate.blue_team).map((item) => asText(item)),
+                bear_agent: asArray(debate.bear_agent ?? debate.red_team).map((item) => asText(item)),
+                judge_verdict: asText(debate.judge_verdict),
+                judge_reasoning: asText(debate.judge_reasoning),
+                judge_confidence: asNumber(debate.judge_confidence),
+            },
+        },
+    };
+};
+
+const normalizeFailedStartupsData = (value: unknown): JsonRecord | null => {
+    if (value == null) return null;
+    const root = asRecord(value);
+    const riskGraph = asRecord(root.risk_graph ?? {
+        clusters: root.risk_clusters ?? {},
+        summary: root.risk_graph_summary ?? '',
+    });
+    const synthesis = asRecord(root.synthesis);
+    const rawContrarianTake = root.contrarian_take ?? synthesis.contrarian_take;
+    const contrarianTake = asRecord(rawContrarianTake);
+    const startupRows = asArray(root.startups ?? root.top_failure_cases);
+    const normalizedStartups = startupRows.map((value) => {
+        const startup = asRecord(value);
+        const analysisBullets = failureBullets(startup.failure_analysis);
+        const reasons = failureBullets(startup.failure_reasons ?? startup.cause ?? startup.summary);
+        const similarity = asNumber(startup.similarity_percentage);
+        const derivedSimilarity = Math.round(asNumber(startup.similarity_score ?? startup.score ?? startup.hybrid_score) * 100);
+        return {
+            ...startup,
+            name: asText(startup.name),
+            sector: asText(startup.sector),
+            years_of_operation: asText(startup.years_of_operation),
+            product_type: asText(startup.product_type),
+            failure_analysis: analysisBullets.length ? analysisBullets : reasons.length ? reasons : ['No grounded failure details were returned.'],
+            learnings: asText(startup.learnings),
+            source: asText(startup.source, ''),
+            cash_burned: asText(startup.cash_burned || startup.funding || startup.total_funding || startup.peak_funding || startup.funding_usd || startup.how_much_raised_raw),
+            peak_funding: asText(startup.peak_funding || startup.funding || startup.total_funding || startup.funding_usd || startup.how_much_raised_raw, ''),
+            similarity_percentage: Math.max(1, Math.min(99, Math.round(similarity || derivedSimilarity || 1))),
+            matched_features: asArray(startup.matched_features).map((item) => asText(item, '')),
+            different_features: asArray(startup.different_features).map((item) => asText(item, '')),
+        };
+    });
+    const failureContext = normalizedStartups.flatMap((startup) => startup.failure_analysis).join('; ');
+    const rawRisk = asText(contrarianTake.strategic_risk ?? contrarianTake.consensus ?? (typeof rawContrarianTake === 'string' ? rawContrarianTake : ''), '');
+    const rawReality = asText(contrarianTake.empirical_reality ?? contrarianTake.reality, '');
+    const strategicRisk = rawRisk && !/insufficient evidence|data unavailable|n\/a/i.test(rawRisk)
+        ? rawRisk
+        : failureContext ? `Retrieved failure records repeatedly cite: ${failureContext.slice(0, 500)}` : 'The retrieved records do not establish a specific strategic risk; validate key assumptions before scaling.';
+    const empiricalReality = rawReality && !/insufficient evidence|data unavailable|n\/a/i.test(rawReality)
+        ? rawReality
+        : failureContext ? `The matched post-mortems document these outcomes: ${failureContext.slice(0, 500)}` : 'The available historical records are too limited to establish a contrarian conclusion.';
+
+    return {
+        ...root,
+        startups: normalizedStartups,
+        summary: asText(root.summary, ''),
+        risk_graph: {
+            ...riskGraph,
+            summary: asText(riskGraph.summary, ''),
+            clusters: asRecord(riskGraph.clusters),
+        },
+        error: root.error ? asText(root.error) : undefined,
+        synthesis: {
+            ...synthesis,
+            contrarian_take: {
+                ...contrarianTake,
+                consensus: asText(contrarianTake.consensus, ''),
+                reality: asText(contrarianTake.reality, ''),
+                strategic_risk: strategicRisk,
+                empirical_reality: empiricalReality,
+            },
+        },
+        contrarian_take: {
+            ...contrarianTake,
+            strategic_risk: strategicRisk,
+            empirical_reality: empiricalReality,
+        },
+        local_references: asArray(root.local_references),
+    };
+};
+
+const findSharedConceptTerms = (concept: string, startup: JsonRecord): string[] => {
+    const ignored = new Set(['about', 'after', 'also', 'and', 'from', 'into', 'that', 'their', 'these', 'this', 'through', 'with', 'your', 'they', 'them', 'the', 'for', 'are', 'was', 'were', 'will', 'can', 'our', 'its', 'have', 'has', 'using', 'based']);
+    const words = (text: string) => text.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
+    const conceptTerms = new Set(words(concept).filter((word) => !ignored.has(word)));
+    const evidence = [startup.product_type, startup.sector, startup.learnings, ...asArray(startup.failure_analysis)]
+        .map((value) => asText(value, '')).join(' ');
+    return [...new Set(words(evidence).filter((word) => conceptTerms.has(word) && !ignored.has(word)))].slice(0, 5);
+};
+
+const readAnalysisSse = async (response: Response, onAgentStep: (node: string, status: string) => void): Promise<JsonRecord> => {
+    if (!response.ok) throw new Error(`SSE request failed (${response.status})`);
+    if (!response.body) throw new Error('SSE response did not include a readable stream');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let pending = '';
+    let finalResult: JsonRecord | null = null;
+
+    const consumeFrame = (frame: string) => {
+        const lines = frame.split(/\r?\n/);
+        const eventName = lines.find((line) => line.startsWith('event:'))?.slice(6).trim();
+        const payload = lines.filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trim()).join('\n');
+        if (!eventName || !payload) return;
+        const parsed = asRecord(JSON.parse(payload));
+        if (eventName === 'agent_step') {
+            onAgentStep(asText(parsed.node, 'agent'), asText(parsed.status, 'running'));
+        } else if (eventName === 'final_result') {
+            finalResult = parsed;
+        } else if (eventName === 'error') {
+            throw new Error(asText(parsed.error, 'The streamed analysis failed.'));
+        }
+    };
+
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            pending += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+            const frames = pending.split(/\r?\n\r?\n/);
+            pending = frames.pop() ?? '';
+            frames.forEach(consumeFrame);
+            if (done) break;
+        }
+        if (pending.trim()) consumeFrame(pending);
+    } catch (error) {
+        await reader.cancel().catch(() => undefined);
+        throw error;
+    } finally {
+        reader.releaseLock();
+    }
+
+    if (!finalResult) throw new Error('The SSE stream ended before returning a final result');
+    return finalResult;
+};
+
 interface DashboardProps {
     onBack: (target?: string) => void;
     user: any;
@@ -176,8 +429,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
     const [error, setError] = useState('');
     const [isQuotaError, setIsQuotaError] = useState(false);
     const [customKey, setCustomKey] = useState('');
-    const [failedStartupsData, setFailedStartupsData] = useState<any>(null);
-    const [failedStartupsLoading, setFailedStartupsLoading] = useState(false);
     const [showPricing, setShowPricing] = useState(false);
     const [showMethodology, setShowMethodology] = useState(false);
     const [scrollProgress, setScrollProgress] = useState(0);
@@ -223,6 +474,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
             return;
         }
 
+        const pendingGuestHistory = localList.filter((item: any) => item?.user_id === 'guest' || !item?.user_id);
+
         const { data: list, error: err } = await supabase
             .from('analyses')
             .select('*')
@@ -230,9 +483,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
             .order('created_at', { ascending: false });
 
         if (!err && list) {
-            setHistory(list);
+            const mergedList = [...list, ...pendingGuestHistory];
+            setHistory(mergedList);
             try {
-                localStorage.setItem('startuplens_history', JSON.stringify(list));
+                localStorage.setItem('startuplens_history', JSON.stringify(mergedList));
             } catch (e) {
                 console.error("Failed to sync history to localStorage:", e);
             }
@@ -243,6 +497,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
 
     useEffect(() => {
         fetchHistory();
+    }, [fetchHistory]);
+
+    useEffect(() => {
+        const refreshAfterGuestMigration = () => { void fetchHistory(); };
+        window.addEventListener('startuplens-history-migrated', refreshAfterGuestMigration);
+        return () => window.removeEventListener('startuplens-history-migrated', refreshAfterGuestMigration);
     }, [fetchHistory]);
 
     // Click-outside listener for profile dropdown
@@ -306,8 +566,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
         setIdea(item.idea);
         setIndustry(item.industry);
         setGeographicMarket(item.geographic_market);
-        setData(item.data.analysisResult);
-        setFailedStartupsData(item.data.fsResult);
+        setData(normalizeAnalysisData({
+            ...asRecord(item.data?.analysisResult),
+            historical_failures: item.data?.analysisResult?.historical_failures ?? item.data?.fsResult,
+        }));
         
         const timestamp = new Date(item.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         setLogs([
@@ -323,7 +585,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
         setIndustry('');
         setGeographicMarket('Global');
         setData(null);
-        setFailedStartupsData(null);
         setError('');
         setIsQuotaError(false);
         setLogs([]);
@@ -556,149 +817,73 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
         return () => {
             elements.forEach((el) => observer.unobserve(el));
         };
-    }, [data, failedStartupsData, failedStartupsLoading]);
+    }, [data]);
 
     const handleAnalyze = async (keyOverride?: string) => {
-        if (!idea || !industry) return;
+        if (!idea.trim() || !industry.trim()) return;
         setLoading(true);
         setError('');
         setIsQuotaError(false);
         setData(null);
-        setFailedStartupsData(null);
-
-        const now = new Date();
-        const getTimestamp = (offsetSec = 0) => {
-            const t = new Date(now.getTime() + offsetSec * 1000);
-            return t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const activeKey = keyOverride || customKey;
+        const bodyPayload: JsonRecord = { idea: idea.trim(), industry: industry.trim(), geographic_market: geographicMarket };
+        if (activeKey) bodyPayload.custom_api_key = activeKey;
+        const recordStep = (node: string, status: string) => {
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const label = node.replaceAll('_', ' ');
+            setLogs((previous) => [...previous, `[${timestamp}] ${label} ${status}.`]);
         };
 
-        const simulatedSteps = [
-            `🛰️ Initializing market research for "${idea}" in "${geographicMarket}"...`,
-            `📡 Connecting to Google Gemini API Key Pool...`,
-            `⚡ Primary key active. Establishing reasoning boundaries...`,
-            `🔎 Querying Google Search grounding indexes for "${industry}" competitors in "${geographicMarket}"...`,
-            `📦 Processing web crawler nodes and scraping top search results...`,
-            `⛓️ Connecting to ChromaDB Failed Startups vector space...`,
-            `🔍 Ingesting historical failure indicators for "${industry}" startups...`,
-            `🧠 Launching autonomous Bull & Bear debate agents...`,
-            `⚖️ Passing debate matrix to Judge Agent for verdict synthesis...`,
-            `📈 Calculating viability index score (0-100)...`,
-            `📊 Estimating TAM, SAM, and SOM size dynamics...`,
-            `🧬 Running financial projection simulations (User growth, break-even)...`,
-            `✨ Finalizing strategic roadmap and SWOT vectors...`,
-            `📝 Structuring premium market intelligence memo JSON schema...`
-        ];
-
-        setLogs([`[${getTimestamp(0)}] 🚀 StartupLens agent system initiated.`]);
-
-        let stepIdx = 0;
-        const intervalId = setInterval(() => {
-            if (stepIdx < simulatedSteps.length) {
-                const step = simulatedSteps[stepIdx];
-                if (step) {
-                    setLogs(prev => [...prev, `[${getTimestamp(stepIdx * 1.5)}] ${step}`]);
-                }
-                stepIdx++;
-            } else {
-                const extraIndex = stepIdx - simulatedSteps.length;
-                const extraLogs = [
-                    `⏳ Analyzing competitor density and market saturations...`,
-                    `Refining neural weights on RAG search results...`,
-                    `Verification pipeline evaluating break-even matrix...`,
-                    `Parsing complex JSON memo outputs...`
-                ];
-                if (extraIndex < extraLogs.length && extraLogs[extraIndex]) {
-                    setLogs(prev => [...prev, `[${getTimestamp(stepIdx * 1.5)}] ${extraLogs[extraIndex]}`]);
-                    stepIdx++;
-                }
-            }
-        }, 1100);
-
-        const activeKey = keyOverride || customKey;
-
         try {
-            const bodyPayload: any = { idea, industry, geographic_market: geographicMarket };
-            if (activeKey) {
-                bodyPayload.custom_api_key = activeKey;
-            }
+            setLogs([`[${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}] Starting live six-agent validation.`]);
 
-            setFailedStartupsLoading(true);
-
-            // Execute BOTH API calls concurrently to reduce loading latency by 50%
-            const analyzePromise = fetch(`${API_BASE_URL}/analyze`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(bodyPayload)
-            });
-
-            const fsBodyPayload: any = { query: `${industry} ${idea} in ${geographicMarket}` };
-            if (activeKey) {
-                fsBodyPayload.custom_api_key = activeKey;
-            }
-            const fsPromise = fetch(`${API_BASE_URL}/api/failed-startups`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(fsBodyPayload)
-            });
-
-            const [response, fsResponse] = await Promise.all([analyzePromise, fsPromise]);
-
-            if (response.status === 429) {
-                throw new Error("API_QUOTA_EXHAUSTED");
-            }
-
-            if (!response.ok) throw new Error('Analysis failed');
-            const result = await response.json();
-            console.log("Analysis Result:", result);
-            setData(result);
-
-            let fsData: any = null;
+            let result: JsonRecord;
             try {
-                if (fsResponse.ok) {
-                    fsData = await fsResponse.json();
-                } else {
-                    throw new Error("Failed to fetch startups info");
-                }
-            } catch (err) {
-                console.error("Failed to parse failed startups data:", err);
-                fsData = { error: "Could not connect to the RAG backend server. Please verify python -m src.server is running." };
+                const streamResponse = await fetch(`${API_BASE_URL}/api/analyze/stream`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', ...await getAuthHeaders() },
+                    body: JSON.stringify(bodyPayload),
+                });
+                result = await readAnalysisSse(streamResponse, recordStep);
+            } catch {
+                recordStep('SSE stream', 'unavailable; falling back to JSON analysis');
+                const response = await fetch(`${API_BASE_URL}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...await getAuthHeaders() },
+                    body: JSON.stringify(bodyPayload),
+                });
+                const payload = asRecord(await response.json().catch(() => ({})));
+                if (!response.ok) throw new Error(asText(payload.error ?? payload.details, 'Analysis failed'));
+                result = payload;
             }
-            
-            setFailedStartupsData(fsData);
-            setFailedStartupsLoading(false);
-            
-            clearInterval(intervalId);
-            const allLogs = simulatedSteps.map((step, idx) => `[${getTimestamp(idx * 1.5)}] ${step}`);
-            allLogs.push(`[${getTimestamp(simulatedSteps.length * 1.5 + 1.5)}] ✅ Intelligence compilation complete! Rendering dashboard views.`);
-            setLogs(allLogs);
 
-            setTimeout(() => {
-                setShowCurrencyTip(true);
-            }, 2000);
+            if (!asRecord(result.research) || !Object.keys(asRecord(result.research)).length || !asRecord(result.strategy) || !Object.keys(asRecord(result.strategy)).length) {
+                throw new Error('The analysis response did not include complete research and strategy sections.');
+            }
+            const safeResult = normalizeAnalysisData(result);
+            const safeFsData = normalizeFailedStartupsData(result?.historical_failures);
+            const completeResult = { ...safeResult, historical_failures: safeFsData };
+            setData(completeResult);
+            recordStep('Validation pipeline', 'completed');
 
-            // Auto-save to Supabase if signed in
+            setTimeout(() => setShowCurrencyTip(true), 2000);
+
             if (user) {
-                await saveAnalysisToSupabase(idea, industry, geographicMarket, result, fsData);
+                await saveAnalysisToSupabase(idea, industry, geographicMarket, completeResult, safeFsData);
             }
 
-            if (keyOverride) {
-                setCustomKey(keyOverride);
-            }
-
+            if (keyOverride) setCustomKey(keyOverride);
         } catch (err: any) {
-            clearInterval(intervalId);
-            setLogs(prev => [...prev, `[${getTimestamp(stepIdx * 1.5)}] ❌ Analysis system encountered an error: ${err.message || err}`]);
-            console.error(err);
-            if (err.message === "API_QUOTA_EXHAUSTED") {
+            const message = err instanceof Error ? err.message : 'The analysis request failed.';
+            recordStep('Validation pipeline', 'failed');
+            if (message.includes('429') || message.includes('QUOTA')) {
                 setIsQuotaError(true);
                 setError('Daily API Quota Exceeded');
             } else {
-                setError('Failed to connect to the analysis engine. Please try again.');
+                setError(message || 'Failed to connect to the analysis engine. Please try again.');
             }
         } finally {
-            setTimeout(() => {
-                setLoading(false);
-            }, 800);
+            setLoading(false);
         }
     };
 
@@ -706,21 +891,35 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
         window.print();
     };
 
-    let marketShareData = (data?.research?.competitors || []).map((c: any) => ({
+    const analysisData = normalizeAnalysisData(data);
+    const research = analysisData.research ?? {};
+    const strategy = analysisData.strategy ?? {};
+    const marketSizing = research.market_sizing ?? {};
+    const financials = strategy.financials ?? {};
+    const demographics = strategy.demographics ?? {};
+    const swot = strategy.swot ?? {};
+    const investmentDebate = strategy.investment_debate ?? {};
+    const historicalFailures = analysisData.historical_failures ?? {};
+    const startups = asArray(historicalFailures?.startups);
+    const riskGraph = historicalFailures?.risk_graph ?? {};
+    const riskClusters = riskGraph.clusters ?? {};
+    const contrarianTake = historicalFailures?.contrarian_take ?? historicalFailures?.synthesis?.contrarian_take ?? {};
+
+    let marketShareData = asArray(research.competitors).map((c: any) => ({
         name: c.name,
         value: typeof c.market_share === 'string' ? parseFloat(c.market_share.replace(/[^0-9.]/g, '')) || 0 : Number(c.market_share || 0)
     })).filter((item: any) => !isNaN(item.value) && item.value > 0);
 
-    if (marketShareData.length === 0 && data?.research?.competitors?.length > 0) {
-        const fallbackShare = Math.floor(100 / data.research.competitors.length);
-        marketShareData = data.research.competitors.map((c: any) => ({
+    if (marketShareData.length === 0 && asArray(research.competitors).length > 0) {
+        const fallbackShare = Math.floor(100 / asArray(research.competitors).length);
+        marketShareData = asArray(research.competitors).map((c: any) => ({
             name: c.name || 'Unknown',
             value: fallbackShare
         }));
     }
 
-    let demographicsData = data?.strategy?.demographics?.age_groups ?
-        Object.entries(data.strategy.demographics.age_groups).map(([key, value]: [string, any]) => ({
+    let demographicsData = demographics.age_groups ?
+        Object.entries(asRecord(demographics.age_groups)).map(([key, value]: [string, any]) => ({
             name: key,
             percentage: typeof value === 'string' ? parseFloat(value.replace(/[^0-9.]/g, '')) || 0 : Number(value || 0)
         })).filter((item: any) => !isNaN(item.percentage) && item.percentage > 0) : [];
@@ -974,9 +1173,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
 
             {/* Main view container */}
             <div className="flex-grow min-w-0 min-h-screen relative flex flex-col">
-                <div className="no-print absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
-                    <InteractiveCanvas className="fixed inset-0 w-full h-full pointer-events-none z-0" isFlat={true} />
+                <div className="no-print fixed inset-0 w-screen h-screen overflow-hidden pointer-events-none z-0">
+                    <InteractiveCanvas className="fixed inset-0 w-screen h-screen pointer-events-none z-0" isFlat={true} />
                 </div>
+
 
             {/* Scroll Progress Bar */}
             {data && (
@@ -1123,7 +1323,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                 </div>
             </nav>
 
-            <div className="max-w-[1440px] mx-auto p-4 md:pt-[30px] md:pb-[60px] md:px-10 space-y-[32px] relative z-10">
+            <div className="dashboard-content max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-[30px] pb-12 md:pb-[60px] space-y-[32px] relative z-10">
 
                 {!data && !loading && !error && (
                     <div className="w-full mt-2 space-y-6 animate-fade-in-up">
@@ -1153,7 +1353,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                             ))}
                         </div>
 
-                        <div className={`p-8 ${colors.card} space-y-6 relative overflow-hidden`}>
+                        <div className="max-w-2xl w-full mx-auto p-6 sm:p-8 border border-slate-900/80 rounded-2xl bg-[#f1f3f5]/95 shadow-sm space-y-6 relative overflow-hidden">
                             <div className="space-y-6 relative z-10">
                                 <div className="flex flex-col space-y-2">
                                     <label className="text-xs font-bold text-black uppercase tracking-widest">Startup Concept</label>
@@ -1317,7 +1517,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                     <div className="space-y-8 animate-fade-in pb-20 relative z-10">
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 scroll-reveal">
-                            <div className={`col-span-1 ${colors.card} min-h-[190px] flex flex-col justify-between relative overflow-hidden shadow-none print-card`}>
+                            <div className={`col-span-1 ${colors.card} min-h-[210px] flex flex-col justify-between relative overflow-hidden shadow-none print-card`}>
                                 <div className="flex items-center space-x-3 mb-2">
                                     <h3 className="text-lg font-bold text-[#111827] flex-1">Viability Score</h3>
                                     <button 
@@ -1336,17 +1536,17 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                             stroke="currentColor" strokeWidth="8"
                                             fill="transparent"
                                             strokeDasharray={339}
-                                            strokeDashoffset={339 - (339 * (data.strategy?.viability_score || 0)) / 100}
+                                            strokeDashoffset={339 - (339 * (strategy.viability_score ?? 0)) / 100}
                                             className="text-[#111827] transition-all duration-200 ease-in-out"
                                         />
                                     </svg>
                                     <div className="absolute inset-0 flex items-center justify-center flex-col">
-                                        <span className="text-3xl font-bold text-[#111827] font-mono">{data.strategy?.viability_score || 0}</span>
+                                        <span className="text-3xl font-bold text-[#111827] font-mono">{strategy.viability_score ?? 0}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className={`col-span-1 md:col-span-3 ${colors.card} min-h-[190px] flex flex-col justify-center shadow-none print-card`}>
+                            <div className={`col-span-1 md:col-span-3 ${colors.card} min-h-[210px] flex flex-col justify-center shadow-none print-card`}>
                                  <div className="flex items-center justify-between mb-2 w-full">
                                      <div className="flex items-center space-x-3">
                                          <div className="p-2 bg-black/5 border border-black/10 rounded-none no-print">
@@ -1370,13 +1570,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                      </div>
                                  </div>
                                 <p className="text-black/80 text-sm leading-relaxed">
-                                    {data.research?.opportunity || "Analysis pending..."}
+                                    {research.opportunity ?? "Analysis pending..."}
                                 </p>
                             </div>
                         </div>
                         
                         {/* Market Opportunity (TAM, SAM, SOM) */}
-                        <div className={`scroll-reveal ${colors.card} p-6 shadow-sm print-card`}>
+                        <div className={`scroll-reveal ${colors.card} p-7 sm:p-8 shadow-sm print-card`}>
                             {/* Header */}
                             <div className="flex items-start justify-between mb-5">
                                 <div>
@@ -1387,22 +1587,22 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         📍 Geography: {geographicMarket}
                                     </span>
                                 </div>
-                                {data.research?.market_sizing?.confidence && (
+                                {marketSizing.confidence && (
                                     <div className="flex flex-col items-end">
                                         <span className="text-[10px] font-bold uppercase tracking-widest text-black/40 mb-1">Confidence</span>
-                                        <span className="text-2xl font-extrabold text-[#111827]">{data.research.market_sizing.confidence}%</span>
+                                        <span className="text-2xl font-extrabold text-[#111827]">{marketSizing.confidence ?? "N/A"}%</span>
                                     </div>
                                 )}
                             </div>
 
-                            {data.research?.market_sizing?.tam ? (
+                            {marketSizing.tam ? (
                                 <>
                                     {/* TAM / SAM / SOM rows */}
                                     <div className="space-y-3 mb-5">
                                         {[
-                                            { label: 'TAM', sublabel: 'Total Addressable Market', value: data.research.market_sizing.tam, desc: 'The full market size if everyone adopted this solution' },
-                                            { label: 'SAM', sublabel: 'Serviceable Addressable Market', value: data.research.market_sizing.sam, desc: 'The segment you can realistically reach with your model' },
-                                            { label: 'SOM', sublabel: 'Serviceable Obtainable Market', value: data.research.market_sizing.som, desc: 'Your realistic capture over the next 3–5 years' },
+                                            { label: 'TAM', sublabel: 'Total Addressable Market', value: marketSizing.tam ?? "N/A", desc: 'The full market size if everyone adopted this solution' },
+                                            { label: 'SAM', sublabel: 'Serviceable Addressable Market', value: marketSizing.sam ?? "N/A", desc: 'The segment you can realistically reach with your model' },
+                                            { label: 'SOM', sublabel: 'Serviceable Obtainable Market', value: marketSizing.som ?? "N/A", desc: 'Your realistic capture over the next 3–5 years' },
                                         ].map(({ label, sublabel, value, desc }) => (
                                             <div key={label} className="flex items-center justify-between p-4 bg-white border border-[#E5E7EB] rounded-none group">
                                                 <div className="flex flex-col">
@@ -1418,9 +1618,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                     </div>
 
                                     {/* Explanation */}
-                                    {data.research.market_sizing.explanation && (
+                                    {marketSizing.explanation && (
                                         <div className="p-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-none">
-                                            <p className="text-[11px] text-black/60 leading-relaxed">{renderBoldText(data.research.market_sizing.explanation)}</p>
+                                            <p className="text-[11px] text-black/60 leading-relaxed">{renderBoldText(marketSizing.explanation ?? "N/A")}</p>
                                         </div>
                                     )}
                                 </>
@@ -1434,64 +1634,56 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                         </div>
 
 
-                        {data.strategy?.financials && (
+                        {financials && (
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 scroll-reveal">
-                                <div className={`${colors.card} h-[220px] flex flex-col justify-between shadow-none print-card`}>
+                                <div className={`${colors.card} h-[240px] flex flex-col justify-between shadow-none print-card`}>
                                     <h4 className="text-xs font-bold text-black/50 uppercase">Revenue / User</h4>
                                     <div className="flex flex-col">
                                         <p className="text-3xl font-bold text-emerald-700">
-                                            {data.strategy.financials.revenue_per_user 
-                                                ? formatCurrency(data.strategy.financials.revenue_per_user.split('(')[0].trim(), currency)
-                                                : 'N/A'}
+                                            {formatCurrency(financials.revenue_per_user?.split?.('(')[0]?.trim?.() ?? "N/A", currency)}
                                         </p>
-                                        {data.strategy.financials.revenue_per_user && data.strategy.financials.revenue_per_user.includes('(') && (
+                                        {financials.revenue_per_user?.includes?.('(') && (
                                             <p className="text-[10px] text-black/40 font-bold uppercase tracking-brand mt-1">
-                                                {data.strategy.financials.revenue_per_user.split('(')[1].replace(')', '')}
+                                                {financials.revenue_per_user.split('(')[1]?.replace?.(')', '') ?? "N/A"}
                                             </p>
                                         )}
                                     </div>
                                 </div>
-                                <div className={`${colors.card} h-[220px] flex flex-col justify-between shadow-none print-card`}>
+                                <div className={`${colors.card} h-[240px] flex flex-col justify-between shadow-none print-card`}>
                                     <h4 className="text-xs font-bold text-black/50 uppercase">Min Investment</h4>
                                     <div className="flex flex-col">
                                         <p className="text-3xl font-bold text-[#111827]">
-                                            {data.strategy.financials.min_investment 
-                                                ? formatCurrency(data.strategy.financials.min_investment.split('(')[0].trim(), currency)
-                                                : 'N/A'}
+                                            {formatCurrency(financials.min_investment?.split?.('(')[0]?.trim?.() ?? "N/A", currency)}
                                         </p>
-                                        {data.strategy.financials.min_investment && data.strategy.financials.min_investment.includes('(') && (
+                                        {financials.min_investment?.includes?.('(') && (
                                             <p className="text-[10px] text-black/40 font-bold uppercase tracking-brand mt-1">
-                                                {data.strategy.financials.min_investment.split('(')[1].replace(')', '')}
+                                                {financials.min_investment.split('(')[1]?.replace?.(')', '') ?? "N/A"}
                                             </p>
                                         )}
                                     </div>
                                 </div>
-                                <div className={`${colors.card} h-[220px] flex flex-col justify-between shadow-none print-card`}>
+                                <div className={`${colors.card} h-[240px] flex flex-col justify-between shadow-none print-card`}>
                                     <h4 className="text-xs font-bold text-black/50 uppercase">Break-even</h4>
                                     <div className="flex flex-col">
                                         <p className="text-3xl font-bold text-amber-700">
-                                            {data.strategy.financials.break_even 
-                                                ? data.strategy.financials.break_even.split('(')[0].trim()
-                                                : 'N/A'}
+                                            {financials.break_even_primary ?? "N/A"}
                                         </p>
-                                        {data.strategy.financials.break_even && data.strategy.financials.break_even.includes('(') && (
+                                        {financials.break_even_context && (
                                             <p className="text-[10px] text-black/40 font-bold uppercase tracking-brand mt-1">
-                                                {data.strategy.financials.break_even.split('(')[1].replace(')', '')}
+                                                {financials.break_even_context}
                                             </p>
                                         )}
                                     </div>
                                 </div>
-                                <div className={`${colors.card} h-[220px] flex flex-col justify-between shadow-none print-card`}>
+                                <div className={`${colors.card} h-[240px] flex flex-col justify-between shadow-none print-card`}>
                                     <h4 className="text-xs font-bold text-black/50 uppercase">Growth Rate</h4>
                                     <div className="flex flex-col">
                                         <p className="text-3xl font-bold text-purple-700">
-                                            {data.strategy.financials.user_growth_rate 
-                                                ? data.strategy.financials.user_growth_rate.split('(')[0].trim()
-                                                : 'N/A'}
+                                            {financials.growth_rate_primary ?? "N/A"}
                                         </p>
-                                        {data.strategy.financials.user_growth_rate && data.strategy.financials.user_growth_rate.includes('(') && (
+                                        {financials.growth_rate_context && (
                                             <p className="text-[10px] text-black/40 font-bold uppercase tracking-brand mt-1">
-                                                {data.strategy.financials.user_growth_rate.split('(')[1].replace(')', '')}
+                                                {financials.growth_rate_context}
                                             </p>
                                         )}
                                     </div>
@@ -1519,7 +1711,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {(data.research?.market_trends || []).map((trend: string, i: number) => (
+                                {asArray(research.market_trends ?? []).map((trend: string, i: number) => (
                                     <div key={i} className="flex items-start space-x-3 p-4 rounded-none bg-white border border-black/10 text-black">
                                         <div className="mt-1"><ArrowRight className="w-4 h-4 text-[#111827]" /></div>
                                         <p className="text-black/80 text-sm leading-relaxed">{renderBoldText(trend)}</p>
@@ -1535,7 +1727,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         <PieChartIcon className="w-5 h-5 mr-2 text-[#111827] no-print" /> Market Share
                                     </h3>
                                 </div>
-                                <div className="h-64 w-full">
+                                <div className="h-72 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <PieChart>
                                             <Pie
@@ -1562,7 +1754,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                     <div className="flex items-start space-x-2">
                                         <div className="mt-1.5 w-2 h-2 rounded-full bg-[#111827] flex-shrink-0 animate-pulse no-print"></div>
                                         <p className="text-xs text-black/70 leading-relaxed font-medium">
-                                            {data.research?.market_share_insight || "Competitors are fighting for dominance in this fragmented landscape."}
+                                            {research.market_share_insight ?? "Competitors are fighting for dominance in this fragmented landscape."}
                                         </p>
                                     </div>
                                 </div>
@@ -1574,7 +1766,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         <Users className="w-5 h-5 mr-2 text-[#111827] no-print" /> Age Demographics
                                     </h3>
                                 </div>
-                                <div className="h-64 w-full">
+                                <div className="h-72 w-full">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <BarChart data={demographicsData}>
                                             <CartesianGrid strokeDasharray="3 3" stroke="#CCCCCC" vertical={false} />
@@ -1604,7 +1796,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                     <div className="flex items-start space-x-2">
                                         <div className="mt-1.5 w-2 h-2 rounded-full bg-[#111827] flex-shrink-0 animate-pulse no-print"></div>
                                         <p className="text-xs text-[#4B5563] leading-relaxed font-medium">
-                                            {data.strategy?.demographics?.demographics_insight || "Targeting the most active user base for maximum adoption."}
+                                            {demographics.demographics_insight ?? "Targeting the most active user base for maximum adoption."}
                                         </p>
                                     </div>
                                 </div>
@@ -1624,7 +1816,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         <h3 className="text-lg font-bold text-black font-mono">Acquisition</h3>
                                     </div>
                                     <ul className="space-y-4">
-                                        {(data.strategy?.user_acquisition || []).map((item: string, i: number) => {
+                                        {asArray(strategy.user_acquisition ?? []).map((item: string, i: number) => {
                                             const parts = item.includes(':') ? item.split(':') : [item, ''];
                                             return (
                                                 <li key={i}>
@@ -1642,7 +1834,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         <h3 className="text-lg font-bold text-black font-mono">Monetization</h3>
                                     </div>
                                     <ul className="space-y-4">
-                                        {(data.strategy?.business_models || []).map((item: string, i: number) => {
+                                        {asArray(strategy.business_models ?? []).map((item: string, i: number) => {
                                             const parts = item.includes(':') ? item.split(':') : [item, ''];
                                             return (
                                                 <li key={i}>
@@ -1660,7 +1852,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                         <h3 className="text-lg font-bold text-black font-mono">Primary Risk</h3>
                                     </div>
                                     <div className="p-4 bg-red-50 border border-red-200/50 rounded-none print:bg-red-50 print:border-red-200">
-                                        <p className="text-red-600 text-sm leading-relaxed font-medium">{renderBoldText(data.strategy?.risk_analysis)}</p>
+                                        <p className="text-red-600 text-sm leading-relaxed font-medium">{renderBoldText(strategy.risk_analysis ?? "N/A")}</p>
                                     </div>
                                 </div>
                             </div>
@@ -1675,31 +1867,31 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                 <div className={`${colors.card} shadow-sm print-card`}>
                                     <h4 className="text-emerald-700 font-bold mb-4 flex items-center"><CheckCircle className="w-4 h-4 mr-2" /> Strengths</h4>
                                     <ul className="list-disc list-inside space-y-2 text-black/80 text-xs">
-                                        {(data.strategy?.swot?.strengths || []).map((item: string, i: number) => <li key={i}>{item}</li>)}
+                                        {asArray(swot.strengths ?? []).map((item: string, i: number) => <li key={i}>{item}</li>)}
                                     </ul>
                                 </div>
                                 <div className={`${colors.card} shadow-sm print-card`}>
                                     <h4 className="text-red-600 font-bold mb-4 flex items-center"><AlertTriangle className="w-4 h-4 mr-2" /> Weaknesses</h4>
                                     <ul className="list-disc list-inside space-y-2 text-black/80 text-xs">
-                                        {(data.strategy?.swot?.weaknesses || []).map((item: string, i: number) => <li key={i}>{item}</li>)}
+                                        {asArray(swot.weaknesses ?? []).map((item: string, i: number) => <li key={i}>{item}</li>)}
                                     </ul>
                                 </div>
                                 <div className={`${colors.card} shadow-sm print-card`}>
                                     <h4 className="text-[#111827] font-bold mb-4 flex items-center"><TrendingUp className="w-4 h-4 mr-2" /> Opportunities</h4>
                                     <ul className="list-disc list-inside space-y-2 text-black/80 text-xs">
-                                        {(data.strategy?.swot?.opportunities || []).map((item: string, i: number) => <li key={i}>{item}</li>)}
+                                        {asArray(swot.opportunities ?? []).map((item: string, i: number) => <li key={i}>{item}</li>)}
                                     </ul>
                                 </div>
                                 <div className={`${colors.card} shadow-sm print-card`}>
                                     <h4 className="text-amber-600 font-bold mb-4 flex items-center"><Shield className="w-4 h-4 mr-2" /> Threats</h4>
                                     <ul className="list-disc list-inside space-y-2 text-black/80 text-xs">
-                                        {(data.strategy?.swot?.threats || []).map((item: string, i: number) => <li key={i}>{item}</li>)}
+                                        {asArray(swot.threats ?? []).map((item: string, i: number) => <li key={i}>{item}</li>)}
                                     </ul>
                                 </div>
                             </div>
                         </div>
 
-                        {data.strategy?.investment_debate && (
+                        {investmentDebate && (
                             <div className="space-y-6 scroll-reveal mt-12">
                                 <div className="flex items-center space-x-3">
                                     <Scale className="w-6 h-6 text-[#111827] no-print" />
@@ -1707,28 +1899,28 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     {/* Bull Agent (Pros) */}
-                                    <div className="bg-emerald-50/30 border border-emerald-500/20 p-8 rounded-lg shadow-sm hover:translate-y-[-4px] transition-all duration-300 relative overflow-hidden group">
+                                    <div className="bg-emerald-50/30 border border-emerald-500/20 p-8 rounded-lg shadow-sm min-h-[280px] hover:translate-y-[-4px] transition-all duration-300 relative overflow-hidden group">
                                         <div className="absolute top-0 left-0 w-full h-1 bg-emerald-600"></div>
                                         <h3 className="text-lg font-bold text-emerald-800 mb-6 uppercase tracking-wider font-mono">Bull Agent: Reasons to Invest</h3>
                                         <ul className="space-y-4">
-                                            {(data.strategy.investment_debate.bull_agent || data.strategy.investment_debate.blue_team || []).map((reason: string, i: number) => (
+                                            {asArray(investmentDebate.bull_agent ?? investmentDebate.blue_team ?? []).map((reason: string, i: number) => (
                                                 <li key={i} className="flex items-start space-x-3">
                                                     <span className="text-emerald-600 font-bold text-lg leading-none mt-0.5">✓</span>
-                                                    <span className="text-emerald-950 text-sm leading-relaxed font-medium">{renderBoldText(reason)}</span>
+                                                    <span className="text-emerald-950 text-sm leading-relaxed font-medium">{renderBoldText(reason.replace(/^Round\s+\d+:\s*/i, ''))}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
 
                                     {/* Bear Agent (Cons) */}
-                                    <div className="bg-rose-50/30 border border-rose-500/20 p-8 rounded-lg shadow-sm hover:translate-y-[-4px] transition-all duration-300 relative overflow-hidden group">
+                                    <div className="bg-rose-50/30 border border-rose-500/20 p-8 rounded-lg shadow-sm min-h-[280px] hover:translate-y-[-4px] transition-all duration-300 relative overflow-hidden group">
                                         <div className="absolute top-0 left-0 w-full h-1 bg-rose-600"></div>
                                         <h3 className="text-lg font-bold text-rose-800 mb-6 uppercase tracking-wider font-mono">Bear Agent: Reasons NOT to Invest</h3>
                                         <ul className="space-y-4">
-                                            {(data.strategy.investment_debate.bear_agent || data.strategy.investment_debate.red_team || []).map((reason: string, i: number) => (
+                                            {asArray(investmentDebate.bear_agent ?? investmentDebate.red_team ?? []).map((reason: string, i: number) => (
                                                 <li key={i} className="flex items-start space-x-3">
                                                     <span className="text-rose-600 font-bold text-lg leading-none mt-0.5">✗</span>
-                                                    <span className="text-rose-950 text-sm leading-relaxed font-medium">{renderBoldText(reason)}</span>
+                                                    <span className="text-rose-950 text-sm leading-relaxed font-medium">{renderBoldText(reason.replace(/^Round\s+\d+:\s*/i, ''))}</span>
                                                 </li>
                                             ))}
                                         </ul>
@@ -1752,18 +1944,18 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                             
                                             <div>
                                                 <span className={`inline-block px-4 py-1.5 rounded-none text-sm font-bold uppercase tracking-wider border font-mono ${
-                                                    data.strategy.investment_debate.judge_verdict?.toLowerCase().includes('avoid')
+                                                    (investmentDebate.judge_verdict ?? "N/A").toLowerCase().includes('avoid')
                                                         ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                                        : data.strategy.investment_debate.judge_verdict?.toLowerCase().includes('condition')
+                                                        : (investmentDebate.judge_verdict ?? "N/A").toLowerCase().includes('condition')
                                                         ? 'bg-amber-50 text-amber-700 border-amber-200'
                                                         : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                                 }`}>
-                                                    {data.strategy.investment_debate.judge_verdict}
+                                                    {investmentDebate.judge_verdict ?? "N/A"}
                                                 </span>
                                             </div>
 
                                             <p className="text-slate-700 text-sm leading-relaxed font-medium">
-                                                {renderBoldText(data.strategy.investment_debate.judge_reasoning)}
+                                                {renderBoldText(investmentDebate.judge_reasoning ?? "N/A")}
                                             </p>
                                         </div>
 
@@ -1777,12 +1969,12 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                         stroke="currentColor" strokeWidth="6"
                                                         fill="transparent"
                                                         strokeDasharray={251}
-                                                        strokeDashoffset={251 - (251 * (data.strategy.investment_debate.judge_confidence || 0)) / 100}
+                                                        strokeDashoffset={251 - (251 * (asNumber(investmentDebate.judge_confidence) ?? 0)) / 100}
                                                         className="text-slate-800 transition-all duration-500 ease-in-out"
                                                     />
                                                 </svg>
                                                 <div className="absolute inset-0 flex items-center justify-center">
-                                                    <span className="text-2xl font-bold text-slate-800 font-mono">{data.strategy.investment_debate.judge_confidence || 0}%</span>
+                                                    <span className="text-2xl font-bold text-slate-800 font-mono">{asNumber(investmentDebate.judge_confidence) ?? 0}%</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -1791,22 +1983,13 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                             </div>
                         )}
 
-                        {failedStartupsLoading && (
-                            <div className="flex justify-center items-center py-12">
-                                <div className="animate-pulse flex flex-col items-center">
-                                    <div className="w-8 h-8 bg-[#111827] animate-spin mb-4"></div>
-                                    <p className="text-[#4B5563] font-mono text-xs">Analyzing past failures in {industry}...</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {failedStartupsData && failedStartupsData.startups && (
+                        {historicalFailures && (startups.length > 0 || historicalFailures.summary || contrarianTake.strategic_risk || contrarianTake.empirical_reality || Object.keys(asRecord(riskGraph.clusters)).length > 0) && (
                             <div className="space-y-8 mt-12 bg-white p-8 rounded-none border-none shadow-none text-black scroll-reveal animate-fade-in">
                                 {/* Section Header */}
                                 <div className="flex items-center justify-between w-full border-b border-black/10 pb-6">
                                     <div className="flex items-center space-x-3">
                                         <AlertTriangle className="w-8 h-8 text-amber-500 no-print animate-pulse" />
-                                        <h2 className="text-3xl font-bold text-black tracking-tight font-light">Ghost Town: <span className="text-[#111827] underline decoration-2 underline-offset-4 font-normal">Failed Startups</span></h2>
+                                        <h2 className="text-3xl font-bold text-black tracking-tight font-light">Ghost Layer: <span className="text-[#111827] underline decoration-2 underline-offset-4 font-normal">Failed Startups</span></h2>
                                     </div>
                                     <div className="relative group no-print">
                                         <button 
@@ -1824,14 +2007,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
 
 
 
-                                {failedStartupsData.summary && (
+                                {historicalFailures.summary && (
                                     <div className="p-8 bg-black/5 border-l-4 border-[#111827]">
-                                        {renderSummaryAsBullets(failedStartupsData.summary)}
+                                        {renderSummaryAsBullets(historicalFailures.summary)}
                                     </div>
                                 )}
 
                                 {/* Contrarian Take Section */}
-                                {failedStartupsData.synthesis && failedStartupsData.synthesis.contrarian_take && (
+                                {(contrarianTake.strategic_risk || contrarianTake.empirical_reality || contrarianTake.consensus || contrarianTake.reality) && (
                                      <div className="bg-black text-white p-8 border border-black relative">
                                          <div className="absolute top-0 right-0 p-4 font-mono text-[9px] uppercase tracking-widest text-white">
                                              Evidence-Backed Insight
@@ -1853,15 +2036,15 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                          
                                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                                               <div className="space-y-2 border-l border-rose-500/30 pl-4">
-                                                  <h4 className="text-xs uppercase font-mono tracking-wider text-rose-400 font-bold">Consensus View</h4>
+                                                  <h4 className="text-xs uppercase font-mono tracking-wider text-rose-400 font-bold">Strategic Risk</h4>
                                                   <p className="text-sm text-white/80 leading-relaxed font-sans font-medium">
-                                                      {failedStartupsData.synthesis.contrarian_take.consensus}
+                                                      {contrarianTake.strategic_risk ?? contrarianTake.consensus ?? "N/A"}
                                                   </p>
                                               </div>
                                               <div className="space-y-2 border-l border-emerald-500/30 pl-4">
-                                                  <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400 font-bold">Contrarian Reality</h4>
+                                                  <h4 className="text-xs uppercase font-mono tracking-wider text-emerald-400 font-bold">Empirical Reality</h4>
                                                   <p className="text-sm text-white leading-relaxed font-sans font-semibold">
-                                                      {failedStartupsData.synthesis.contrarian_take.reality}
+                                                      {contrarianTake.empirical_reality ?? contrarianTake.reality ?? "N/A"}
                                                   </p>
                                               </div>
                                           </div>
@@ -1870,8 +2053,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                 
                                 {/* Failed Startups Cards */}
                                 <div className="grid grid-cols-1 gap-6">
-                                    {failedStartupsData.startups.map((startup: any, i: number) => (
-                                         <div key={i} className="p-8 md:p-10 bg-white border border-black/10 transition-all duration-[350ms] ease-out shadow-none print-card flex flex-col gap-6 relative overflow-hidden group hover:translate-y-[-6px] hover:border-[#111827] min-h-[360px]">
+                                    {startups.map((startup: any, i: number) => (
+                                         <div key={i} className="p-8 md:p-10 bg-white border border-black/10 transition-all duration-[350ms] ease-out shadow-none print-card flex flex-col gap-6 relative overflow-hidden group hover:translate-y-[-6px] hover:border-[#111827] min-h-[400px]">
                                              <div className="absolute top-0 left-0 w-full h-1 bg-[#111827] transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-[350ms]"></div>
                                              
                                              <div className="flex justify-between items-start border-b border-black/10 pb-4">
@@ -1893,7 +2076,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                           const rawSource = startup.source || "";
                                                           let sourceVal = rawSource;
                                                           if (!sourceVal) {
-                                                              if (failedStartupsData.is_fallback) {
+                                                              if (historicalFailures.is_fallback) {
                                                                   sourceVal = `https://www.google.com/search?q=why+${encodeURIComponent(startup.name)}+failed+startup+post+mortem`;
                                                               } else {
                                                                   sourceVal = "Startup Failures (Tabular Dataset)";
@@ -1937,29 +2120,38 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                      </div>
                                                      
                                                      <div className="bg-red-50/50 p-4 border border-red-200/40">
-                                                         <span className="text-[10px] text-red-600 uppercase tracking-brand font-bold block mb-2 font-mono">Why They Failed</span>
-                                                         <p className="text-sm text-red-700/80 leading-relaxed">{startup.failure_analysis}</p>
+                                                         <span className="text-[10px] text-red-600 uppercase tracking-brand font-bold block mb-2 font-mono">Where It Went Wrong</span>
+                                                         {renderSummaryAsBullets(startup.failure_analysis ?? "N/A")}
                                                      </div>
                                                  </div>
 
                                                  {/* Similarity Explanation / Feature Checklist */}
-                                                 <div className="bg-black/5 p-4 border border-black/10 flex flex-col justify-between space-y-4">
+                                                 <div className="bg-black/5 p-4 border border-black/10 h-[180px] overflow-y-auto flex flex-col justify-between space-y-4">
                                                      <div>
                                                          <span className="text-[10px] text-[#111827] uppercase tracking-brand font-bold block mb-2 font-mono">Concept Similarity Check</span>
+                                                         {startup.matched_features.length === 0 && startup.different_features.length === 0 && (
+                                                             <p className="text-xs text-black/60 leading-relaxed">
+                                                                 Shared concept terms: {findSharedConceptTerms(idea, startup).join(', ') || 'No clear shared terms found in the available descriptions.'}
+                                                             </p>
+                                                         )}
                                                          <div className="space-y-2">
-                                                             {(startup.matched_features || []).map((feat: string, idx: number) => (
+                                                             {asArray(startup.matched_features ?? []).map((feat: string, idx: number) => (
                                                                  <div key={idx} className="flex items-start space-x-2 text-xs text-emerald-800">
                                                                      <span className="font-bold flex-shrink-0 text-emerald-600">✓</span>
                                                                      <span className="font-medium">{feat.replace(/^[✓\s✗]+/, '')}</span>
                                                                  </div>
                                                              ))}
-                                                             {(startup.different_features || []).map((feat: string, idx: number) => (
+                                                             {asArray(startup.different_features ?? []).map((feat: string, idx: number) => (
                                                                  <div key={idx} className="flex items-start space-x-2 text-xs text-rose-800">
                                                                      <span className="font-bold flex-shrink-0 text-rose-600">✗</span>
                                                                      <span className="font-medium">{feat.replace(/^[✓\s✗]+/, '')}</span>
                                                                  </div>
                                                              ))}
                                                          </div>
+                                                     </div>
+                                                     <div className="flex items-center justify-between text-[10px] text-black/55 font-mono">
+                                                         <span>Overall similarity score</span>
+                                                         <span>{startup.similarity_percentage}%</span>
                                                      </div>
                                                      <div className="w-full bg-black/10 h-1 rounded-none overflow-hidden">
                                                          <div 
@@ -1978,6 +2170,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                 <div className="sm:w-1/3 sm:text-right flex-shrink-0">
                                                     <span className="text-[10px] text-black/40 uppercase tracking-brand font-bold block mb-1 font-mono">Cash Burned</span>
                                                     <span className="text-lg text-black font-bold">{formatCurrency(startup.cash_burned, currency)}</span>
+                                                    {startup.peak_funding && startup.peak_funding !== startup.cash_burned && (
+                                                        <span className="block text-xs text-black/50 mt-1">Peak funding: {formatCurrency(startup.peak_funding, currency)}</span>
+                                                    )}
                                                 </div>
                                              </div>
                                          </div>
@@ -1985,8 +2180,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                   </div>
                                   
                                   {/* Startup Risk Graph Section */}
-                                  {failedStartupsData.risk_graph && (
-                                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-black/5 p-6 border border-black/10 mt-12">
+                                  {Object.keys(asRecord(riskClusters)).length > 0 && (
+                                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 bg-black/5 p-8 border border-black/10 mt-12 min-h-[240px]">
                                           <div className="lg:col-span-1 flex flex-col justify-between space-y-4">
                                               <div className="flex items-center justify-between w-full mb-1">
                                                   <h3 className="text-lg font-bold text-[#111827] flex items-center font-mono uppercase tracking-wider">
@@ -2003,11 +2198,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                    </div>
                                               </div>
                                               <p className="text-sm text-black/85 leading-relaxed font-medium font-sans">
-                                                  {failedStartupsData.risk_graph.summary}
+                                                  {riskGraph.summary ?? "N/A"}
                                               </p>
                                           </div>
                                           <div className="lg:col-span-2 space-y-3 flex flex-col justify-center">
-                                              {Object.entries(failedStartupsData.risk_graph.clusters || {}).map(([category, percentage]: [string, any]) => (
+                                              {Object.entries(asRecord(riskClusters)).map(([category, percentage]: [string, any]) => (
                                                   <div key={category} className="space-y-1">
                                                       <div className="flex justify-between text-xs font-bold">
                                                           <span className="font-mono text-black/75">{category}</span>
@@ -2016,7 +2211,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                       <div className="w-full bg-black/10 h-2 rounded-none overflow-hidden">
                                                           <div 
                                                               className="bg-[#111827] h-full transition-all duration-1000 ease-out" 
-                                                              style={{ width: `${percentage}%` }}
+                                                              style={{ width: `${asNumber(percentage)}%` }}
                                                           ></div>
                                                       </div>
                                                   </div>
@@ -2027,14 +2222,14 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                              </div>
                          )}
 
-                        {failedStartupsData && failedStartupsData.error && (
+                        {historicalFailures?.error && (
                             <div className="space-y-6 mt-12 bg-white p-8 rounded-none border border-red-200/50 animate-fade-in shadow-none text-black">
                                 <div className="flex items-center space-x-3 text-red-600">
                                     <AlertTriangle className="w-8 h-8 no-print" />
                                     <h2 className="text-2xl font-bold">Failed Startups Analysis Error</h2>
                                 </div>
                                 <div className="p-4 bg-black/5 border border-black/10">
-                                    <p className="text-black/80 leading-relaxed font-medium">It looks like the RAG engine couldn't start: <strong>{failedStartupsData.error}</strong></p>
+                                    <p className="text-black/80 leading-relaxed font-medium">It looks like the RAG engine couldn't start: <strong>{historicalFailures.error}</strong></p>
                                 </div>
                             </div>
                         )}

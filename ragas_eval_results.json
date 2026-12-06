@@ -1,57 +1,2962 @@
 {
-  "timestamp": "2026-11-28 20:45:55",
-  "total_evaluated": 2,
+  "timestamp": "2026-12-04T14:39:44.989092+00:00",
+  "mode": "full",
+  "retrieval_only": true,
+  "benchmark_file": "data\\golden_eval_dataset.json",
+  "total_evaluated": 120,
+  "inter_query_delay_seconds": 0.0,
+  "judge_provider": "not_run_retrieval_only",
+  "smoke_case_timeout_seconds": null,
   "overall_metrics": {
-    "average_context_precision": 0.666,
-    "average_context_recall": 0.6,
-    "average_faithfulness": 0.53,
-    "average_answer_relevance": 0.761,
-    "ragas_composite_score": 0.639
+    "average_recall_at_5": 0.975,
+    "evaluated_recall_at_5": 120,
+    "average_mrr_at_5": 0.924,
+    "evaluated_mrr_at_5": 120,
+    "average_ndcg_at_5": 0.937,
+    "evaluated_ndcg_at_5": 120,
+    "average_filter_accuracy": 1.0,
+    "evaluated_filter_accuracy": 120,
+    "average_analytics_accuracy": null,
+    "evaluated_analytics_accuracy": 0,
+    "average_route_accuracy": null,
+    "evaluated_route_accuracy": 0,
+    "average_citation_coverage": null,
+    "evaluated_citation_coverage": 0,
+    "average_faithfulness": null,
+    "evaluated_faithfulness": 0,
+    "average_context_relevance": null,
+    "evaluated_context_relevance": 0,
+    "average_answer_relevance": null,
+    "evaluated_answer_relevance": 0
+  },
+  "category_breakdown": {
+    "Metaphorical Pitches": {
+      "count": 30,
+      "average_recall_at_5": 0.967,
+      "evaluated_recall_at_5": 30,
+      "average_mrr_at_5": 0.867,
+      "evaluated_mrr_at_5": 30,
+      "average_ndcg_at_5": 0.893,
+      "evaluated_ndcg_at_5": 30,
+      "average_filter_accuracy": 1.0,
+      "evaluated_filter_accuracy": 30,
+      "average_analytics_accuracy": null,
+      "evaluated_analytics_accuracy": 0,
+      "average_route_accuracy": null,
+      "evaluated_route_accuracy": 0,
+      "average_citation_coverage": null,
+      "evaluated_citation_coverage": 0,
+      "average_faithfulness": null,
+      "evaluated_faithfulness": 0,
+      "average_context_relevance": null,
+      "evaluated_context_relevance": 0,
+      "average_answer_relevance": null,
+      "evaluated_answer_relevance": 0
+    },
+    "Sector Pitches": {
+      "count": 90,
+      "average_recall_at_5": 0.978,
+      "evaluated_recall_at_5": 90,
+      "average_mrr_at_5": 0.944,
+      "evaluated_mrr_at_5": 90,
+      "average_ndcg_at_5": 0.952,
+      "evaluated_ndcg_at_5": 90,
+      "average_filter_accuracy": 1.0,
+      "evaluated_filter_accuracy": 90,
+      "average_analytics_accuracy": null,
+      "evaluated_analytics_accuracy": 0,
+      "average_route_accuracy": null,
+      "evaluated_route_accuracy": 0,
+      "average_citation_coverage": null,
+      "evaluated_citation_coverage": 0,
+      "average_faithfulness": null,
+      "evaluated_faithfulness": 0,
+      "average_context_relevance": null,
+      "evaluated_context_relevance": 0,
+      "average_answer_relevance": null,
+      "evaluated_answer_relevance": 0
+    }
   },
   "individual_results": [
     {
-      "id": "TC-01",
-      "industry": "Quick Commerce / Hyperlocal Delivery",
-      "query": "10-minute ultra-fast grocery and essentials delivery with micro-fulfillment dark stores in tier-1 metros",
-      "retrieved_count": 3,
-      "confidence": "Medium",
-      "hybrid_retrieval_score": 0.4333143234560086,
-      "latency_seconds": 41.4,
-      "metrics": {
-        "context_precision": 1.0,
-        "context_recall": 0.2,
-        "faithfulness": 0.507,
-        "answer_relevance": 0.722,
-        "ragas_composite": 0.607
-      },
-      "retrieved_startups": [
-        "Kozmo.com",
-        "Loop Commerce",
-        "Fridge No More"
+      "id": "PITCH-001",
+      "category": "Sector Pitches",
+      "query": "We’re launching robotic coffee kiosks that serve barista‑grade drinks on demand in hotels, restaurants, and other hospitality venues, cutting labor costs while boosting guest satisfaction. Our AI‑driven machines integrate seamlessly with existing operations, delivering consistent quality and data‑driven insights to optimize service.",
+      "expected_names": [
+        "Cafe X"
       ],
-      "synthesis_summary": "The instant grocery delivery and quick commerce sector, characterized by 10-15 minute delivery times from micro-fulfillment dark stores, has seen numerous failures due to a combination of unsustainable unit economics, high operational costs, and challenging market conditions. \n\n**Fridge No More**, which promised 10-15 minute delivery with no fees or minimums, raised $15 million but ultimately ran out of cash and shut down in March 2022 after acquisition talks failed. Its Russian funding ties also made it vulnerable to geopolitical events. \n\nSimilarly, **Buyk**, a Russian-backed startup offering 15-minute delivery, secured $46 million but filed for bankruptcy in March 2022. Its failure was directly attributed to the interruption of funding due to the Russia-Ukraine conflict. \n\nAustralian quick commerce pioneer **MilkRun** also collapsed in April 2023, despite securing $75 million in early 2022. The founder blamed worsening economic conditions and a global venture capital pullback, highlighting the sector's struggle with profitability as funding dried up. \n\nCommon themes across these failures include razor-thin margins, high operational costs associated with maintaining dark stores and large courier fleets, and consumer unwillingness to pay premiums for speed. Many quick commerce companies burned through massive amounts of capital, often losing money on every order, and were unable to achieve profitability, especially as post-pandemic demand normalized and funding environments tightened."
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Cafe X",
+        "Tonx",
+        "Curb Food",
+        "Presto",
+        "Grubwithus"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 2.607,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
     },
     {
-      "id": "TC-02",
-      "industry": "EdTech / Career Accelerators",
-      "query": "Income Share Agreement (ISA) coding bootcamp with deferred tuition and 1-on-1 mentorship",
-      "retrieved_count": 3,
-      "confidence": "Medium",
-      "hybrid_retrieval_score": 0.6797131091361486,
-      "latency_seconds": 88.69,
-      "metrics": {
-        "context_precision": 0.333,
-        "context_recall": 1.0,
-        "faithfulness": 0.554,
-        "answer_relevance": 0.8,
-        "ragas_composite": 0.672
-      },
-      "retrieved_startups": [
-        "LendLayer",
-        "Codeacademy",
-        "Lambda School (now Bloom Institute of Technology)"
+      "id": "PITCH-002",
+      "category": "Sector Pitches",
+      "query": "We're building a fully digital platform that offers instant, low‑cost personal loans with transparent terms and AI‑driven underwriting, so consumers can get the money they need in minutes without the usual paperwork.",
+      "expected_names": [
+        "Avant"
       ],
-      "synthesis_summary": "This analysis identifies three failed EdTech startups relevant to the Income Share Agreement (ISA) coding bootcamp model. Lambda School, which later rebranded to Bloom Institute of Technology, faced significant challenges and criticisms regarding its ISA model, misleading job placement rates, and curriculum quality. These issues led to regulatory fines and lawsuits, highlighting the importance of transparency, ethical practices, and educational quality in the EdTech space. Prehired, a software sales bootcamp, filed for bankruptcy after aggressive collection practices for its ISAs led to widespread regulatory investigations, preventing it from enrolling new students or collecting on existing agreements. This case underscores the critical need for legal compliance and ethical conduct in managing ISAs. Lastly, Pactero, a platform for managing ISAs, failed due to a lack of market need, demonstrating that initial hype does not equate to genuine product-market fit."
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "ZestFinance",
+        "Upstart",
+        "Avant",
+        "Money360",
+        "Toshl"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.721,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.333,
+        "ndcg_at_5": 0.5,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-003",
+      "category": "Sector Pitches",
+      "query": "We’re building a personalized asthma and allergy app that uses real‑time symptom tracking, environmental data, and AI‑driven insights to create custom treatment plans and proactive alerts for each user.",
+      "expected_names": [
+        "Aira Health"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Aira Health",
+        "Kaiku Health",
+        "Arivale",
+        "Tinnitracks",
+        "HealthifyMe"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.666,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-004",
+      "category": "Metaphorical Pitches",
+      "query": "I’m creating a curated marketplace of educational mobile games and apps for children, where parents can discover, subscribe, and monitor progress as easily as they binge‑watch shows on a streaming platform. Think of it as the Netflix of kid‑focused learning, delivering fun, data‑driven content directly to a phone or tablet.",
+      "expected_names": [
+        "Airy Labs"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Airy Labs",
+        "Edmodo",
+        "Homer",
+        "Milk",
+        "Froyo"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.98,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-005",
+      "category": "Sector Pitches",
+      "query": "We’re building a rugged industrial drone platform—hardware and AI‑powered software—that automates inspections, material handling, and site monitoring for manufacturers, slashing downtime and labor costs.",
+      "expected_names": [
+        "Airware"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Airware",
+        "Aria Insights",
+        "Lily Robotics",
+        "Anki",
+        "GoPro Karma"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.695,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-006",
+      "category": "Sector Pitches",
+      "query": "We're building a peer‑to‑peer online fashion marketplace where users can instantly trade dresses and other apparel, turning their closets into a sustainable revenue stream.",
+      "expected_names": [
+        "99dresses"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "99dresses",
+        "Peerby",
+        "Spring",
+        "Beepi",
+        "Ista"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.673,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-007",
+      "category": "Sector Pitches",
+      "query": "We’re creating a premium food delivery service that partners with upscale hotels and top‑tier restaurants to bring five‑star meals straight to guests’ doors, guaranteeing consistent quality and a seamless, hotel‑level experience.",
+      "expected_names": [
+        "Caviar"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Maple",
+        "Caviar",
+        "SpoonRocket",
+        "Nosh",
+        "Munchery"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.688,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-008",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a ride‑hailing‑style platform for micro‑transactions, letting anyone instantly send and receive tiny payments with built‑in insurance and fraud protection so creators, freelancers, and consumers can monetize every click and interaction.",
+      "expected_names": [
+        "Bitpass"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Bitpass",
+        "Mozido",
+        "Wepay",
+        "PoundPay",
+        "Venmo Groups"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.758,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-009",
+      "category": "Sector Pitches",
+      "query": "We’re building a platform that lets patients instantly search for doctors by specialty, location, and insurance and see transparent cost estimates for appointments before they book, eliminating surprise bills and empowering smarter healthcare choices.",
+      "expected_names": [
+        "Amino"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Amino",
+        "CareSync",
+        "Kyruus",
+        "Theranos",
+        "HealthRiser"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.715,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-010",
+      "category": "Sector Pitches",
+      "query": "We're building a search engine that acts like a digital butler—quick, courteous, and always ready to fetch exactly what you need, turning every query into a personalized assistant experience.",
+      "expected_names": [
+        "Ask Jeeves"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Ask Jeeves",
+        "Riffsy",
+        "Quixey",
+        "Inkling",
+        "Divshot"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.696,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-011",
+      "category": "Sector Pitches",
+      "query": "We're building AI-powered toy robots that learn and adapt to each child's play style, delivering personalized, interactive experiences at scale, and our manufacturing process ensures they're safe, affordable, and ready for mass market.",
+      "expected_names": [
+        "Anki"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Anki",
+        "Cubelets",
+        "Rethink Robotics",
+        "Lily Robotics",
+        "Zume"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.717,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-012",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a curated luxury goods marketplace that lets discerning shoppers discover and rent high‑end fashion pieces the way travelers find unique stays on a boutique Airbnb‑style platform.",
+      "expected_names": [
+        "Ahalife"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Ahalife",
+        "Ista",
+        "Tradesy",
+        "Rent the Runway UK",
+        "Peerby"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.729,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-013",
+      "category": "Sector Pitches",
+      "query": "We’re launching a meal‑kit delivery platform that partners with hotels, B&Bs, and short‑term rentals to bring chef‑crafted, ready‑to‑cook meals straight to guests’ doors, turning any stay into a personalized culinary experience. By blending the convenience of delivery with the authenticity of home cooking, we boost guest satisfaction and open a new revenue stream for property owners.",
+      "expected_names": [
+        "Chef'd"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Chef'd",
+        "Munchery",
+        "Nosh",
+        "SpoonRocket",
+        "Zesty"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.833,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-014",
+      "category": "Sector Pitches",
+      "query": "We're building a corporate credit card and cash‑management platform designed specifically for startups, giving founders real‑time spend controls, automated expense reconciliation, and on‑demand working capital without the usual red tape.",
+      "expected_names": [
+        "Brex"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Brex",
+        "Cardless",
+        "Money360",
+        "ReadyForZero",
+        "RushCard"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.75,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-015",
+      "category": "Sector Pitches",
+      "query": "We're creating a personalized health coaching platform that tailors daily wellness plans to each individual's data and goals, using AI to deliver actionable guidance and measurable results.",
+      "expected_names": [
+        "Arivale"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Arivale",
+        "Aira Health",
+        "Mindstrong",
+        "Healx",
+        "Olive"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.626,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-016",
+      "category": "Metaphorical Pitches",
+      "query": "Think of it as a bustling marketplace for social connections, where UK users can discover, share, and engage with local content as easily as browsing a favorite online bazaar. Our platform leverages cutting‑edge information tools to personalize each interaction.",
+      "expected_names": [
+        "Bebo"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Bebo",
+        "ShareThis",
+        "Topix",
+        "Pinterest UK",
+        "Connect"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.836,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-017",
+      "category": "Sector Pitches",
+      "query": "We’re manufacturing three-wheeled electric vehicles that deliver car‑like stability with scooter‑level agility, giving urban commuters a compact, zero‑emission ride that’s easy to park and fun to drive.",
+      "expected_names": [
+        "Aptera Motors"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Aptera Motors",
+        "Elio Motors",
+        "Faraday Future",
+        "Dyson's EV Project",
+        "Fisker Automotive"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.956,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-018",
+      "category": "Sector Pitches",
+      "query": "We're launching a curated e‑book platform that delivers the best romance novels straight to readers' devices, using personalized recommendations and a subscription model to keep lovers of the genre engaged.",
+      "expected_names": [
+        "AllRomance"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "AllRomance",
+        "Zola Books",
+        "Din",
+        "Augury Books",
+        "Ahalife"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.705,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-019",
+      "category": "Sector Pitches",
+      "query": "We're building a restaurant ordering platform that lets diners in hotels and local eateries order, customize, and pay instantly through a single app, cutting wait times and boosting revenue for every venue.",
+      "expected_names": [
+        "ChowNow"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "ChowNow",
+        "Presto",
+        "OrderAhead",
+        "Flowtab",
+        "Zomato Base"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.715,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-020",
+      "category": "Metaphorical Pitches",
+      "query": "Our startup offers a real‑time portfolio tracking platform that consolidates every investment—stocks, crypto, retirement accounts, and more—into a single, intuitive dashboard. Think of it as a marketplace for your financial life, where you can browse, compare, and act on all your holdings in one place.",
+      "expected_names": [
+        "Cake Financial"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Cake Financial",
+        "Circle",
+        "Money360",
+        "Ycharts",
+        "Monitor110"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.791,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-021",
+      "category": "Sector Pitches",
+      "query": "We’ve built a platform that connects physicians with on‑demand remote medical scribes who document visits in real time and integrate directly with any EHR. This cuts documentation time by up to 70%, letting doctors focus on patients instead of paperwork.",
+      "expected_names": [
+        "Augmedix"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Augmedix",
+        "CareSync",
+        "Kyruus",
+        "MediChain",
+        "HealthTap+"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.738,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-022",
+      "category": "Sector Pitches",
+      "query": "We’re building a social polling app that lets anyone launch real‑time polls within their social feeds and instantly surface authentic, crowd‑sourced insights for better decisions.",
+      "expected_names": [
+        "Blync"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Blync",
+        "Friend.ly",
+        "Wishbone",
+        "Tasty Labs",
+        "Formspring"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.693,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-023",
+      "category": "Sector Pitches",
+      "query": "We’re building tethered industrial drones that give factories continuous power and real‑time data, enabling safe, high‑precision inspections and material handling without downtime, and boosting shop‑floor productivity.",
+      "expected_names": [
+        "Aria Insights"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Aria Insights",
+        "Airware",
+        "GoPro Karma",
+        "Lily Robotics",
+        "Rethink Robotics"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.632,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-024",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a curated online auction platform where collectors can bid on authentic art and luxury pieces, blending the thrill of a live auction with the convenience of a digital marketplace. Think of it as the online marketplace for high‑end collectibles, giving buyers and sellers a trusted, transparent way to trade premium items.",
+      "expected_names": [
+        "Auctionata"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Auctionata",
+        "Ahalife",
+        "Din",
+        "Tradesy",
+        "99dresses"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.839,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-025",
+      "category": "Sector Pitches",
+      "query": "I'm building a plant‑based fast food chain that delivers tasty, affordable meals in minutes, targeting busy urban diners who want healthier, sustainable options. Our model combines the speed and convenience of traditional fast food with fully plant‑based menus to redefine everyday eating.",
+      "expected_names": [
+        "Clover"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Clover",
+        "Zesty",
+        "Nosh",
+        "SpoonRocket",
+        "Munchery"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.663,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-026",
+      "category": "Sector Pitches",
+      "query": "We’re creating a fintech platform that lets brands and startups instantly launch custom credit cards and co‑branded card programs, unlocking new revenue streams and deeper customer loyalty.",
+      "expected_names": [
+        "Cardless"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Cardless",
+        "Brex",
+        "LendUp",
+        "Bitpass",
+        "LendingClub"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.635,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-027",
+      "category": "Sector Pitches",
+      "query": "We’re building a telemedicine platform that plugs straight into hospital systems, letting clinicians deliver virtual care with the same quality as in‑person visits while cutting wait times and costs.",
+      "expected_names": [
+        "Avizia"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Avizia",
+        "Call9",
+        "Babylon Health",
+        "HealthTap+",
+        "HealthSpot"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.605,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-028",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a recruitment marketplace that lets companies browse and match with top talent as effortlessly as shoppers scroll through a product catalog, using AI-driven fit scores to instantly surface the perfect candidates.",
+      "expected_names": [
+        "BountyJobs"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "BountyJobs",
+        "CollabFinder",
+        "Color Labs",
+        "Quid",
+        "Spoke"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.635,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-029",
+      "category": "Sector Pitches",
+      "query": "We're manufacturing AI‑powered smart locks and doorbells that retrofit into existing doors, giving property owners real‑time, cloud‑based access control and visitor verification without any hardware overhaul.",
+      "expected_names": [
+        "August Home"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "August Home",
+        "Anki",
+        "Pebble",
+        "Juicero",
+        "Osmo Systems"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.586,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-030",
+      "category": "Sector Pitches",
+      "query": "We're building an indie e‑commerce bookstore dedicated to poetry, curating rare and contemporary titles and delivering them through a seamless online experience that connects readers directly with the voices they love.",
+      "expected_names": [
+        "Augury Books"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Augury Books",
+        "Zola Books",
+        "ThriftBooks Indie",
+        "ModCloth",
+        "Shoptiques"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.656,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-031",
+      "category": "Sector Pitches",
+      "query": "We’re creating fully automated ghost kitchens that let restaurants launch and scale delivery-only concepts without any physical storefront, slashing labor costs and enabling 24/7 operation.",
+      "expected_names": [
+        "Curb Food"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Curb Food",
+        "Caviar",
+        "Foodler",
+        "Munchery",
+        "Nosh"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.611,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-032",
+      "category": "Metaphorical Pitches",
+      "query": "We're creating the Uber of crypto payments—a platform where anyone can instantly send and receive stablecoins with the same ease and low fees as ordering a ride, bringing frictionless, borderless finance to everyday transactions.",
+      "expected_names": [
+        "Circle"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Circle",
+        "Mozido",
+        "Bitpass",
+        "Wepay",
+        "Venmo Groups"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.673,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-033",
+      "category": "Sector Pitches",
+      "query": "We’re building an AI‑powered telemedicine platform that delivers instant, personalized virtual consultations, cutting wait times and improving outcomes, and we’re leveraging advanced AI to triage, diagnose, and guide treatment so high‑quality care is accessible anywhere.",
+      "expected_names": [
+        "Babylon Health"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Babylon Health",
+        "HealthSpot",
+        "HealthTap+",
+        "Call9",
+        "Doxy.me"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.645,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-034",
+      "category": "Sector Pitches",
+      "query": "We're building a professional networking layer inside Facebook that lets users showcase their work experience, connect with industry peers, and discover job opportunities without ever leaving the platform.",
+      "expected_names": [
+        "BranchOut"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Quibb",
+        "Connect",
+        "MySpace",
+        "BranchOut",
+        "Bebo"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.598,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.25,
+        "ndcg_at_5": 0.431,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-035",
+      "category": "Sector Pitches",
+      "query": "We're creating open‑source computers that can be fully customized, manufactured on demand, and scaled affordably, giving developers and makers complete control over hardware design and cost.",
+      "expected_names": [
+        "BeagleBone"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "BeagleBone",
+        "MakerBot",
+        "Essential Products",
+        "Airware",
+        "Anki"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.58,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-036",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a peer‑to‑peer used‑car marketplace that lets owners list, price, and sell their vehicles directly to buyers—a platform that works like a home‑sharing marketplace for cars, making the whole process transparent, trustworthy, and frictionless.",
+      "expected_names": [
+        "Beepi"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Beepi",
+        "Peerby",
+        "Carwoo",
+        "Tradesy",
+        "MoveLoot"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.703,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-037",
+      "category": "Sector Pitches",
+      "query": "We’re building a craft‑beer subscription platform that delivers curated selections from boutique breweries straight to hotels, B&Bs, and restaurants, giving guests a rotating tap list that feels exclusive. This boosts on‑site revenue and differentiates properties in the crowded accommodation and food‑service market.",
+      "expected_names": [
+        "Deskbeers"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Deskbeers",
+        "Tavour",
+        "Tonx",
+        "ChowNow",
+        "HelloFresh Recipe"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.677,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-038",
+      "category": "Sector Pitches",
+      "query": "We're building a personal finance app that automatically tracks every transaction, categorizes spending, and gives users real‑time budgeting insights so they can finally master their money. Our goal is to make financial health simple and actionable for anyone, without the need for spreadsheets or guesswork.",
+      "expected_names": [
+        "Clarity Money"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Toshl",
+        "Wesabe",
+        "Clarity Money",
+        "Clinkle",
+        "Sensible"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.769,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.333,
+        "ndcg_at_5": 0.5,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-039",
+      "category": "Sector Pitches",
+      "query": "We're building a health smartwatch that continuously tracks vital signs, detects early health issues, and instantly shares actionable insights with users and their care teams, enabling proactive, data‑driven health management.",
+      "expected_names": [
+        "Basis"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Basis",
+        "Mindstrong",
+        "Scanadu",
+        "BioBeats",
+        "Proteus Digital Health"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.623,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-040",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a location‑aware photo‑sharing platform where users instantly check in, drop a pin, and broadcast a snap to friends—think of it as a digital town square that combines real‑time check‑ins with a visual feed, all in one seamless app.",
+      "expected_names": [
+        "Burbn"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Color Labs",
+        "Burbn",
+        "EyeEm",
+        "Mobli",
+        "ShareThis"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.681,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-041",
+      "category": "Sector Pitches",
+      "query": "We’re building electric vehicles with swappable battery packs, so drivers can replace a depleted battery in under two minutes and keep moving—eliminating range anxiety and charging downtime.",
+      "expected_names": [
+        "Better Place"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Better Place",
+        "Dyson's EV Project",
+        "Aptera Motors",
+        "Faraday Future",
+        "Fisker Automotive"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.635,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-042",
+      "category": "Sector Pitches",
+      "query": "We’re building a bulk e‑commerce platform that lets retailers source large‑volume inventory online with transparent pricing, fast delivery, and a seamless checkout experience, cutting the friction of traditional wholesale.",
+      "expected_names": [
+        "Boxed"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Boxed",
+        "Fancy",
+        "Incredibowl",
+        "Webvan",
+        "Nasty Gal"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.778,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-043",
+      "category": "Sector Pitches",
+      "query": "We’re building a platform that curates exclusive pop‑up dining events in unique venues, giving food lovers access to unforgettable meals without the constraints of a permanent restaurant.",
+      "expected_names": [
+        "Dinner Lab"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Dinner Lab",
+        "Grubwithus",
+        "ChowNow",
+        "Tastemade Travel",
+        "HelloFresh Recipe"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.585,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-044",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a mobile wallet that works like the Uber of everyday payments—instant, on‑demand transfers, built‑in insurance, and smart budgeting—all from a single app on your phone.",
+      "expected_names": [
+        "Clinkle"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Clinkle",
+        "Mozido",
+        "Wise",
+        "PoundPay",
+        "Wepay"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.649,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-045",
+      "category": "Sector Pitches",
+      "query": "I'm launching a SaaS platform that gives employees on‑demand mental‑health resources and confidential counseling, helping companies boost wellbeing, productivity, and retention.",
+      "expected_names": [
+        "Better"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Better",
+        "Modern Health",
+        "Mindstrong",
+        "Lantern",
+        "Ginger"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.571,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-046",
+      "category": "Sector Pitches",
+      "query": "I'm launching a mobile ad platform that uses real‑time data to deliver hyper‑targeted, low‑latency ads directly within apps, giving brands measurable ROI while preserving user privacy.",
+      "expected_names": [
+        "Burstly"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Burstly",
+        "Drawbridge",
+        "Medium One",
+        "Quixey",
+        "Chirp"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.654,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-047",
+      "category": "Sector Pitches",
+      "query": "We're creating a handheld ultrasound device that gives manufacturers instant, high‑resolution imaging to spot material defects on the shop floor—no bulky equipment, no delays.",
+      "expected_names": [
+        "Butterfly Network"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Butterfly Network",
+        "Osmo Systems",
+        "Light",
+        "Pearl Automation",
+        "Hello"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.568,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-048",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a blockchain-powered health data marketplace that works like a trusted online marketplace—giving individuals full control to securely sell their health records to researchers, insurers, and wellness brands, with transparent, immutable transactions.",
+      "expected_names": [
+        "BurstIQ"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "BurstIQ",
+        "HobbyDB",
+        "Peerby",
+        "Karma",
+        "Tradesy"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.689,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-049",
+      "category": "Sector Pitches",
+      "query": "We're building a bar ordering app that lets hotel guests and restaurant patrons order drinks instantly from their phones, cutting wait times and freeing staff to focus on service. By integrating directly with accommodation and food service venues, we boost customer satisfaction and drive higher check averages.",
+      "expected_names": [
+        "Flowtab"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Flowtab",
+        "OrderAhead",
+        "ChowNow",
+        "Presto",
+        "Deskbeers"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.655,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-050",
+      "category": "Sector Pitches",
+      "query": "We’re launching a regulated NFT marketplace that lets users tokenize and trade insurance contracts and other financial assets, giving them instant liquidity and transparent ownership. Our platform combines blockchain security with compliance frameworks so risk assets can be bought, sold, and managed just like any other NFT.",
+      "expected_names": [
+        "Coinbase NFT"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Coinbase NFT",
+        "Wealthsimple Trade",
+        "Wepay",
+        "Cake Financial",
+        "Monitor110"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.723,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-051",
+      "category": "Sector Pitches",
+      "query": "We’re launching an online therapy platform that matches users with licensed clinicians for live video sessions, delivering evidence‑based mental health care that’s affordable and accessible from day one.",
+      "expected_names": [
+        "BetterHelp"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "BetterHelp",
+        "Mindstrong",
+        "Lantern",
+        "Tinnitracks",
+        "Modern Health"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.618,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-052",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a collaborative document editing platform that functions like a marketplace for co‑authoring—where anyone can discover, join, and instantly edit living documents together, turning static files into dynamic, shared workspaces.",
+      "expected_names": [
+        "Canvas"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Canvas",
+        "Invision",
+        "Dropbox Paper",
+        "Ziddu",
+        "Huddle"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.695,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-053",
+      "category": "Sector Pitches",
+      "query": "We’re building modular toy robots that snap together into endless configurations, giving kids a hands‑on way to explore engineering while we scale production with a lean, on‑demand manufacturing model.",
+      "expected_names": [
+        "Cubelets"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Cubelets",
+        "Anki",
+        "Rethink Robotics",
+        "Lily Robotics",
+        "Zume"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.626,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-054",
+      "category": "Sector Pitches",
+      "query": "We're building an online car‑buying platform that lets shoppers browse, finance, and have vehicles delivered straight to their door, eliminating the dealership hassle and making the whole process transparent and seamless.",
+      "expected_names": [
+        "Carwoo"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Carwoo",
+        "Din",
+        "Webvan",
+        "99dresses",
+        "Crate"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.674,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-055",
+      "category": "Sector Pitches",
+      "query": "We’re building a food‑delivery aggregator tailored for hotels and short‑term rentals, letting guests browse and order from every local restaurant through a single, seamless app. This gives property owners a new revenue stream while simplifying the dining experience for travelers.",
+      "expected_names": [
+        "Foodler"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Foodler",
+        "Ritual",
+        "OrderAhead",
+        "Flowtab",
+        "Nosh"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.72,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-056",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a regulated marketplace where everyday investors can browse, back, and insure early‑stage startups the way shoppers explore products on a familiar e‑commerce platform, unlocking capital for founders while managing risk for backers.",
+      "expected_names": [
+        "FundersClub"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Brex",
+        "Monitor110",
+        "Wesabe",
+        "Coinbase NFT",
+        "Wealthsimple Trade"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.78,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-057",
+      "category": "Sector Pitches",
+      "query": "We're building a discreet, AI‑powered wearable that continuously monitors physiological signals to detect stress in real time, delivering actionable insights and personalized coping suggestions through a companion app.",
+      "expected_names": [
+        "BioBeats"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "BioBeats",
+        "Babylon Health",
+        "Mindstrong",
+        "HealthRiser",
+        "iRhythm"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.581,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-058",
+      "category": "Sector Pitches",
+      "query": "We're building a petition platform that lets activists instantly create, share, and track campaigns with real‑time analytics and seamless social‑media integration, turning signatures into concrete action.",
+      "expected_names": [
+        "Change.org"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Change.org",
+        "ShareThis",
+        "Ziddu",
+        "Soundwave",
+        "WhoSay"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.651,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-059",
+      "category": "Sector Pitches",
+      "query": "We're creating a manufacturing‑first electric vehicle platform that cuts production time and cost, delivering high‑performance, affordable EVs to market in under six months.",
+      "expected_names": [
+        "Dyson's EV Project"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Dyson's EV Project",
+        "Aptera Motors",
+        "Fisker Automotive",
+        "Better Place",
+        "Faraday Future"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.594,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-060",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a subscription platform that lets customers rotate high‑quality jewelry each month, delivering curated pieces right to their door so they can keep their look fresh without ever buying outright—think of it as a streaming service for accessories. This model combines the convenience of a subscription box with the excitement of a constantly updated boutique, all within the retail trade space.",
+      "expected_names": [
+        "Catelyn"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Catelyn",
+        "Ipsy",
+        "Graze",
+        "99dresses",
+        "Ahalife"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.819,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-061",
+      "category": "Sector Pitches",
+      "query": "We’re building a platform that connects travelers and locals to curated social dining events, turning meals into community experiences that boost both hospitality revenue and guest engagement.",
+      "expected_names": [
+        "Grubwithus"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Grubwithus",
+        "Tastemade Travel",
+        "Dinner Lab",
+        "ChowNow",
+        "SpoonRocket"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.642,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-062",
+      "category": "Sector Pitches",
+      "query": "I’m launching a prepaid card payment platform that lets anyone load, spend, and track money instantly with zero fees and no credit checks, giving users full control over their finances.",
+      "expected_names": [
+        "Fuze Network"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Fuze Network",
+        "RushCard",
+        "Mozido",
+        "Clinkle",
+        "Cardless"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.685,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-063",
+      "category": "Sector Pitches",
+      "query": "We’re launching a telemedicine platform designed specifically for nursing homes, giving residents instant access to doctors and specialists without leaving the facility. This reduces costly hospital transfers, improves health outcomes, and eases staffing pressures for care providers.",
+      "expected_names": [
+        "Call9"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Call9",
+        "Avizia",
+        "HealthTap+",
+        "Doxy.me",
+        "HealthSpot"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.625,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-064",
+      "category": "Metaphorical Pitches",
+      "query": "I’m building a platform that turns any file into a short sound clip you can play and capture with nearby devices—think of it as a peer‑to‑peer data marketplace that works through the air, just like sharing a song in a room.",
+      "expected_names": [
+        "Chirp"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Ziddu",
+        "Chirp",
+        "ShareThis",
+        "Medium One",
+        "TokBox"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.686,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-065",
+      "category": "Sector Pitches",
+      "query": "We're building an ultra‑affordable three‑wheeled car that delivers safe, city‑ready mobility for under $5,000, targeting first‑time drivers and cost‑conscious commuters who need a reliable ride without the traditional car price tag.",
+      "expected_names": [
+        "Elio Motors"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Elio Motors",
+        "Aptera Motors",
+        "Faraday Future",
+        "Fisker Automotive",
+        "Quanergy"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.682,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-066",
+      "category": "Sector Pitches",
+      "query": "We're building a curated e‑commerce platform that brings the latest Chinese gadgets directly to global consumers, offering authentic products, localized support, and fast cross‑border shipping. Our goal is to simplify discovery and delivery so tech enthusiasts can get cutting‑edge devices without the usual hassle.",
+      "expected_names": [
+        "Chinictown"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Chinictown",
+        "Boxed",
+        "Din",
+        "Fancy",
+        "Shoptiques"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.689,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-067",
+      "category": "Sector Pitches",
+      "query": "We’re building a recipe platform that partners with hotels and vacation rentals to give guests personalized, chef‑crafted meal plans they can cook in‑room, turning any stay into a culinary experience; our SaaS lets property owners instantly upload kitchen inventory and dietary preferences, delivering step‑by‑step recipes that boost guest satisfaction and ancillary revenue.",
+      "expected_names": [
+        "HelloFresh Recipe"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "HelloFresh Recipe",
+        "Munchery",
+        "Tastemade Travel",
+        "Chef'd",
+        "ChowNow"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.739,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-068",
+      "category": "Metaphorical Pitches",
+      "query": "I’m building a peer‑to‑peer platform that works like a marketplace for personal crowdfunding, connecting individuals with a community of micro‑investors to fund life events, emergencies, or side‑hustles. Think of it as the rideshare of personal finance, with built‑in risk protection to keep everyone secure.",
+      "expected_names": [
+        "Indiegogo Life"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Indiegogo Life",
+        "Tilt",
+        "FundersClub",
+        "Bitpass",
+        "TrustEgg"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.782,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-069",
+      "category": "Sector Pitches",
+      "query": "We’re launching a heart‑rate analysis app that turns raw sensor data into real‑time insights and personalized recommendations, empowering users to monitor and improve their cardiovascular health with clinically‑grade accuracy.",
+      "expected_names": [
+        "Cardiogram"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Cardiogram",
+        "iRhythm",
+        "Aira Health",
+        "Proteus Digital Health",
+        "Mindstrong"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.621,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-070",
+      "category": "Sector Pitches",
+      "query": "We're building a big‑data analytics platform that lets enterprises turn massive, disparate data streams into real‑time, actionable insights without needing a team of data scientists.",
+      "expected_names": [
+        "Cloudera"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Cloudera",
+        "Medium One",
+        "Factual",
+        "Invision",
+        "Quid"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.654,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-071",
+      "category": "Sector Pitches",
+      "query": "We’re a manufacturing startup creating premium smartphones that combine cutting‑edge performance with meticulous craftsmanship and sustainable materials, delivering a truly elite device for discerning users.",
+      "expected_names": [
+        "Essential Products"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Essential Products",
+        "Lytro",
+        "Light",
+        "Better Place",
+        "Faraday Future"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.585,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-072",
+      "category": "Metaphorical Pitches",
+      "query": "Our platform is a curated online menswear brand that works like a personal‑stylist marketplace, using data‑driven recommendations to match men with perfectly fitted, on‑trend pieces delivered straight to their door. Think of it as the go‑to digital boutique where every outfit feels tailor‑made.",
+      "expected_names": [
+        "Combatant Gentlemen"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Combatant Gentlemen",
+        "99dresses",
+        "Din",
+        "Trunk Club",
+        "Spring"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.741,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-073",
+      "category": "Sector Pitches",
+      "query": "We’re launching a premium meal‑delivery platform that partners with boutique hotels and upscale residences to bring chef‑crafted, restaurant‑quality dishes straight to guests’ doors, delivering a five‑star dining experience without them ever leaving their room.",
+      "expected_names": [
+        "Maple"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Maple",
+        "Munchery",
+        "Caviar",
+        "Chef'd",
+        "SpoonRocket"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.634,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-074",
+      "category": "Sector Pitches",
+      "query": "We're building a platform that aggregates real‑time social sentiment into actionable trading signals, letting investors anticipate market moves before the news hits; by turning the collective voice of social media into a reliable indicator, we help traders make smarter, faster decisions.",
+      "expected_names": [
+        "Isentium"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Isentium",
+        "SoFi Social",
+        "Ycharts",
+        "Wealthsimple Trade",
+        "Money360"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.712,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-075",
+      "category": "Sector Pitches",
+      "query": "I'm building a care coordination platform that gives providers, patients, and payers a single, real-time view of care plans, appointments, and outcomes, cutting duplication and delays. Our AI-driven workflow engine automates handoffs and keeps every stakeholder aligned, improving health outcomes while lowering costs.",
+      "expected_names": [
+        "CareSync"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "CareSync",
+        "iRhythm",
+        "Omada Health",
+        "Olive",
+        "MediChain"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.703,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-076",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a marketplace‑style platform for cloud resources that lets you browse, compare, and instantly provision compute and storage across any provider from a single dashboard, giving you real‑time cost control and automated scaling. Think of it as the Airbnb of cloud management, unifying security, monitoring, and optimization in one intuitive interface.",
+      "expected_names": [
+        "CloudHammer"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Cloudera",
+        "CloudHammer",
+        "Everalbum",
+        "Medium One",
+        "Factual"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.755,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-077",
+      "category": "Sector Pitches",
+      "query": "We’re building a boutique manufacturing operation that creates ultra‑luxury electric vehicles with handcrafted interiors, cutting‑edge performance, and a seamless, personalized ownership experience.",
+      "expected_names": [
+        "Faraday Future"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Faraday Future",
+        "Fisker Automotive",
+        "Aptera Motors",
+        "Dyson's EV Project",
+        "Quanergy"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.582,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-078",
+      "category": "Sector Pitches",
+      "query": "We're building a mobile app that curates a constantly rotating feed of ultra‑discounted, on‑trend products from global sellers, letting shoppers discover and buy low‑price items with a simple, swipe‑based experience. By leveraging AI‑driven sourcing and a lean logistics network, we keep prices deep while delivering reliable, fast shipping.",
+      "expected_names": [
+        "ContextLogic"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "ContextLogic",
+        "Groupon Now",
+        "Fiksu",
+        "Operator",
+        "Selltag"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.791,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-079",
+      "category": "Sector Pitches",
+      "query": "We deliver chef‑prepared meals straight to hotel rooms and short‑term rentals, giving guests restaurant‑quality food without leaving their door, and we handle menu curation, ordering, and logistics so property owners can boost satisfaction and revenue.",
+      "expected_names": [
+        "Munchery"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Munchery",
+        "Chef'd",
+        "SpoonRocket",
+        "Maple",
+        "Zesty"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.621,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-080",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building a peer‑to‑peer lending marketplace that lets everyday investors fund vetted borrowers directly, turning the loan process into a transparent, frictionless marketplace. Think of it as the Airbnb of personal finance.",
+      "expected_names": [
+        "LendingClub"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "LendUp",
+        "LendingClub",
+        "Avant",
+        "Money360",
+        "LendLayer"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.669,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-081",
+      "category": "Sector Pitches",
+      "query": "I'm building a medication management app that gives patients simple, automated dose reminders, real‑time adherence tracking, and secure sharing of their medication data with doctors, so they never miss a pill and outcomes improve.",
+      "expected_names": [
+        "CareZone"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "CareZone",
+        "Tinnitracks",
+        "Medicasafe",
+        "HealthifyMe",
+        "PillPack"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.624,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-082",
+      "category": "Sector Pitches",
+      "query": "We're building a privacy‑first browser that blocks trackers by default, encrypts all traffic, and puts users in complete control of their data—delivering a fast, seamless web experience without compromising security.",
+      "expected_names": [
+        "Cocoon"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Cocoon",
+        "Netscape",
+        "Drawbridge",
+        "Wickr",
+        "Rockmelt"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.668,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-083",
+      "category": "Sector Pitches",
+      "query": "We’re building ultra‑luxury hybrid‑electric cars that combine handcrafted performance with zero‑emission technology, delivering a premium driving experience without compromising sustainability.",
+      "expected_names": [
+        "Fisker Automotive"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Fisker Automotive",
+        "Faraday Future",
+        "Aptera Motors",
+        "Dyson's EV Project",
+        "Better Place"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.582,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-084",
+      "category": "Metaphorical Pitches",
+      "query": "I'm building an online marketplace where you can rent high‑quality furniture on demand, swapping pieces as often as you like, just like you would book a stay through a home‑sharing platform. Think of it as a subscription‑style service that delivers, sets up, and picks up the furniture, giving you flexibility without the commitment of buying.",
+      "expected_names": [
+        "Crate"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Crate",
+        "Ista",
+        "Peerby",
+        "MoveLoot",
+        "Rent the Runway UK"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.772,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-085",
+      "category": "Sector Pitches",
+      "query": "We’re building a subscription‑based healthy meal delivery service that partners with hotels and short‑term rentals to bring chef‑crafted, nutrition‑focused meals straight to guests’ doors, eliminating the need for off‑site dining. By integrating with property management systems, we make ordering seamless and ensure every traveler enjoys convenient, wholesome food without leaving their accommodation.",
+      "expected_names": [
+        "Nosh"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Nosh",
+        "Zesty",
+        "Munchery",
+        "Chef'd",
+        "SpoonRocket"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.777,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-086",
+      "category": "Sector Pitches",
+      "query": "We're building a finance platform that offers low‑interest, income‑share loans tailored for coding bootcamp students, letting them start learning now and pay back only once they secure a tech job.",
+      "expected_names": [
+        "LendLayer"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "LendLayer",
+        "Vemo",
+        "Money360",
+        "LendingClub",
+        "Bitpass"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.749,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-087",
+      "category": "Sector Pitches",
+      "query": "We’re building an AI‑driven eye diagnostics platform that delivers instant, clinician‑grade analysis of retinal images, slashing wait times and catching diseases earlier.",
+      "expected_names": [
+        "Clarityn"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Clarityn",
+        "Luminary Labs",
+        "Babylon Health",
+        "Healx",
+        "Cue Health"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.636,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-088",
+      "category": "Metaphorical Pitches",
+      "query": "We’re building a streaming‑style marketplace for interactive coding lessons, where learners can dive into bite‑sized, hands‑on tutorials that adapt to their skill level, and educators can publish and monetize their own courses for on‑demand technical education.",
+      "expected_names": [
+        "Codeacademy"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Codeacademy",
+        "Treehouse",
+        "Vdio",
+        "Crunchyroll",
+        "Yahoo Live"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.828,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-089",
+      "category": "Sector Pitches",
+      "query": "I'm building a consumer drone that delivers professional‑grade imaging and modular accessories for everyday users at a hobbyist‑friendly price, and our manufacturing process uses lightweight composites and AI‑driven flight control to make high‑quality aerial footage accessible to anyone.",
+      "expected_names": [
+        "GoPro Karma"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "GoPro Karma",
+        "Lily Robotics",
+        "Airware",
+        "Aria Insights",
+        "Cubelets"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.807,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-090",
+      "category": "Sector Pitches",
+      "query": "We're building a curated online grocery platform that hand‑picks the highest‑quality, locally sourced and specialty items and delivers them straight to your door, so busy shoppers can fill their pantry without endless scrolling. Our personalized, data‑driven approach saves time, reduces decision fatigue, and helps customers discover great products they might otherwise miss.",
+      "expected_names": [
+        "Din"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Din",
+        "Webvan",
+        "Good Eggs",
+        "Ahalife",
+        "Zappos Local"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.941,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-091",
+      "category": "Sector Pitches",
+      "query": "We’re building a restaurant pickup app that lets diners order ahead, see real-time prep times, and seamlessly hand off their food at the curb, eliminating wait times and boosting restaurant throughput.",
+      "expected_names": [
+        "OrderAhead"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "OrderAhead",
+        "Ritual",
+        "Presto",
+        "ChowNow",
+        "Flowtab"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.79,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-092",
+      "category": "Metaphorical Pitches",
+      "query": "As the founder, I'm building a marketplace that directly connects subprime borrowers with lenders offering flexible, data‑driven loan products—think of it as the rideshare of credit, delivering instant, affordable financing tailored to each borrower's risk profile.",
+      "expected_names": [
+        "LendUp"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "LendUp",
+        "Upstart",
+        "LendLayer",
+        "Avant",
+        "LendingClub"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.01,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-093",
+      "category": "Sector Pitches",
+      "query": "We're creating a lab‑grade at‑home diagnostic kit that delivers fast, accurate results straight to your phone, so you can monitor your health and act on it without ever stepping into a clinic.",
+      "expected_names": [
+        "Cue Health"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Cue Health",
+        "Scanadu",
+        "Luminary Labs",
+        "Clarityn",
+        "Theranos"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.715,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-094",
+      "category": "Sector Pitches",
+      "query": "We’re building an AI‑driven platform that instantly matches professionals with the ideal project collaborators based on skills, goals, and work style, so teams can form and deliver faster.",
+      "expected_names": [
+        "CollabFinder"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "CollabFinder",
+        "Notion AI",
+        "Invision",
+        "Knewton",
+        "Spoke"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.677,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-095",
+      "category": "Sector Pitches",
+      "query": "We're creating a sleek, bedside orb that continuously tracks sleep stages and syncs the data to your phone, giving you actionable insights to improve rest without any wearables.",
+      "expected_names": [
+        "Hello"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Hello",
+        "Thalmic Labs",
+        "Essential Products",
+        "Light",
+        "Aria Insights"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.636,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-096",
+      "category": "Metaphorical Pitches",
+      "query": "We're creating a curated online marketplace where shoppers can instantly discover, personalize, and purchase unique home‑decor pieces—think of it as a boutique platform that brings the feel of strolling through a stylish showroom straight to your phone.",
+      "expected_names": [
+        "Dot & Bo"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Ahalife",
+        "Dot & Bo",
+        "Din",
+        "One Kings Lane",
+        "Shoptiques"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.736,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-097",
+      "category": "Sector Pitches",
+      "query": "We’re building sleek, tablet‑based ordering systems for restaurants that let diners browse the menu, customize dishes, and pay at the table, cutting wait times and boosting table turnover.",
+      "expected_names": [
+        "Presto"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Presto",
+        "ChowNow",
+        "Flowtab",
+        "OrderAhead",
+        "Zomato Base"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.638,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-098",
+      "category": "Sector Pitches",
+      "query": "I'm building a commission‑free brokerage that lets anyone trade stocks, ETFs, and options without hidden fees, giving investors full transparency and lower costs. By cutting out the middleman, we put the market on equal footing for every user.",
+      "expected_names": [
+        "Loyal3"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Loyal3",
+        "Wealthsimple Trade",
+        "Isentium",
+        "Wise",
+        "TrustEgg"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.785,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-099",
+      "category": "Sector Pitches",
+      "query": "We’re building a behavioral‑tech platform that plugs into health‑care apps to personalize user engagement, boost adherence, and drive better outcomes—all with a simple SDK that lets developers add evidence‑based nudges in minutes.",
+      "expected_names": [
+        "Dopamine Labs"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Dopamine Labs",
+        "Aira Health",
+        "HealthTap+",
+        "Arivale",
+        "HealthifyMe"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.673,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-100",
+      "category": "Metaphorical Pitches",
+      "query": "Think of it as a neighborhood marketplace for visual discovery—users upload and browse photos anchored to exact locations, turning any street corner into a living gallery that lets travelers and locals explore places through the eyes of the community.",
+      "expected_names": [
+        "Color Labs"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Color Labs",
+        "Burbn",
+        "Zoomdata",
+        "Photobucket",
+        "Everalbum"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.754,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-101",
+      "category": "Sector Pitches",
+      "query": "We’re building a Wi‑Fi‑enabled juicer that lets users start, monitor, and customize blends from their phone, bringing smart automation to home kitchens and streamlining the manufacturing process for consistent, high‑quality juice every time.",
+      "expected_names": [
+        "Juicero"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Juicero",
+        "Essential Products",
+        "August Home",
+        "Hello",
+        "Pebble"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.685,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-102",
+      "category": "Sector Pitches",
+      "query": "We're building an on‑demand alcohol delivery app that lets consumers order premium drinks from local retailers in minutes, with compliance, age verification, and safe, contact‑free delivery baked in.",
+      "expected_names": [
+        "Drizly"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Drizly",
+        "Fobo",
+        "Zaarly",
+        "Homejoy",
+        "Ibotta"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.69,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-103",
+      "category": "Sector Pitches",
+      "query": "We’re creating a service that partners with schools to provide fresh, nutritionally balanced meals delivered straight to cafeterias, making healthy eating easy for kids and hassle‑free for administrators.",
+      "expected_names": [
+        "Revolution Foods"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "Revolution Foods",
+        "Nosh",
+        "Zesty",
+        "SpoonRocket",
+        "Munchery"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.649,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-104",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a marketplace that connects property owners and investors directly, streamlining real‑estate loans with instant pricing and automated underwriting—think of it as the Uber of property financing.",
+      "expected_names": [
+        "Money360"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Money360",
+        "ZestFinance",
+        "Coinbase NFT",
+        "YayPay",
+        "Wepay"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.817,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-105",
+      "category": "Sector Pitches",
+      "query": "We're building a free, early‑access telemedicine platform that instantly connects patients with doctors, eliminating cost barriers and delivering quality care wherever you are.",
+      "expected_names": [
+        "Doxy.me"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Doxy.me",
+        "HealthTap+",
+        "Call9",
+        "Avizia",
+        "HealthSpot"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.628,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-106",
+      "category": "Sector Pitches",
+      "query": "We're building a tool that taps into the world's largest social graph to let niche communities create their own immersive spaces, delivering deeper engagement for users and brands alike.",
+      "expected_names": [
+        "Connect"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Top Hat",
+        "Hitpost",
+        "HootSuite Media",
+        "Path",
+        "Froyo"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.734,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-107",
+      "category": "Sector Pitches",
+      "query": "We're building a multi‑lens camera that can be manufactured at scale to deliver real‑time, depth‑aware, high‑resolution imaging for industrial automation and robotics, giving factories cinematic‑grade vision without the cost.",
+      "expected_names": [
+        "Light"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Light",
+        "Lily Robotics",
+        "Lytro",
+        "Pearl Automation",
+        "Osmo Systems"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.806,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-108",
+      "category": "Metaphorical Pitches",
+      "query": "I’m building a wine e‑commerce and discovery platform that works like a digital marketplace where users can browse curated selections, read expert notes, and have bottles delivered straight to their door—just as they would explore and book experiences on a popular travel‑booking site. Think of it as the go‑to app for both wine lovers and casual drinkers to discover, learn about, and purchase wines with the ease of a familiar online marketplace.",
+      "expected_names": [
+        "Drync"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Drync",
+        "Shoptiques",
+        "Fancy",
+        "ContextLogic",
+        "Din"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.163,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-109",
+      "category": "Sector Pitches",
+      "query": "We’re building a food pickup app that lets hotel guests and local diners order from nearby restaurants and have their meals ready for quick, contactless pickup, streamlining the dining experience for travelers and the community alike.",
+      "expected_names": [
+        "Ritual"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "OrderAhead",
+        "Ritual",
+        "Flowtab",
+        "Presto",
+        "ChowNow"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.026,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-110",
+      "category": "Sector Pitches",
+      "query": "We’re building a secure, AI‑driven platform that aggregates all of a user’s financial accounts—banking, investments, insurance—into a single, real‑time dashboard, delivering instant insights and automated budgeting recommendations.",
+      "expected_names": [
+        "Monitor110"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Upstart",
+        "Ycharts",
+        "Money360",
+        "LendingClub",
+        "ZestFinance"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.976,
+      "metrics": {
+        "recall_at_5": 0.0,
+        "mrr_at_5": 0.0,
+        "ndcg_at_5": 0.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-111",
+      "category": "Sector Pitches",
+      "query": "We're building an AI-driven platform that instantly matches cancer patients to the most relevant clinical trials, cutting enrollment time from months to days and giving patients faster access to potentially life-saving treatments.",
+      "expected_names": [
+        "Driver"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Driver",
+        "Babylon Health",
+        "Clarityn",
+        "Healx",
+        "Olive"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.755,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-112",
+      "category": "Metaphorical Pitches",
+      "query": "We're building a marketplace for short looping videos where creators can post bite‑size, endless clips and fans can discover, follow, and tip their favorites—think of it as the Etsy of viral loops, delivering a scroll‑first, community‑driven experience.",
+      "expected_names": [
+        "Coub"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Coub",
+        "Vine",
+        "TinyChat",
+        "Vdio",
+        "Tango"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.848,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-113",
+      "category": "Sector Pitches",
+      "query": "We’re building a self‑flying drone camera that autonomously navigates factory floors to capture high‑resolution visual data, eliminating manual inspections and cutting downtime. This gives manufacturers real‑time quality control and dramatically reduces inspection costs.",
+      "expected_names": [
+        "Lily Robotics"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Lily Robotics",
+        "Airware",
+        "Aria Insights",
+        "GoPro Karma",
+        "Quanergy"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.945,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-114",
+      "category": "Sector Pitches",
+      "query": "We're building an e‑commerce platform that curates only sustainably sourced baby essentials—diapers, clothing, toys, and more—so busy parents can shop eco‑friendly products with confidence and convenience. Our subscription model ensures regular deliveries, reducing waste and simplifying life for modern families.",
+      "expected_names": [
+        "Ecomom"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Ecomom",
+        "Boxed",
+        "Fancy",
+        "Shoptiques",
+        "Incredibowl"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.001,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-115",
+      "category": "Sector Pitches",
+      "query": "We’re building an on‑demand meal delivery platform that partners with hotels and short‑term rentals to bring chef‑crafted dishes straight to guests’ doors, so they can enjoy restaurant‑quality food without ever leaving the property.",
+      "expected_names": [
+        "SpoonRocket"
+      ],
+      "expected_sector": "Accommodation and Food Services",
+      "retrieved_names_at_5": [
+        "SpoonRocket",
+        "Munchery",
+        "Chef'd",
+        "Nosh",
+        "Zesty"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.939,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-116",
+      "category": "Metaphorical Pitches",
+      "query": "We're building the ride‑hailing of mobile payments—a frictionless, on‑demand marketplace that lets anyone send or receive money with a tap, backed by enterprise‑grade security and instant settlement.",
+      "expected_names": [
+        "Mozido"
+      ],
+      "expected_sector": "Finance and Insurance",
+      "retrieved_names_at_5": [
+        "Mozido",
+        "Clinkle",
+        "Wepay",
+        "Venmo Groups",
+        "PoundPay"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.831,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-117",
+      "category": "Sector Pitches",
+      "query": "We're building a disease‑modifying therapeutic that halts and reverses early‑stage Alzheimer’s, delivering a safe, oral treatment that restores memory function. Our platform leverages novel biology to bring truly disease‑changing care to patients now.",
+      "expected_names": [
+        "Dthera Sciences"
+      ],
+      "expected_sector": "Health Care",
+      "retrieved_names_at_5": [
+        "Dthera Sciences",
+        "Pear Therapeutics",
+        "BetterHelp",
+        "Doxy.me",
+        "Healx"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 0.86,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-118",
+      "category": "Sector Pitches",
+      "query": "We're building a next‑gen anime streaming platform that curates the best titles, offers personalized recommendations, and streams in ultra‑high quality with flexible subscription options, all while supporting creators directly.",
+      "expected_names": [
+        "Crunchyroll"
+      ],
+      "expected_sector": "Information",
+      "retrieved_names_at_5": [
+        "Crunchyroll",
+        "Vdio",
+        "Yahoo Live",
+        "Hulu Japan",
+        "Periscope"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.035,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-119",
+      "category": "Sector Pitches",
+      "query": "We manufacture compact, affordable light‑field cameras that let anyone capture depth‑rich photos and video with a single click, and our modular production process drives down cost while accelerating time‑to‑market for developers and creators.",
+      "expected_names": [
+        "Lytro"
+      ],
+      "expected_sector": "Manufacturing",
+      "retrieved_names_at_5": [
+        "Lytro",
+        "Light",
+        "Pearl Automation",
+        "Cubelets",
+        "Lily Robotics"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.016,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "filter_accuracy": 1.0
+      }
+    },
+    {
+      "id": "PITCH-120",
+      "category": "Metaphorical Pitches",
+      "query": "We’re building a curated marketplace where consumers can browse, customize, and instantly stream high‑resolution digital art screens to any wall, turning any space into a personal gallery with a few clicks. Think of it as the go‑to platform for buying, swapping, and subscribing to ever‑fresh digital canvases, all in one seamless retail experience.",
+      "expected_names": [
+        "ElectricObjects"
+      ],
+      "expected_sector": "Retail Trade",
+      "retrieved_names_at_5": [
+        "Ahalife",
+        "ElectricObjects",
+        "HobbyDB",
+        "Din",
+        "Teespring"
+      ],
+      "candidate_count": 20,
+      "latency_seconds": 1.328,
+      "metrics": {
+        "recall_at_5": 1.0,
+        "mrr_at_5": 0.5,
+        "ndcg_at_5": 0.631,
+        "filter_accuracy": 1.0
+      }
     }
   ]
 }

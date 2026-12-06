@@ -1,0 +1,2846 @@
+[
+  {
+    "id": "PITCH-001",
+    "category": "sector_pitch",
+    "query": "We’re launching robotic coffee kiosks that serve barista‑grade drinks on demand in hotels, restaurants, and other hospitality venues, cutting labor costs while boosting guest satisfaction. Our AI‑driven machines integrate seamlessly with existing operations, delivering consistent quality and data‑driven insights to optimize service.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cafe X"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Cafe X was a startup in the Accommodation and Food Services sector. Years of operation: 6 (2015-2021). What they did: Robotic coffee kiosks. Funding raised: $15M. Why they failed: Closed 2021; low adoption; lost to Starbucks. Takeaway: Humans trump robots. Failure categories: Competition, Giants, High Operational Costs, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "c4d570d8-22c7-597b-bb89-10f2139c1217"
+  },
+  {
+    "id": "PITCH-002",
+    "category": "sector_pitch",
+    "query": "We're building a fully digital platform that offers instant, low‑cost personal loans with transparent terms and AI‑driven underwriting, so consumers can get the money they need in minutes without the usual paperwork.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Avant"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Avant was a startup in the Finance and Insurance sector. Years of operation: 2012-2023. What they did: Online personal loans. Funding raised: $655M. Why they failed: Lost to LendingClub and high defaults. Takeaway: Lending needs risk balance. Failure categories: Competition, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "c2774e76-f8b1-50cd-9cd3-63f060fcc04c"
+  },
+  {
+    "id": "PITCH-003",
+    "category": "sector_pitch",
+    "query": "We’re building a personalized asthma and allergy app that uses real‑time symptom tracking, environmental data, and AI‑driven insights to create custom treatment plans and proactive alerts for each user.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Aira Health"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Monetization Failure",
+      "Niche Limits",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Aira Health was a startup in the Health Care sector. Years of operation: 2015-2019. What they did: Personalized asthma/allergy app. Funding raised: $12M. Why they failed: Small user base and cash shortage. Takeaway: Niche apps need big audiences. Failure categories: Competition, Monetization Failure, Niche Limits, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a8e191f6-153d-5373-80f3-0b9f3ee7342e"
+  },
+  {
+    "id": "PITCH-004",
+    "category": "metaphorical_pitch",
+    "query": "I’m creating a curated marketplace of educational mobile games and apps for children, where parents can discover, subscribe, and monitor progress as easily as they binge‑watch shows on a streaming platform. Think of it as the Netflix of kid‑focused learning, delivering fun, data‑driven content directly to a phone or tablet.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Airy Labs"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Airy Labs was a startup in the Information sector. Years of operation: 2010 - 2012. What they did: Educational mobile games and apps for children.. Funding raised: $1.5M raised. Why they failed: Rapid cash burn during a chaotic product sprint, launching too many games without focus or product-market fit.. Takeaway: Focus on a single high-quality core product before scaling.. Failure categories: Execution Flaws, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "0a59b08f-3733-5c37-9d54-18a34b506049"
+  },
+  {
+    "id": "PITCH-005",
+    "category": "sector_pitch",
+    "query": "We’re building a rugged industrial drone platform—hardware and AI‑powered software—that automates inspections, material handling, and site monitoring for manufacturers, slashing downtime and labor costs.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Airware"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Airware was a startup in the Manufacturing sector. Years of operation: 2011-2018. What they did: Drone hardware/software for industry. Funding raised: $70M. Why they failed: Lost to DJI and high costs. Takeaway: Drones need simplicity. Failure categories: Competition, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "613f7106-df3a-546f-aa44-872020bbb3e6"
+  },
+  {
+    "id": "PITCH-006",
+    "category": "sector_pitch",
+    "query": "We're building a peer‑to‑peer online fashion marketplace where users can instantly trade dresses and other apparel, turning their closets into a sustainable revenue stream.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "99dresses"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Niche Limits",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "99dresses was a startup in the Retail Trade sector. Years of operation: 2010 - 2013. What they did: An online fashion platform allowing users to trade dresses and fashion items.. Funding raised: $1.2M raised. Why they failed: High customer acquisition costs, low retention, and failure of a crucial funding round.. Takeaway: Balance growth with unit economics and secure backup funding.. Failure categories: Niche Limits, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "895561fc-c426-56b6-af16-e864ee49a53c"
+  },
+  {
+    "id": "PITCH-007",
+    "category": "sector_pitch",
+    "query": "We’re creating a premium food delivery service that partners with upscale hotels and top‑tier restaurants to bring five‑star meals straight to guests’ doors, guaranteeing consistent quality and a seamless, hotel‑level experience.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Caviar"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Caviar was a startup in the Accommodation and Food Services sector. Years of operation: 8 (2012-2020). What they did: Premium food delivery. Funding raised: $90M. Why they failed: Sold 2020; couldn't scale; lost to DoorDash. Takeaway: Premium loses to scale. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "94b62a5d-3f87-5147-a48e-aef163e4055f"
+  },
+  {
+    "id": "PITCH-008",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a ride‑hailing‑style platform for micro‑transactions, letting anyone instantly send and receive tiny payments with built‑in insurance and fraud protection so creators, freelancers, and consumers can monetize every click and interaction.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Bitpass"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Bitpass was a startup in the Finance and Insurance sector. Years of operation: 2002-2008. What they did: Micropayments platform. Funding raised: $2M. Why they failed: Lost to PayPal and low adoption. Takeaway: Micropayments need mass use. Failure categories: Competition, Giants, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5c0283b8-75a5-5f41-a361-261975125ad2"
+  },
+  {
+    "id": "PITCH-009",
+    "category": "sector_pitch",
+    "query": "We’re building a platform that lets patients instantly search for doctors by specialty, location, and insurance and see transparent cost estimates for appointments before they book, eliminating surprise bills and empowering smarter healthcare choices.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Amino"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Amino was a startup in the Health Care sector. Years of operation: 2013-2021. What they did: Doctor search and cost estimation. Funding raised: $45M. Why they failed: Lost to Zocdoc/GoodRx and slow adoption. Takeaway: Narrow focus beats broad. Failure categories: Competition, Giants, Monetization Failure, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "91f8bab0-8a9f-59bd-8d2b-71f17d5f4c2e"
+  },
+  {
+    "id": "PITCH-010",
+    "category": "sector_pitch",
+    "query": "We're building a search engine that acts like a digital butler—quick, courteous, and always ready to fetch exactly what you need, turning every query into a personalized assistant experience.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Ask Jeeves"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Giants"
+    ],
+    "ground_truth_context": "Ask Jeeves was a startup in the Information sector. Years of operation: 11 (1996-2007). What they did: Early search engine with butler mascot. Funding raised: $20M. Why they failed: Faded by 2007; lost to Google's algorithm and ad model; sold off. Takeaway: Innovation isn't enough. Failure categories: Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "197b8a1f-55d9-5352-98e5-762dfa9dd073"
+  },
+  {
+    "id": "PITCH-011",
+    "category": "sector_pitch",
+    "query": "We're building AI-powered toy robots that learn and adapt to each child's play style, delivering personalized, interactive experiences at scale, and our manufacturing process ensures they're safe, affordable, and ready for mass market.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Anki"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Anki was a startup in the Manufacturing sector. Years of operation: 2010-2019. What they did: AI-powered toy robots. Funding raised: $200M. Why they failed: High costs and competition from Lego/Sphero. Takeaway: Consumer hardware needs mass pricing. Failure categories: Competition, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "968c94db-8d38-5a43-aced-f409794e0e00"
+  },
+  {
+    "id": "PITCH-012",
+    "category": "metaphorical_pitch",
+    "query": "We're building a curated luxury goods marketplace that lets discerning shoppers discover and rent high‑end fashion pieces the way travelers find unique stays on a boutique Airbnb‑style platform.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Ahalife"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "Niche Limits"
+    ],
+    "ground_truth_context": "Ahalife was a startup in the Retail Trade sector. Years of operation: 2010 - 2017. What they did: Curated luxury goods and fashion marketplace.. Funding raised: $20M raised. Why they failed: High marketing costs to acquire luxury buyers and inability to defend its niche against Amazon.. Takeaway: Luxury niches require high organic retention to sustain high acquisition costs.. Failure categories: Competition, Giants, Monetization Failure, Niche Limits.",
+    "generation_method": "groq",
+    "deterministic_record_id": "0547cd2a-7cc9-5701-850c-04dc9c1b774a"
+  },
+  {
+    "id": "PITCH-013",
+    "category": "sector_pitch",
+    "query": "We’re launching a meal‑kit delivery platform that partners with hotels, B&Bs, and short‑term rentals to bring chef‑crafted, ready‑to‑cook meals straight to guests’ doors, turning any stay into a personalized culinary experience. By blending the convenience of delivery with the authenticity of home cooking, we boost guest satisfaction and open a new revenue stream for property owners.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Chef'd"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs"
+    ],
+    "ground_truth_context": "Chef'd was a startup in the Accommodation and Food Services sector. Years of operation: 5 (2014-2019). What they did: Meal kit delivery. Funding raised: $35M. Why they failed: Closed 2019; high costs; lost to Blue Apron. Takeaway: Costs cook meal kits. Failure categories: Competition, Giants, High Operational Costs.",
+    "generation_method": "groq",
+    "deterministic_record_id": "6c22b48b-bcb8-54e9-b9a5-da052a8899ac"
+  },
+  {
+    "id": "PITCH-014",
+    "category": "sector_pitch",
+    "query": "We're building a corporate credit card and cash‑management platform designed specifically for startups, giving founders real‑time spend controls, automated expense reconciliation, and on‑demand working capital without the usual red tape.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Brex"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [],
+    "ground_truth_context": "Brex was a startup in the Finance and Insurance sector. Years of operation: 2017 - Present (Active). What they did: Corporate credit cards and cash management for startups.. Funding raised: $1.5B raised. Why they failed: Included in benchmark for comparison. High cash burn rate and credit risk from early-stage startups.. Takeaway: Credit risk and underwriting standards must be robust when serving high-risk startup clients..",
+    "generation_method": "groq",
+    "deterministic_record_id": "19701ead-a35e-577a-96c7-aa87756e2985"
+  },
+  {
+    "id": "PITCH-015",
+    "category": "sector_pitch",
+    "query": "We're creating a personalized health coaching platform that tailors daily wellness plans to each individual's data and goals, using AI to deliver actionable guidance and measurable results.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Arivale"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Monetization Failure",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Arivale was a startup in the Health Care sector. Years of operation: 2015-2019. What they did: Personalized health coaching. Funding raised: $50M. Why they failed: High costs and low demand. Takeaway: Premium needs mass market. Failure categories: Monetization Failure, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "54704918-a2a2-5398-ad62-8228a5acd4e9"
+  },
+  {
+    "id": "PITCH-016",
+    "category": "metaphorical_pitch",
+    "query": "Think of it as a bustling marketplace for social connections, where UK users can discover, share, and engage with local content as easily as browsing a favorite online bazaar. Our platform leverages cutting‑edge information tools to personalize each interaction.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Bebo"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Bebo was a startup in the Information sector. Years of operation: 14 (2005-2019). What they did: Social networking site popular in UK. Funding raised: $12.8M. Why they failed: Shut down in 2019; lost to Facebook; AOL mismanagement; sold cheap. Takeaway: Network effects can crush. Failure categories: Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "37081a34-de93-5a36-8e19-2e41907bd2b8"
+  },
+  {
+    "id": "PITCH-017",
+    "category": "sector_pitch",
+    "query": "We’re manufacturing three-wheeled electric vehicles that deliver car‑like stability with scooter‑level agility, giving urban commuters a compact, zero‑emission ride that’s easy to park and fun to drive.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Aptera Motors"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Aptera Motors was a startup in the Manufacturing sector. Years of operation: 2005-2011. What they did: Three-wheeled electric vehicles. Funding raised: $40M. Why they failed: Lost to Tesla and quirky design. Takeaway: EVs need mainstream appeal. Failure categories: Competition, Giants, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "4e97dc28-9178-5c4d-8d25-f85dcdcf8e6d"
+  },
+  {
+    "id": "PITCH-018",
+    "category": "sector_pitch",
+    "query": "We're launching a curated e‑book platform that delivers the best romance novels straight to readers' devices, using personalized recommendations and a subscription model to keep lovers of the genre engaged.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "AllRomance"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Giants",
+      "Monetization Failure",
+      "No Budget"
+    ],
+    "ground_truth_context": "AllRomance was a startup in the Retail Trade sector. Years of operation: 2006 - 2016. What they did: E-book retailer specializing in romance novels.. Funding raised: $1M raised. Why they failed: Slow adaptation to Kindle/Amazon ecosystem and unsustainable royalty payouts leading to severe financial losses.. Takeaway: Adapt quickly to platform changes and control margins.. Failure categories: Execution Flaws, Giants, Monetization Failure, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "3dd7bc14-15ce-58ce-8969-e45d2424201b"
+  },
+  {
+    "id": "PITCH-019",
+    "category": "sector_pitch",
+    "query": "We're building a restaurant ordering platform that lets diners in hotels and local eateries order, customize, and pay instantly through a single app, cutting wait times and boosting revenue for every venue.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "ChowNow"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "ChowNow was a startup in the Accommodation and Food Services sector. Years of operation: 12 (2011-2023). What they did: Restaurant ordering platform. Funding raised: $64M. Why they failed: Faded 2023; lost to DoorDash. Takeaway: Middlemen get squeezed. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "cc17ac7f-ce9a-50aa-80ba-701ffca3f9e1"
+  },
+  {
+    "id": "PITCH-020",
+    "category": "metaphorical_pitch",
+    "query": "Our startup offers a real‑time portfolio tracking platform that consolidates every investment—stocks, crypto, retirement accounts, and more—into a single, intuitive dashboard. Think of it as a marketplace for your financial life, where you can browse, compare, and act on all your holdings in one place.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cake Financial"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Cake Financial was a startup in the Finance and Insurance sector. Years of operation: 2006-2011. What they did: Portfolio tracking tool. Funding raised: $3M. Why they failed: Lost to Mint and sold to TradeKing. Takeaway: Finance tools need scale. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "700deb35-cf8c-5925-af1a-2a217eabd1d3"
+  },
+  {
+    "id": "PITCH-021",
+    "category": "sector_pitch",
+    "query": "We’ve built a platform that connects physicians with on‑demand remote medical scribes who document visits in real time and integrate directly with any EHR. This cuts documentation time by up to 70%, letting doctors focus on patients instead of paperwork.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Augmedix"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Augmedix was a startup in the Health Care sector. Years of operation: 2012-2024. What they did: Remote medical scribes. Funding raised: $150M. Why they failed: Lost to software rivals and acquired. Takeaway: Flexibility beats rigidity. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "3423d034-8bb2-5f4e-bf17-5493040b783a"
+  },
+  {
+    "id": "PITCH-022",
+    "category": "sector_pitch",
+    "query": "We’re building a social polling app that lets anyone launch real‑time polls within their social feeds and instantly surface authentic, crowd‑sourced insights for better decisions.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Blync"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Blync was a startup in the Information sector. Years of operation: 5 (2013-2018). What they did: Social polling app. Funding raised: $2M. Why they failed: Faded 2018; lost to Instagram Stories. Takeaway: Trends trump toys. Failure categories: Competition, Giants, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "389e855e-d6d1-5d93-abed-3f1ac7427c5b"
+  },
+  {
+    "id": "PITCH-023",
+    "category": "sector_pitch",
+    "query": "We’re building tethered industrial drones that give factories continuous power and real‑time data, enabling safe, high‑precision inspections and material handling without downtime, and boosting shop‑floor productivity.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Aria Insights"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Aria Insights was a startup in the Manufacturing sector. Years of operation: 2008-2019. What they did: Tethered industrial drones. Funding raised: $39M. Why they failed: Small market and lost to DJI/Skydio. Takeaway: Hardware niches need big adopters. Failure categories: Competition, Giants, Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "9f9c6cdd-87b5-57cc-ac47-969fcd229f2f"
+  },
+  {
+    "id": "PITCH-024",
+    "category": "metaphorical_pitch",
+    "query": "We're building a curated online auction platform where collectors can bid on authentic art and luxury pieces, blending the thrill of a live auction with the convenience of a digital marketplace. Think of it as the online marketplace for high‑end collectibles, giving buyers and sellers a trusted, transparent way to trade premium items.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Auctionata"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "Auctionata was a startup in the Retail Trade sector. Years of operation: 6 (2012-2018). What they did: Online auction house for art and luxury. Funding raised: $95M. Why they failed: Shut down 2018; high costs; lost to eBay; valuation scandal. Takeaway: Trust and economics matter. Failure categories: Competition, Execution Flaws, Giants, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "267881ff-bd4e-588e-9f0f-85a368d44399"
+  },
+  {
+    "id": "PITCH-025",
+    "category": "sector_pitch",
+    "query": "I'm building a plant‑based fast food chain that delivers tasty, affordable meals in minutes, targeting busy urban diners who want healthier, sustainable options. Our model combines the speed and convenience of traditional fast food with fully plant‑based menus to redefine everyday eating.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Clover"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs",
+      "Niche Limits"
+    ],
+    "ground_truth_context": "Clover was a startup in the Accommodation and Food Services sector. Years of operation: 8 (2012-2020). What they did: Plant-based fast food chain. Funding raised: $20M. Why they failed: Closed 2020; niche; lost to McDonald's. Takeaway: Niche eats need taste. Failure categories: Competition, Giants, High Operational Costs, Niche Limits.",
+    "generation_method": "groq",
+    "deterministic_record_id": "7c321f9b-ed0b-5613-bf38-10155cd7122a"
+  },
+  {
+    "id": "PITCH-026",
+    "category": "sector_pitch",
+    "query": "We’re creating a fintech platform that lets brands and startups instantly launch custom credit cards and co‑branded card programs, unlocking new revenue streams and deeper customer loyalty.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cardless"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [],
+    "ground_truth_context": "Cardless was a startup in the Finance and Insurance sector. Years of operation: 2019 - Present (Active). What they did: Credit cards and co-branded card programs for brands and startups.. Funding raised: $50M raised. Why they failed: Included in benchmark for comparison. High cost of customer acquisition and complexity of managing bank partnership compliance.. Takeaway: Fintechs must navigate regulatory compliance and bank partnerships carefully to scale..",
+    "generation_method": "groq",
+    "deterministic_record_id": "5d93bee0-01ce-5f5f-9f4e-6e2751246d7d"
+  },
+  {
+    "id": "PITCH-027",
+    "category": "sector_pitch",
+    "query": "We’re building a telemedicine platform that plugs straight into hospital systems, letting clinicians deliver virtual care with the same quality as in‑person visits while cutting wait times and costs.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Avizia"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Avizia was a startup in the Health Care sector. Years of operation: 2014-2018. What they did: Telemedicine for hospitals. Funding raised: $32M. Why they failed: Outpaced by bigger rivals and acquired. Takeaway: Niche needs a moat. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "56ab1dc2-d397-5459-9b8c-3e81622929cf"
+  },
+  {
+    "id": "PITCH-028",
+    "category": "metaphorical_pitch",
+    "query": "We're building a recruitment marketplace that lets companies browse and match with top talent as effortlessly as shoppers scroll through a product catalog, using AI-driven fit scores to instantly surface the perfect candidates.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BountyJobs"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "BountyJobs was a startup in the Information sector. Years of operation: 15 (2006-2021). What they did: Recruitment marketplace. Funding raised: $23.5M. Why they failed: Faded 2021; lost to LinkedIn. Takeaway: Scale beats middlemen. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5c7d8109-fd88-5342-8c6f-85ee3a7ae059"
+  },
+  {
+    "id": "PITCH-029",
+    "category": "sector_pitch",
+    "query": "We're manufacturing AI‑powered smart locks and doorbells that retrofit into existing doors, giving property owners real‑time, cloud‑based access control and visitor verification without any hardware overhaul.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "August Home"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "August Home was a startup in the Manufacturing sector. Years of operation: 2012-2017. What they did: Smart locks and doorbells. Funding raised: $73M. Why they failed: Lost to Ring/Nest and acquired. Takeaway: Smart home needs ecosystem power. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "74b132ee-e992-5261-a31e-ae9b91435646"
+  },
+  {
+    "id": "PITCH-030",
+    "category": "sector_pitch",
+    "query": "We're building an indie e‑commerce bookstore dedicated to poetry, curating rare and contemporary titles and delivering them through a seamless online experience that connects readers directly with the voices they love.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Augury Books"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Giants",
+      "Niche Limits",
+      "No Budget"
+    ],
+    "ground_truth_context": "Augury Books was a startup in the Retail Trade sector. Years of operation: 5 (2012-2017). What they did: Indie e-commerce bookstore for poetry. Funding raised: $0.5M. Why they failed: Closed 2017; couldn't scale; lost to Amazon. Takeaway: Niche retail bleeds. Failure categories: Giants, Niche Limits, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "fe1f1784-d130-5411-9b94-c7cebea16ead"
+  },
+  {
+    "id": "PITCH-031",
+    "category": "sector_pitch",
+    "query": "We’re creating fully automated ghost kitchens that let restaurants launch and scale delivery-only concepts without any physical storefront, slashing labor costs and enabling 24/7 operation.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Curb Food"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "High Operational Costs"
+    ],
+    "ground_truth_context": "Curb Food was a startup in the Accommodation and Food Services sector. Years of operation: 4 (2019-2023). What they did: Automated ghost kitchens. Funding raised: $10M. Why they failed: Closed 2023; tech glitches; lost to DoorDash. Takeaway: Robots need results. Failure categories: Competition, Execution Flaws, Giants, High Operational Costs.",
+    "generation_method": "groq",
+    "deterministic_record_id": "033d4325-a05e-5b95-a81e-d2af615e547c"
+  },
+  {
+    "id": "PITCH-032",
+    "category": "metaphorical_pitch",
+    "query": "We're creating the Uber of crypto payments—a platform where anyone can instantly send and receive stablecoins with the same ease and low fees as ordering a ride, bringing frictionless, borderless finance to everyday transactions.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Circle"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Circle was a startup in the Finance and Insurance sector. Years of operation: 2013-2023. What they did: Crypto payments and stablecoin. Funding raised: $500M. Why they failed: Lost to Coinbase and market shifts. Takeaway: Crypto needs stability. Failure categories: Competition, Giants, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "fa633945-c59e-51a8-a433-f0977eaff9b0"
+  },
+  {
+    "id": "PITCH-033",
+    "category": "sector_pitch",
+    "query": "We’re building an AI‑powered telemedicine platform that delivers instant, personalized virtual consultations, cutting wait times and improving outcomes, and we’re leveraging advanced AI to triage, diagnose, and guide treatment so high‑quality care is accessible anywhere.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Babylon Health"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Babylon Health was a startup in the Health Care sector. Years of operation: 2013-2023. What they did: AI-powered telemedicine. Funding raised: $635M. Why they failed: Overexpansion and losses. Takeaway: Quality must match scale. Failure categories: Competition, Execution Flaws, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "d70bfd69-3c59-5bd3-8696-ac1da2c841a8"
+  },
+  {
+    "id": "PITCH-034",
+    "category": "sector_pitch",
+    "query": "We're building a professional networking layer inside Facebook that lets users showcase their work experience, connect with industry peers, and discover job opportunities without ever leaving the platform.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BranchOut"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Platform Dependency"
+    ],
+    "ground_truth_context": "BranchOut was a startup in the Information sector. Years of operation: 7 (2010-2017). What they did: LinkedIn on Facebook. Funding raised: $49M. Why they failed: Shut down 2017; lost to LinkedIn. Takeaway: Platforms don't mix. Failure categories: Competition, Giants, Platform Dependency.",
+    "generation_method": "groq",
+    "deterministic_record_id": "eb2e1048-fda5-5415-8876-2f16276573b1"
+  },
+  {
+    "id": "PITCH-035",
+    "category": "sector_pitch",
+    "query": "We're creating open‑source computers that can be fully customized, manufactured on demand, and scaled affordably, giving developers and makers complete control over hardware design and cost.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BeagleBone"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "BeagleBone was a startup in the Manufacturing sector. Years of operation: 2011-2018. What they did: Open-source computers. Funding raised: $5M. Why they failed: Lost to Raspberry Pi and small niche. Takeaway: Open-source needs community. Failure categories: Competition, Giants, Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "3c0fc572-1a1a-5a34-ba5b-4eeab3b11b04"
+  },
+  {
+    "id": "PITCH-036",
+    "category": "metaphorical_pitch",
+    "query": "We're building a peer‑to‑peer used‑car marketplace that lets owners list, price, and sell their vehicles directly to buyers—a platform that works like a home‑sharing marketplace for cars, making the whole process transparent, trustworthy, and frictionless.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Beepi"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Giants",
+      "Monetization Failure",
+      "No Budget"
+    ],
+    "ground_truth_context": "Beepi was a startup in the Retail Trade sector. Years of operation: 4 (2013-2017). What they did: Peer-to-peer used car marketplace. Funding raised: $150M. Why they failed: Shut down 2017; high shipping costs; cash burned out. Takeaway: Costs can kill. Failure categories: Execution Flaws, Giants, Monetization Failure, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "6a680045-c570-519c-8dd4-439aaff3b4e6"
+  },
+  {
+    "id": "PITCH-037",
+    "category": "sector_pitch",
+    "query": "We’re building a craft‑beer subscription platform that delivers curated selections from boutique breweries straight to hotels, B&Bs, and restaurants, giving guests a rotating tap list that feels exclusive. This boosts on‑site revenue and differentiates properties in the crowded accommodation and food‑service market.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Deskbeers"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Giants",
+      "Niche Limits",
+      "No Budget"
+    ],
+    "ground_truth_context": "Deskbeers was a startup in the Accommodation and Food Services sector. Years of operation: 5 (2014-2019). What they did: Craft beer subscription. Funding raised: $1M. Why they failed: Closed 2019; niche; lost to local bars. Takeaway: Booze needs breadth. Failure categories: Giants, Niche Limits, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "90c781a7-974a-5bde-8641-1739836a9448"
+  },
+  {
+    "id": "PITCH-038",
+    "category": "sector_pitch",
+    "query": "We're building a personal finance app that automatically tracks every transaction, categorizes spending, and gives users real‑time budgeting insights so they can finally master their money. Our goal is to make financial health simple and actionable for anyone, without the need for spreadsheets or guesswork.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Clarity Money"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Clarity Money was a startup in the Finance and Insurance sector. Years of operation: 2016-2022. What they did: Personal finance app. Funding raised: $11M. Why they failed: Lost to Mint/Acorns and sold to Goldman. Takeaway: Finance apps need edge. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "8e481a25-a266-5ca4-96cc-a02089bbee3e"
+  },
+  {
+    "id": "PITCH-039",
+    "category": "sector_pitch",
+    "query": "We're building a health smartwatch that continuously tracks vital signs, detects early health issues, and instantly shares actionable insights with users and their care teams, enabling proactive, data‑driven health management.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Basis"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Basis was a startup in the Health Care sector. Years of operation: 2014-2016. What they did: Health smartwatch. Funding raised: $30M. Why they failed: Overheating and competition. Takeaway: Reliability is make-or-break. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "e2e85428-60e2-5bcd-ac81-d79d24841f5d"
+  },
+  {
+    "id": "PITCH-040",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a location‑aware photo‑sharing platform where users instantly check in, drop a pin, and broadcast a snap to friends—think of it as a digital town square that combines real‑time check‑ins with a visual feed, all in one seamless app.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Burbn"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Burbn was a startup in the Information sector. Years of operation: 2 (2010-2012). What they did: Check-in app with photo-sharing. Funding raised: $0.5M. Why they failed: Closed in 2012 but pivoted to Instagram; too cluttered; users didn't care. Takeaway: Pivots can save. Failure categories: Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5f1d8e62-7de0-554e-a966-c86a36903f92"
+  },
+  {
+    "id": "PITCH-041",
+    "category": "sector_pitch",
+    "query": "We’re building electric vehicles with swappable battery packs, so drivers can replace a depleted battery in under two minutes and keep moving—eliminating range anxiety and charging downtime.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Better Place"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "Better Place was a startup in the Manufacturing sector. Years of operation: 2007-2013. What they did: EVs with swappable batteries. Funding raised: $850M. Why they failed: Lost to Tesla and high infra costs. Takeaway: Infra needs buy-in. Failure categories: Competition, Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "7f97a651-be50-5a5f-ae74-1ae97898dc03"
+  },
+  {
+    "id": "PITCH-042",
+    "category": "sector_pitch",
+    "query": "We’re building a bulk e‑commerce platform that lets retailers source large‑volume inventory online with transparent pricing, fast delivery, and a seamless checkout experience, cutting the friction of traditional wholesale.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Boxed"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure"
+    ],
+    "ground_truth_context": "Boxed was a startup in the Retail Trade sector. Years of operation: 8 (2013-2021). What they did: Bulk e-commerce platform. Funding raised: $326M. Why they failed: Bankruptcy 2021; lost to Amazon; high shipping costs. Takeaway: Scale trumps convenience. Failure categories: Competition, Giants, Monetization Failure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "dbe96887-2f40-5e24-8278-6f3786aeb546"
+  },
+  {
+    "id": "PITCH-043",
+    "category": "sector_pitch",
+    "query": "We’re building a platform that curates exclusive pop‑up dining events in unique venues, giving food lovers access to unforgettable meals without the constraints of a permanent restaurant.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Dinner Lab"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "High Operational Costs",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Dinner Lab was a startup in the Accommodation and Food Services sector. Years of operation: 6 (2011-2017). What they did: Pop-up dining events. Funding raised: $10M. Why they failed: Closed 2017; high costs; low demand. Takeaway: Events need economics. Failure categories: High Operational Costs, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "74bfddc5-b75c-564f-aec8-70325d1acb8b"
+  },
+  {
+    "id": "PITCH-044",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a mobile wallet that works like the Uber of everyday payments—instant, on‑demand transfers, built‑in insurance, and smart budgeting—all from a single app on your phone.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Clinkle"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "Overhype"
+    ],
+    "ground_truth_context": "Clinkle was a startup in the Finance and Insurance sector. Years of operation: 2011 - 2016. What they did: Mobile wallet and payment app.. Funding raised: $30M raised. Why they failed: Massive overhype and failure to launch a viable product before being beaten by Apple Pay and PayPal.. Takeaway: Build a working product and validate with users before spending heavily on marketing.. Failure categories: Competition, Execution Flaws, Giants, Overhype.",
+    "generation_method": "groq",
+    "deterministic_record_id": "3b6eba4e-f723-5a0a-9bf0-db726599daf2"
+  },
+  {
+    "id": "PITCH-045",
+    "category": "sector_pitch",
+    "query": "I'm launching a SaaS platform that gives employees on‑demand mental‑health resources and confidential counseling, helping companies boost wellbeing, productivity, and retention.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Better"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Better was a startup in the Health Care sector. Years of operation: 2016-2023. What they did: Mental health for employees. Funding raised: $4.5M. Why they failed: Crowded market and no differentiation. Takeaway: Unique value is critical. Failure categories: Competition, Giants, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "0b2e2076-9e85-583d-a675-f8c2bcdafa86"
+  },
+  {
+    "id": "PITCH-046",
+    "category": "sector_pitch",
+    "query": "I'm launching a mobile ad platform that uses real‑time data to deliver hyper‑targeted, low‑latency ads directly within apps, giving brands measurable ROI while preserving user privacy.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Burstly"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Giants"
+    ],
+    "ground_truth_context": "Burstly was a startup in the Information sector. Years of operation: 6 (2008-2014). What they did: Mobile ad platform. Funding raised: $7.3M. Why they failed: Acquired 2014; \"closed\" 2014; lost to Apple. Takeaway: Buyouts can end. Failure categories: Acquisition Stagnation, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "b13978a5-ea85-5ef0-b31a-0f0b80a756a2"
+  },
+  {
+    "id": "PITCH-047",
+    "category": "sector_pitch",
+    "query": "We're creating a handheld ultrasound device that gives manufacturers instant, high‑resolution imaging to spot material defects on the shop floor—no bulky equipment, no delays.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Butterfly Network"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Butterfly Network was a startup in the Manufacturing sector. Years of operation: 2011-2020. What they did: Handheld ultrasound device. Funding raised: $400M. Why they failed: Lost to GE/Philips and slow adoption. Takeaway: Medical hardware needs fast inroads. Failure categories: Competition, Giants, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "d4df2972-b6d0-58b3-88f5-4ecccb63886a"
+  },
+  {
+    "id": "PITCH-048",
+    "category": "metaphorical_pitch",
+    "query": "We're building a blockchain-powered health data marketplace that works like a trusted online marketplace—giving individuals full control to securely sell their health records to researchers, insurers, and wellness brands, with transparent, immutable transactions.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BurstIQ"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Niche Limits",
+      "Poor Market Fit",
+      "Regulatory Pressure"
+    ],
+    "ground_truth_context": "BurstIQ was a startup in the Retail Trade sector. Years of operation: 7 (2015-2022). What they did: Blockchain health data marketplace. Funding raised: $5.8M. Why they failed: Faded 2022; low adoption; lost to data brokers. Takeaway: Tech alone doesn't sell. Failure categories: Competition, Niche Limits, Poor Market Fit, Regulatory Pressure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "9bff3e39-e75d-5d1c-a6cf-ecfc1748f857"
+  },
+  {
+    "id": "PITCH-049",
+    "category": "sector_pitch",
+    "query": "We're building a bar ordering app that lets hotel guests and restaurant patrons order drinks instantly from their phones, cutting wait times and freeing staff to focus on service. By integrating directly with accommodation and food service venues, we boost customer satisfaction and drive higher check averages.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Flowtab"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Flowtab was a startup in the Accommodation and Food Services sector. Years of operation: 3 (2011-2014). What they did: Bar ordering app. Funding raised: $2M. Why they failed: Closed 2014; low adoption; lost to POS systems. Takeaway: Convenience needs converts. Failure categories: No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "612e4e49-021c-55ed-867e-0ec44df205a9"
+  },
+  {
+    "id": "PITCH-050",
+    "category": "sector_pitch",
+    "query": "We’re launching a regulated NFT marketplace that lets users tokenize and trade insurance contracts and other financial assets, giving them instant liquidity and transparent ownership. Our platform combines blockchain security with compliance frameworks so risk assets can be bought, sold, and managed just like any other NFT.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Coinbase NFT"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Coinbase NFT was a startup in the Finance and Insurance sector. Years of operation: 2021-2023. What they did: NFT marketplace. Funding raised: $0 (Coinbase-funded). Why they failed: Lost to OpenSea and NFT crash. Takeaway: NFTs need timing. Failure categories: Competition, Giants, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "d184d32d-ccb7-5a61-9de0-7ff590327cd7"
+  },
+  {
+    "id": "PITCH-051",
+    "category": "sector_pitch",
+    "query": "We’re launching an online therapy platform that matches users with licensed clinicians for live video sessions, delivering evidence‑based mental health care that’s affordable and accessible from day one.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BetterHelp"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "BetterHelp was a startup in the Health Care sector. Years of operation: 2013-2017. What they did: Online therapy (early). Funding raised: $31M. Why they failed: Trust issues and competition. Takeaway: Trust comes first. Failure categories: Competition, Giants, Poor Market Fit, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1d4972d8-7f92-516d-8e24-7a18ddb6c889"
+  },
+  {
+    "id": "PITCH-052",
+    "category": "metaphorical_pitch",
+    "query": "We're building a collaborative document editing platform that functions like a marketplace for co‑authoring—where anyone can discover, join, and instantly edit living documents together, turning static files into dynamic, shared workspaces.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Canvas"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Canvas was a startup in the Information sector. Years of operation: 6 (2011-2017). What they did: Collaborative document editing platform. Funding raised: $9M. Why they failed: Shut down in 2017; lost to Google Docs; Dropbox Paper; no differentiation. Takeaway: Stand out or drown. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1b02eede-3395-5c54-91a4-792c7ca82792"
+  },
+  {
+    "id": "PITCH-053",
+    "category": "sector_pitch",
+    "query": "We’re building modular toy robots that snap together into endless configurations, giving kids a hands‑on way to explore engineering while we scale production with a lean, on‑demand manufacturing model.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cubelets"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Cubelets was a startup in the Manufacturing sector. Years of operation: 2011-2020. What they did: Modular toy robots. Funding raised: $10M. Why they failed: Lost to Lego/Sphero and niche focus. Takeaway: Edtech needs scale. Failure categories: Competition, Giants, Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "8271cb70-e27f-5a2d-bbca-355a63d154f6"
+  },
+  {
+    "id": "PITCH-054",
+    "category": "sector_pitch",
+    "query": "We're building an online car‑buying platform that lets shoppers browse, finance, and have vehicles delivered straight to their door, eliminating the dealership hassle and making the whole process transparent and seamless.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Carwoo"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "No Budget"
+    ],
+    "ground_truth_context": "Carwoo was a startup in the Retail Trade sector. Years of operation: 6 (2009-2015). What they did: Online car-buying platform. Funding raised: $15M. Why they failed: Closed 2015; dealers resisted; cash ran dry. Takeaway: Resistance stalls disruption. Failure categories: Competition, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "c124ed35-00d4-57ba-8ba7-dcbc15c71131"
+  },
+  {
+    "id": "PITCH-055",
+    "category": "sector_pitch",
+    "query": "We’re building a food‑delivery aggregator tailored for hotels and short‑term rentals, letting guests browse and order from every local restaurant through a single, seamless app. This gives property owners a new revenue stream while simplifying the dining experience for travelers.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Foodler"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Foodler was a startup in the Accommodation and Food Services sector. Years of operation: 14 (2004-2018). What they did: Food delivery aggregator. Funding raised: $5M. Why they failed: Sold 2018; lost to Grubhub. Takeaway: Aggregators need scale. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "e4be8fda-ff2a-5b65-9674-4d233d817beb"
+  },
+  {
+    "id": "PITCH-056",
+    "category": "metaphorical_pitch",
+    "query": "We're building a regulated marketplace where everyday investors can browse, back, and insure early‑stage startups the way shoppers explore products on a familiar e‑commerce platform, unlocking capital for founders while managing risk for backers.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "FundersClub"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure"
+    ],
+    "ground_truth_context": "FundersClub was a startup in the Finance and Insurance sector. Years of operation: 2012-2022. What they did: Crowdfunding for startups. Funding raised: $20M. Why they failed: Lost to Kickstarter and low ROI. Takeaway: Crowdfunding needs hits. Failure categories: Competition, Giants, Monetization Failure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "3befd046-c236-5c8c-8449-2c2209e46277"
+  },
+  {
+    "id": "PITCH-057",
+    "category": "sector_pitch",
+    "query": "We're building a discreet, AI‑powered wearable that continuously monitors physiological signals to detect stress in real time, delivering actionable insights and personalized coping suggestions through a companion app.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "BioBeats"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "BioBeats was a startup in the Health Care sector. Years of operation: 2014-2020. What they did: Stress monitoring wearable. Funding raised: $7M. Why they failed: Lost to bigger players and acquired. Takeaway: Standout use case needed. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1e825a4c-a27f-5254-ad33-df8c0a79f02a"
+  },
+  {
+    "id": "PITCH-058",
+    "category": "sector_pitch",
+    "query": "We're building a petition platform that lets activists instantly create, share, and track campaigns with real‑time analytics and seamless social‑media integration, turning signatures into concrete action.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Change.org"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Monetization Failure"
+    ],
+    "ground_truth_context": "Change.org was a startup in the Information sector. Years of operation: 15 (2007-2022). What they did: Petition platform for activism. Funding raised: $50M. Why they failed: Startup phase \"shut down\" 2022; monetization alienated users; growth slowed. Takeaway: Mission drift costs. Failure categories: Monetization Failure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "358d653c-b8b0-58a6-805b-e60d0a66d9ed"
+  },
+  {
+    "id": "PITCH-059",
+    "category": "sector_pitch",
+    "query": "We're creating a manufacturing‑first electric vehicle platform that cuts production time and cost, delivering high‑performance, affordable EVs to market in under six months.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Dyson's EV Project"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget",
+      "Overhype"
+    ],
+    "ground_truth_context": "Dyson's EV Project was a startup in the Manufacturing sector. Years of operation: 2017-2019. What they did: Electric vehicle. Funding raised: $2.7B. Why they failed: Lost to Tesla/Nio and high costs. Takeaway: EVs are a giant’s game. Failure categories: Competition, Giants, No Budget, Overhype.",
+    "generation_method": "groq",
+    "deterministic_record_id": "e62d8094-e63a-557f-b171-5b9f21b24e19"
+  },
+  {
+    "id": "PITCH-060",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a subscription platform that lets customers rotate high‑quality jewelry each month, delivering curated pieces right to their door so they can keep their look fresh without ever buying outright—think of it as a streaming service for accessories. This model combines the convenience of a subscription box with the excitement of a constantly updated boutique, all within the retail trade space.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Catelyn"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Catelyn was a startup in the Retail Trade sector. Years of operation: 3 (2015-2018). What they did: Subscription jewelry rental service. Funding raised: $2M. Why they failed: Shut down 2018; low demand; lost to Stitch Fix. Takeaway: Niche needs traction. Failure categories: Competition, Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "aefc0d46-a8bc-5967-897a-17fb2a036e2c"
+  },
+  {
+    "id": "PITCH-061",
+    "category": "sector_pitch",
+    "query": "We’re building a platform that connects travelers and locals to curated social dining events, turning meals into community experiences that boost both hospitality revenue and guest engagement.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Grubwithus"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "High Operational Costs",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Grubwithus was a startup in the Accommodation and Food Services sector. Years of operation: 5 (2010-2015). What they did: Social dining events. Funding raised: $8M. Why they failed: Closed 2015; waned demand; high costs. Takeaway: Social dining needs crowd. Failure categories: High Operational Costs, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "34979582-6291-5191-8a02-bfbf2444cd7c"
+  },
+  {
+    "id": "PITCH-062",
+    "category": "sector_pitch",
+    "query": "I’m launching a prepaid card payment platform that lets anyone load, spend, and track money instantly with zero fees and no credit checks, giving users full control over their finances.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Fuze Network"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits"
+    ],
+    "ground_truth_context": "Fuze Network was a startup in the Finance and Insurance sector. Years of operation: 2010-2016. What they did: Prepaid card payments. Funding raised: $5M. Why they failed: Lost to Green Dot and small scale. Takeaway: Prepaid needs reach. Failure categories: Competition, Giants, Niche Limits.",
+    "generation_method": "groq",
+    "deterministic_record_id": "4b086356-ebc9-52f7-a98f-228c3e8f9914"
+  },
+  {
+    "id": "PITCH-063",
+    "category": "sector_pitch",
+    "query": "We’re launching a telemedicine platform designed specifically for nursing homes, giving residents instant access to doctors and specialists without leaving the facility. This reduces costly hospital transfers, improves health outcomes, and eases staffing pressures for care providers.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Call9"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Monetization Failure",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Call9 was a startup in the Health Care sector. Years of operation: 2015-2019. What they did: Telemedicine for nursing homes. Funding raised: $34M. Why they failed: Slow growth and high costs. Takeaway: Execution must scale. Failure categories: Execution Flaws, Monetization Failure, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5657ddc5-4da8-5ac7-a3cd-21e511528a1a"
+  },
+  {
+    "id": "PITCH-064",
+    "category": "metaphorical_pitch",
+    "query": "I’m building a platform that turns any file into a short sound clip you can play and capture with nearby devices—think of it as a peer‑to‑peer data marketplace that works through the air, just like sharing a song in a room.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Chirp"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Chirp was a startup in the Information sector. Years of operation: 5 (2011-2016). What they did: App to share data via sound. Funding raised: $1.8M. Why they failed: Closed in 2016; niche; no real problem solved; adoption lagged. Takeaway: Cool doesn't equal useful. Failure categories: Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "91ba6a08-f3cd-55ad-8210-f072feeb66b5"
+  },
+  {
+    "id": "PITCH-065",
+    "category": "sector_pitch",
+    "query": "We're building an ultra‑affordable three‑wheeled car that delivers safe, city‑ready mobility for under $5,000, targeting first‑time drivers and cost‑conscious commuters who need a reliable ride without the traditional car price tag.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Elio Motors"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Elio Motors was a startup in the Manufacturing sector. Years of operation: 2009-2020. What they did: Cheap three-wheeled car. Funding raised: $30M. Why they failed: Lost to Toyota/Honda and delays. Takeaway: Cheap cars need delivery. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "561b41ae-9574-5378-a9c4-d3be5c2d2b32"
+  },
+  {
+    "id": "PITCH-066",
+    "category": "sector_pitch",
+    "query": "We're building a curated e‑commerce platform that brings the latest Chinese gadgets directly to global consumers, offering authentic products, localized support, and fast cross‑border shipping. Our goal is to simplify discovery and delivery so tech enthusiasts can get cutting‑edge devices without the usual hassle.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Chinictown"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Giants",
+      "Monetization Failure",
+      "No Budget"
+    ],
+    "ground_truth_context": "Chinictown was a startup in the Retail Trade sector. Years of operation: 4 (2013-2017). What they did: E-commerce for Chinese gadgets. Funding raised: $1M. Why they failed: Closed 2017; lost to Amazon; shipping delays. Takeaway: Speed beats novelty. Failure categories: Giants, Monetization Failure, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "d05e9bd1-f251-5568-bed7-f155b0327c47"
+  },
+  {
+    "id": "PITCH-067",
+    "category": "sector_pitch",
+    "query": "We’re building a recipe platform that partners with hotels and vacation rentals to give guests personalized, chef‑crafted meal plans they can cook in‑room, turning any stay into a culinary experience; our SaaS lets property owners instantly upload kitchen inventory and dietary preferences, delivering step‑by‑step recipes that boost guest satisfaction and ancillary revenue.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "HelloFresh Recipe"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "HelloFresh Recipe was a startup in the Accommodation and Food Services sector. Years of operation: 8 (2012-2020). What they did: Recipe platform spinoff. Funding raised: $300M (HelloFresh). Why they failed: Phased out 2020; lost to Blue Apron. Takeaway: Spinoffs need spark. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a3e3a7d7-691a-5f59-ad0e-bb84ca847163"
+  },
+  {
+    "id": "PITCH-068",
+    "category": "metaphorical_pitch",
+    "query": "I’m building a peer‑to‑peer platform that works like a marketplace for personal crowdfunding, connecting individuals with a community of micro‑investors to fund life events, emergencies, or side‑hustles. Think of it as the rideshare of personal finance, with built‑in risk protection to keep everyone secure.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Indiegogo Life"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Indiegogo Life was a startup in the Finance and Insurance sector. Years of operation: 2014-2019. What they did: Personal crowdfunding. Funding raised: $10M (est.). Why they failed: Lost to GoFundMe and niche focus. Takeaway: Personal funding needs appeal. Failure categories: Competition, Giants, Niche Limits, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1a4d1124-fca8-5700-82f7-73a203a88071"
+  },
+  {
+    "id": "PITCH-069",
+    "category": "sector_pitch",
+    "query": "We’re launching a heart‑rate analysis app that turns raw sensor data into real‑time insights and personalized recommendations, empowering users to monitor and improve their cardiovascular health with clinically‑grade accuracy.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cardiogram"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Cardiogram was a startup in the Health Care sector. Years of operation: 2016-2021. What they did: Heart rate analysis app. Funding raised: $2M. Why they failed: Monetization and differentiation woes. Takeaway: Validation is key. Failure categories: Competition, Giants, Monetization Failure, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "9e227ae4-9d90-5afd-897c-ef71f1461de1"
+  },
+  {
+    "id": "PITCH-070",
+    "category": "sector_pitch",
+    "query": "We're building a big‑data analytics platform that lets enterprises turn massive, disparate data streams into real‑time, actionable insights without needing a team of data scientists.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cloudera"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Cloudera was a startup in the Information sector. Years of operation: 15 (2008-2023). What they did: Big data analytics platform. Funding raised: $300M. Why they failed: Wound down 2023; lost to AWS; Google BigQuery; went private. Takeaway: Giants eat niches. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "8e115237-c3ab-5a8f-943f-14e3dc82f135"
+  },
+  {
+    "id": "PITCH-071",
+    "category": "sector_pitch",
+    "query": "We’re a manufacturing startup creating premium smartphones that combine cutting‑edge performance with meticulous craftsmanship and sustainable materials, delivering a truly elite device for discerning users.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Essential Products"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget",
+      "Overhype"
+    ],
+    "ground_truth_context": "Essential Products was a startup in the Manufacturing sector. Years of operation: 2015-2020. What they did: Premium smartphones. Funding raised: $330M. Why they failed: Poor sales vs Apple/Samsung. Takeaway: Smartphone giants are unbeatable. Failure categories: Competition, Giants, No Budget, Overhype.",
+    "generation_method": "groq",
+    "deterministic_record_id": "6554d487-26a1-5a5d-ad13-f1050ee9ec36"
+  },
+  {
+    "id": "PITCH-072",
+    "category": "metaphorical_pitch",
+    "query": "Our platform is a curated online menswear brand that works like a personal‑stylist marketplace, using data‑driven recommendations to match men with perfectly fitted, on‑trend pieces delivered straight to their door. Think of it as the go‑to digital boutique where every outfit feels tailor‑made.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Combatant Gentlemen"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Combatant Gentlemen was a startup in the Retail Trade sector. Years of operation: 8 (2012-2020). What they did: Online menswear brand. Funding raised: $35M. Why they failed: Bankruptcy 2020; overexpansion; quality issues. Takeaway: Quality over growth. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "080a7bdf-6641-5a64-b0a3-ae737300f0e2"
+  },
+  {
+    "id": "PITCH-073",
+    "category": "sector_pitch",
+    "query": "We’re launching a premium meal‑delivery platform that partners with boutique hotels and upscale residences to bring chef‑crafted, restaurant‑quality dishes straight to guests’ doors, delivering a five‑star dining experience without them ever leaving their room.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Maple"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs"
+    ],
+    "ground_truth_context": "Maple was a startup in the Accommodation and Food Services sector. Years of operation: 5 (2014-2019). What they did: Premium meal delivery. Funding raised: $50M. Why they failed: Closed 2019; high costs; lost to DoorDash. Takeaway: Premium food needs profit. Failure categories: Competition, Giants, High Operational Costs.",
+    "generation_method": "groq",
+    "deterministic_record_id": "58b782f4-e132-5e5e-9d2b-bd48bda59f3b"
+  },
+  {
+    "id": "PITCH-074",
+    "category": "sector_pitch",
+    "query": "We're building a platform that aggregates real‑time social sentiment into actionable trading signals, letting investors anticipate market moves before the news hits; by turning the collective voice of social media into a reliable indicator, we help traders make smarter, faster decisions.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Isentium"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Isentium was a startup in the Finance and Insurance sector. Years of operation: 2012-2020. What they did: Social sentiment for trading. Funding raised: $15M. Why they failed: Lost to Bloomberg and low uptake. Takeaway: Trading tools need traction. Failure categories: Competition, Giants, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a8854248-c86f-531e-8478-ab38f63cf1fa"
+  },
+  {
+    "id": "PITCH-075",
+    "category": "sector_pitch",
+    "query": "I'm building a care coordination platform that gives providers, patients, and payers a single, real-time view of care plans, appointments, and outcomes, cutting duplication and delays. Our AI-driven workflow engine automates handoffs and keeps every stakeholder aligned, improving health outcomes while lowering costs.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "CareSync"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Monetization Failure",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "CareSync was a startup in the Health Care sector. Years of operation: 2011-2018. What they did: Care coordination platform. Funding raised: $48M. Why they failed: No payer contracts and revenue. Takeaway: Need payer buy-in. Failure categories: Monetization Failure, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "15c78612-ba89-5208-920f-add3d2c7ca79"
+  },
+  {
+    "id": "PITCH-076",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a marketplace‑style platform for cloud resources that lets you browse, compare, and instantly provision compute and storage across any provider from a single dashboard, giving you real‑time cost control and automated scaling. Think of it as the Airbnb of cloud management, unifying security, monitoring, and optimization in one intuitive interface.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "CloudHammer"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Giants",
+      "No Budget"
+    ],
+    "ground_truth_context": "CloudHammer was a startup in the Information sector. Years of operation: 5 (2007-2012). What they did: Cloud management tool. Funding raised: $1M. Why they failed: Shut down 2012; lost to AWS. Takeaway: Giants rewrite rules. Failure categories: Giants, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "bb4ea5e1-671a-5d08-ba6f-ac64e90ba194"
+  },
+  {
+    "id": "PITCH-077",
+    "category": "sector_pitch",
+    "query": "We’re building a boutique manufacturing operation that creates ultra‑luxury electric vehicles with handcrafted interiors, cutting‑edge performance, and a seamless, personalized ownership experience.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Faraday Future"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "No Budget",
+      "Overhype"
+    ],
+    "ground_truth_context": "Faraday Future was a startup in the Manufacturing sector. Years of operation: 2014-2023. What they did: Luxury electric vehicles. Funding raised: $3.5B. Why they failed: Mismanagement and Tesla/Rivian competition. Takeaway: EV hype needs execution. Failure categories: Competition, Execution Flaws, Giants, No Budget, Overhype.",
+    "generation_method": "groq",
+    "deterministic_record_id": "39dd1a21-00e9-5624-834f-9949eecd23dc"
+  },
+  {
+    "id": "PITCH-078",
+    "category": "sector_pitch",
+    "query": "We're building a mobile app that curates a constantly rotating feed of ultra‑discounted, on‑trend products from global sellers, letting shoppers discover and buy low‑price items with a simple, swipe‑based experience. By leveraging AI‑driven sourcing and a lean logistics network, we keep prices deep while delivering reliable, fast shipping.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "ContextLogic"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Toxicity/Trust Issues",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "ContextLogic was a startup in the Retail Trade sector. Years of operation: 13 (2010-2023). What they did: Discount e-commerce app (Wish). Funding raised: $1.8B. Why they failed: Faded 2023; low-quality goods; lost to Amazon. Takeaway: Cheap doesn't last. Failure categories: Competition, Giants, Toxicity/Trust Issues, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "839a0eb5-ccab-564d-85cc-a2532fac4352"
+  },
+  {
+    "id": "PITCH-079",
+    "category": "sector_pitch",
+    "query": "We deliver chef‑prepared meals straight to hotel rooms and short‑term rentals, giving guests restaurant‑quality food without leaving their door, and we handle menu curation, ordering, and logistics so property owners can boost satisfaction and revenue.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Munchery"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "High Operational Costs"
+    ],
+    "ground_truth_context": "Munchery was a startup in the Accommodation and Food Services sector. Years of operation: 8 (2010-2018). What they did: Chef-prepared meal delivery. Funding raised: $125M. Why they failed: Bankruptcy 2018; overexpansion; lost to Grubhub. Takeaway: Expansion eats cash. Failure categories: Competition, Execution Flaws, Giants, High Operational Costs.",
+    "generation_method": "groq",
+    "deterministic_record_id": "d78611fd-7f77-55d7-b229-72b5f74b296c"
+  },
+  {
+    "id": "PITCH-080",
+    "category": "metaphorical_pitch",
+    "query": "I'm building a peer‑to‑peer lending marketplace that lets everyday investors fund vetted borrowers directly, turning the loan process into a transparent, frictionless marketplace. Think of it as the Airbnb of personal finance.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "LendingClub"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "LendingClub was a startup in the Finance and Insurance sector. Years of operation: 2006-2021. What they did: P2P lending platform. Funding raised: $1B. Why they failed: Lost to banks and trust issues. Takeaway: P2P needs trust. Failure categories: Competition, Giants, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "869b1836-1fb9-5815-9103-048541212829"
+  },
+  {
+    "id": "PITCH-081",
+    "category": "sector_pitch",
+    "query": "I'm building a medication management app that gives patients simple, automated dose reminders, real‑time adherence tracking, and secure sharing of their medication data with doctors, so they never miss a pill and outcomes improve.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "CareZone"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants",
+      "Monetization Failure"
+    ],
+    "ground_truth_context": "CareZone was a startup in the Health Care sector. Years of operation: 2013-2020. What they did: Medication management app. Funding raised: $161M. Why they failed: Lost to free tools and sold. Takeaway: Defensible revenue matters. Failure categories: Acquisition Stagnation, Competition, Giants, Monetization Failure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "ff12cd79-2ada-51f6-a553-640b87d69af3"
+  },
+  {
+    "id": "PITCH-082",
+    "category": "sector_pitch",
+    "query": "We're building a privacy‑first browser that blocks trackers by default, encrypts all traffic, and puts users in complete control of their data—delivering a fast, seamless web experience without compromising security.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cocoon"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "Cocoon was a startup in the Information sector. Years of operation: 4 (2018-2022). What they did: Privacy-focused browser. Funding raised: $3M. Why they failed: Shut down 2022; lost to VPNs; Chrome; trust waned. Takeaway: Trust is currency. Failure categories: Competition, Giants, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "ff962a76-29f1-50cd-8060-26754592e7e6"
+  },
+  {
+    "id": "PITCH-083",
+    "category": "sector_pitch",
+    "query": "We’re building ultra‑luxury hybrid‑electric cars that combine handcrafted performance with zero‑emission technology, delivering a premium driving experience without compromising sustainability.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Fisker Automotive"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "No Budget",
+      "Platform Dependency"
+    ],
+    "ground_truth_context": "Fisker Automotive was a startup in the Manufacturing sector. Years of operation: 2007-2013. What they did: Luxury hybrid-electric cars. Funding raised: $1.4B. Why they failed: Lost to Tesla and supplier failure. Takeaway: Luxury EVs need reliability. Failure categories: Competition, Execution Flaws, Giants, No Budget, Platform Dependency.",
+    "generation_method": "groq",
+    "deterministic_record_id": "4131d413-ea91-5059-807b-e5ec372ae637"
+  },
+  {
+    "id": "PITCH-084",
+    "category": "metaphorical_pitch",
+    "query": "I'm building an online marketplace where you can rent high‑quality furniture on demand, swapping pieces as often as you like, just like you would book a stay through a home‑sharing platform. Think of it as a subscription‑style service that delivers, sets up, and picks up the furniture, giving you flexibility without the commitment of buying.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Crate"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Niche Limits",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Crate was a startup in the Retail Trade sector. Years of operation: 4 (2014-2018). What they did: Online furniture rental service. Funding raised: $4M. Why they failed: Shut down 2018; soft demand; high logistics costs. Takeaway: Niche needs a hook. Failure categories: Niche Limits, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5581c61a-0cf0-5bc5-b074-da7227cecd82"
+  },
+  {
+    "id": "PITCH-085",
+    "category": "sector_pitch",
+    "query": "We’re building a subscription‑based healthy meal delivery service that partners with hotels and short‑term rentals to bring chef‑crafted, nutrition‑focused meals straight to guests’ doors, eliminating the need for off‑site dining. By integrating with property management systems, we make ordering seamless and ensure every traveler enjoys convenient, wholesome food without leaving their accommodation.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Nosh"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs",
+      "No Budget"
+    ],
+    "ground_truth_context": "Nosh was a startup in the Accommodation and Food Services sector. Years of operation: 4 (2013-2017). What they did: Healthy meal delivery. Funding raised: $5M. Why they failed: Closed 2017; low demand; lost to HelloFresh. Takeaway: Health needs scale. Failure categories: Competition, Giants, High Operational Costs, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1ea4a8eb-e066-59a6-a80c-b203edcf94bf"
+  },
+  {
+    "id": "PITCH-086",
+    "category": "sector_pitch",
+    "query": "We're building a finance platform that offers low‑interest, income‑share loans tailored for coding bootcamp students, letting them start learning now and pay back only once they secure a tech job.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "LendLayer"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants",
+      "Niche Limits"
+    ],
+    "ground_truth_context": "LendLayer was a startup in the Finance and Insurance sector. Years of operation: 2013-2017. What they did: Coding bootcamp loans. Funding raised: $0.4M. Why they failed: Lost to Affirm and sold. Takeaway: Small niches get swallowed. Failure categories: Acquisition Stagnation, Competition, Giants, Niche Limits.",
+    "generation_method": "groq",
+    "deterministic_record_id": "c3fe3d43-31ef-5699-b5c1-4a6b8934f165"
+  },
+  {
+    "id": "PITCH-087",
+    "category": "sector_pitch",
+    "query": "We’re building an AI‑driven eye diagnostics platform that delivers instant, clinician‑grade analysis of retinal images, slashing wait times and catching diseases earlier.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Clarityn"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "Regulatory Pressure"
+    ],
+    "ground_truth_context": "Clarityn was a startup in the Health Care sector. Years of operation: 2016-2020. What they did: AI eye diagnostics. Funding raised: $20M. Why they failed: Lost to IDx and regulatory delays. Takeaway: Regulatory wins are key. Failure categories: Competition, Execution Flaws, Giants, Regulatory Pressure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "fd56bf25-b788-527b-a49c-da98e5ffaeb2"
+  },
+  {
+    "id": "PITCH-088",
+    "category": "metaphorical_pitch",
+    "query": "We’re building a streaming‑style marketplace for interactive coding lessons, where learners can dive into bite‑sized, hands‑on tutorials that adapt to their skill level, and educators can publish and monetize their own courses for on‑demand technical education.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Codeacademy"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Monetization Failure"
+    ],
+    "ground_truth_context": "Codeacademy was a startup in the Information sector. Years of operation: 2011 - 2022. What they did: Online interactive coding lessons and technical education platform.. Funding raised: $42.5M raised. Why they failed: Acquired in 2021 and closed in 2022 due to failure of free-tier users to convert to paid subscriptions and intense competition from Coursera.. Takeaway: Freemium models must have clear paths to monetization.. Failure categories: Acquisition Stagnation, Competition, Monetization Failure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5ddfac99-d717-5961-a677-992b8c109f56"
+  },
+  {
+    "id": "PITCH-089",
+    "category": "sector_pitch",
+    "query": "I'm building a consumer drone that delivers professional‑grade imaging and modular accessories for everyday users at a hobbyist‑friendly price, and our manufacturing process uses lightweight composites and AI‑driven flight control to make high‑quality aerial footage accessible to anyone.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "GoPro Karma"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "GoPro Karma was a startup in the Manufacturing sector. Years of operation: 2015-2018. What they did: Consumer drone. Funding raised: $200M. Why they failed: Lost to DJI and recall issues. Takeaway: Drones need perfection. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "5db3c039-0e7d-5bf6-b8a9-6b9ef7138b8d"
+  },
+  {
+    "id": "PITCH-090",
+    "category": "sector_pitch",
+    "query": "We're building a curated online grocery platform that hand‑picks the highest‑quality, locally sourced and specialty items and delivers them straight to your door, so busy shoppers can fill their pantry without endless scrolling. Our personalized, data‑driven approach saves time, reduces decision fatigue, and helps customers discover great products they might otherwise miss.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Din"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "No Budget"
+    ],
+    "ground_truth_context": "Din was a startup in the Retail Trade sector. Years of operation: 3 (2013-2016). What they did: Curated online grocery platform. Funding raised: $3M. Why they failed: Closed 2016; local limits; lost to Instacart. Takeaway: Local limits growth. Failure categories: Competition, Giants, Niche Limits, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a89070fb-dfd7-5f9a-83b7-079f2438c919"
+  },
+  {
+    "id": "PITCH-091",
+    "category": "sector_pitch",
+    "query": "We’re building a restaurant pickup app that lets diners order ahead, see real-time prep times, and seamlessly hand off their food at the curb, eliminating wait times and boosting restaurant throughput.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "OrderAhead"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "OrderAhead was a startup in the Accommodation and Food Services sector. Years of operation: 6 (2011-2017). What they did: Restaurant pickup app. Funding raised: $10M. Why they failed: Sold 2017; lost to DoorDash. Takeaway: Pickup needs giants. Failure categories: Acquisition Stagnation, Competition, Giants, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "e7b12b84-30b2-5401-b57f-d361f20cc7a1"
+  },
+  {
+    "id": "PITCH-092",
+    "category": "metaphorical_pitch",
+    "query": "As the founder, I'm building a marketplace that directly connects subprime borrowers with lenders offering flexible, data‑driven loan products—think of it as the rideshare of credit, delivering instant, affordable financing tailored to each borrower's risk profile.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "LendUp"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Regulatory Pressure",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "LendUp was a startup in the Finance and Insurance sector. Years of operation: 2012-2021. What they did: Loans for subprime borrowers. Funding raised: $350M. Why they failed: Regulatory fines and OppLoans competition. Takeaway: Fintech can’t skirt regs. Failure categories: Competition, Giants, Regulatory Pressure, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "f09f70bc-da34-5bc3-8b94-1a0edf7266d7"
+  },
+  {
+    "id": "PITCH-093",
+    "category": "sector_pitch",
+    "query": "We're creating a lab‑grade at‑home diagnostic kit that delivers fast, accurate results straight to your phone, so you can monitor your health and act on it without ever stepping into a clinic.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Cue Health"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "No Budget",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Cue Health was a startup in the Health Care sector. Years of operation: 2014-2024. What they did: At-home diagnostics. Funding raised: $404M. Why they failed: Post-COVID crash and costs. Takeaway: Plan for cycles. Failure categories: No Budget, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "22a09f18-3adb-5922-94e6-f3cb4d4cbe29"
+  },
+  {
+    "id": "PITCH-094",
+    "category": "sector_pitch",
+    "query": "We’re building an AI‑driven platform that instantly matches professionals with the ideal project collaborators based on skills, goals, and work style, so teams can form and deliver faster.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "CollabFinder"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Niche Limits",
+      "No Budget"
+    ],
+    "ground_truth_context": "CollabFinder was a startup in the Information sector. Years of operation: 7 (2011-2018). What they did: Matchmaking for project collaborators. Funding raised: $0.75M. Why they failed: Shut down 2018; too niche; lost to GitHub; LinkedIn. Takeaway: Networks need mass. Failure categories: Competition, Giants, Niche Limits, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "cccebadd-5423-5b95-aa19-e2e715e1c626"
+  },
+  {
+    "id": "PITCH-095",
+    "category": "sector_pitch",
+    "query": "We're creating a sleek, bedside orb that continuously tracks sleep stages and syncs the data to your phone, giving you actionable insights to improve rest without any wearables.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Hello"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Hello was a startup in the Manufacturing sector. Years of operation: 2012-2017. What they did: Sleep-tracking orb. Funding raised: $40M. Why they failed: Lost to Fitbit/Apple Watch. Takeaway: Sleep tech must be wearable. Failure categories: Competition, Giants, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "1e5b0a4e-0b45-5596-b5bc-240a869f9f5c"
+  },
+  {
+    "id": "PITCH-096",
+    "category": "metaphorical_pitch",
+    "query": "We're creating a curated online marketplace where shoppers can instantly discover, personalize, and purchase unique home‑decor pieces—think of it as a boutique platform that brings the feel of strolling through a stylish showroom straight to your phone.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Dot & Bo"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Dot & Bo was a startup in the Retail Trade sector. Years of operation: 5 (2013-2018). What they did: Online home decor retailer. Funding raised: $20M. Why they failed: Shut down 2018; overexpansion; lost to Wayfair. Takeaway: Cash burn kills curation. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "665f0aa1-9efb-50ad-83e6-6f29304b28c2"
+  },
+  {
+    "id": "PITCH-097",
+    "category": "sector_pitch",
+    "query": "We’re building sleek, tablet‑based ordering systems for restaurants that let diners browse the menu, customize dishes, and pay at the table, cutting wait times and boosting table turnover.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Presto"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "High Operational Costs",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Presto was a startup in the Accommodation and Food Services sector. Years of operation: 5 (2015-2020). What they did: Restaurant ordering tablets. Funding raised: $30M. Why they failed: Closed 2020; low adoption; lost to Ziosk. Takeaway: Tech needs diners. Failure categories: Competition, High Operational Costs, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a8816472-573a-5ef0-968f-8a78c4bf3e7c"
+  },
+  {
+    "id": "PITCH-098",
+    "category": "sector_pitch",
+    "query": "I'm building a commission‑free brokerage that lets anyone trade stocks, ETFs, and options without hidden fees, giving investors full transparency and lower costs. By cutting out the middleman, we put the market on equal footing for every user.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Loyal3"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Loyal3 was a startup in the Finance and Insurance sector. Years of operation: 2008-2018. What they did: Commission-free brokerage. Funding raised: $30M. Why they failed: Lost to Robinhood and closed. Takeaway: Brokerages need volume. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "2a59d8fa-3ac6-576d-babc-44eac123efb6"
+  },
+  {
+    "id": "PITCH-099",
+    "category": "sector_pitch",
+    "query": "We’re building a behavioral‑tech platform that plugs into health‑care apps to personalize user engagement, boost adherence, and drive better outcomes—all with a simple SDK that lets developers add evidence‑based nudges in minutes.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Dopamine Labs"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Dopamine Labs was a startup in the Health Care sector. Years of operation: 2015-2019. What they did: Behavioral tech for apps. Funding raised: $2.5M. Why they failed: Lost focus and faded. Takeaway: Focus wins in health. Failure categories: Execution Flaws, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "7336761c-293a-5c2a-b038-246cab2d5cfb"
+  },
+  {
+    "id": "PITCH-100",
+    "category": "metaphorical_pitch",
+    "query": "Think of it as a neighborhood marketplace for visual discovery—users upload and browse photos anchored to exact locations, turning any street corner into a living gallery that lets travelers and locals explore places through the eyes of the community.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Color Labs"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants",
+      "Overhype",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Color Labs was a startup in the Information sector. Years of operation: 3 (2011-2014). What they did: Photo-sharing by location. Funding raised: $41M. Why they failed: Closed 2014; confused users; lost to Instagram; Apple absorbed. Takeaway: Hype can't save fit. Failure categories: Acquisition Stagnation, Competition, Giants, Overhype, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "aec2c70e-c1ea-591e-8808-4e0c6867d0b4"
+  },
+  {
+    "id": "PITCH-101",
+    "category": "sector_pitch",
+    "query": "We’re building a Wi‑Fi‑enabled juicer that lets users start, monitor, and customize blends from their phone, bringing smart automation to home kitchens and streamlining the manufacturing process for consistent, high‑quality juice every time.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Juicero"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "No Budget",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Juicero was a startup in the Manufacturing sector. Years of operation: 2013-2017. What they did: Wi-Fi juicer. Funding raised: $120M. Why they failed: Overkill product vs Ninja/Breville. Takeaway: Hardware must solve real problems. Failure categories: Competition, Execution Flaws, Giants, No Budget, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "ea5621b0-e06c-53c6-ae9c-3c7bd008b38b"
+  },
+  {
+    "id": "PITCH-102",
+    "category": "sector_pitch",
+    "query": "We're building an on‑demand alcohol delivery app that lets consumers order premium drinks from local retailers in minutes, with compliance, age verification, and safe, contact‑free delivery baked in.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Drizly"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants",
+      "Regulatory Pressure"
+    ],
+    "ground_truth_context": "Drizly was a startup in the Retail Trade sector. Years of operation: 11 (2012-2023). What they did: Alcohol delivery app. Funding raised: $120M. Why they failed: Sold 2021; faded 2023; Uber struggled with regs. Takeaway: Regs and giants choke. Failure categories: Acquisition Stagnation, Competition, Giants, Regulatory Pressure.",
+    "generation_method": "groq",
+    "deterministic_record_id": "50d7d11d-763d-5f75-b0f1-f34506646f61"
+  },
+  {
+    "id": "PITCH-103",
+    "category": "sector_pitch",
+    "query": "We’re creating a service that partners with schools to provide fresh, nutritionally balanced meals delivered straight to cafeterias, making healthy eating easy for kids and hassle‑free for administrators.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Revolution Foods"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "High Operational Costs"
+    ],
+    "ground_truth_context": "Revolution Foods was a startup in the Accommodation and Food Services sector. Years of operation: 15 (2006-2021). What they did: Healthy school meals. Funding raised: $120M. Why they failed: Faded 2021; high costs; lost to Aramark. Takeaway: Schools squeeze margins. Failure categories: Competition, High Operational Costs.",
+    "generation_method": "groq",
+    "deterministic_record_id": "7c7c6a0c-c0f2-5f98-a8e5-71418cfb782d"
+  },
+  {
+    "id": "PITCH-104",
+    "category": "metaphorical_pitch",
+    "query": "We're building a marketplace that connects property owners and investors directly, streamlining real‑estate loans with instant pricing and automated underwriting—think of it as the Uber of property financing.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Money360"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Money360 was a startup in the Finance and Insurance sector. Years of operation: 2012-2020. What they did: Real estate lending platform. Funding raised: $10M (est.). Why they failed: Lost to Fundrise and slow growth. Takeaway: Lending needs scale. Failure categories: Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "728756e6-504b-5602-bddd-960312fbe97d"
+  },
+  {
+    "id": "PITCH-105",
+    "category": "sector_pitch",
+    "query": "We're building a free, early‑access telemedicine platform that instantly connects patients with doctors, eliminating cost barriers and delivering quality care wherever you are.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Doxy.me"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "No Budget"
+    ],
+    "ground_truth_context": "Doxy.me was a startup in the Health Care sector. Years of operation: 2013-2018. What they did: Free telemedicine (early). Funding raised: $5M. Why they failed: Free model unsustainable. Takeaway: Monetization is key. Failure categories: Competition, Giants, Monetization Failure, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "29d92df6-6cfe-5e08-9722-0c123d2178aa"
+  },
+  {
+    "id": "PITCH-106",
+    "category": "sector_pitch",
+    "query": "We're building a tool that taps into the world's largest social graph to let niche communities create their own immersive spaces, delivering deeper engagement for users and brands alike.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Connect"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Giants",
+      "Platform Dependency",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "Connect was a startup in the Information sector. Years of operation: 6 (2010-2016). What they did: Social networking via Facebook. Funding raised: $10M. Why they failed: Shut down 2016; lost to Facebook's own features; privacy issues. Takeaway: Don't bet on turf. Failure categories: Giants, Platform Dependency, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a5de6fbe-f6a6-5f45-b73a-930e4f60b200"
+  },
+  {
+    "id": "PITCH-107",
+    "category": "sector_pitch",
+    "query": "We're building a multi‑lens camera that can be manufactured at scale to deliver real‑time, depth‑aware, high‑resolution imaging for industrial automation and robotics, giving factories cinematic‑grade vision without the cost.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Light"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Light was a startup in the Manufacturing sector. Years of operation: 2013-2020. What they did: Multi-lens camera. Funding raised: $70M. Why they failed: Smartphones caught up. Takeaway: Cameras can’t outrun trends. Failure categories: Competition, Giants, No Budget, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "afa37a47-569c-525d-97f5-55304559f286"
+  },
+  {
+    "id": "PITCH-108",
+    "category": "metaphorical_pitch",
+    "query": "I’m building a wine e‑commerce and discovery platform that works like a digital marketplace where users can browse curated selections, read expert notes, and have bottles delivered straight to their door—just as they would explore and book experiences on a popular travel‑booking site. Think of it as the go‑to app for both wine lovers and casual drinkers to discover, learn about, and purchase wines with the ease of a familiar online marketplace.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Drync"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Competition",
+      "Monetization Failure",
+      "Niche Limits"
+    ],
+    "ground_truth_context": "Drync was a startup in the Retail Trade sector. Years of operation: 7 (2012-2019). What they did: Wine e-commerce and discovery app. Funding raised: $7M. Why they failed: Closed 2019; lost to Wine.com; low margins. Takeaway: Niche needs volume. Failure categories: Competition, Monetization Failure, Niche Limits.",
+    "generation_method": "groq",
+    "deterministic_record_id": "a3b352f8-6764-5171-8eb5-aac28f39141a"
+  },
+  {
+    "id": "PITCH-109",
+    "category": "sector_pitch",
+    "query": "We’re building a food pickup app that lets hotel guests and local diners order from nearby restaurants and have their meals ready for quick, contactless pickup, streamlining the dining experience for travelers and the community alike.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Ritual"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "High Operational Costs",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Ritual was a startup in the Accommodation and Food Services sector. Years of operation: 8 (2014-2022). What they did: Food pickup app. Funding raised: $135M. Why they failed: Faded 2022; lost to DoorDash; pickup waned. Takeaway: Delivery beats pickup. Failure categories: Competition, Giants, High Operational Costs, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "22b298f8-0cca-5200-aa43-98b1bab883be"
+  },
+  {
+    "id": "PITCH-110",
+    "category": "sector_pitch",
+    "query": "We’re building a secure, AI‑driven platform that aggregates all of a user’s financial accounts—banking, investments, insurance—into a single, real‑time dashboard, delivering instant insights and automated budgeting recommendations.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Monitor110"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Monitor110 was a startup in the Finance and Insurance sector. Years of operation: 2005-2008. What they did: Financial data aggregator. Funding raised: $3M (est.). Why they failed: Lost to Bloomberg and early market. Takeaway: Timing is key. Failure categories: Competition, Giants, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "0249d98a-769f-54d0-b26c-b44e8afee5cf"
+  },
+  {
+    "id": "PITCH-111",
+    "category": "sector_pitch",
+    "query": "We're building an AI-driven platform that instantly matches cancer patients to the most relevant clinical trials, cutting enrollment time from months to days and giving patients faster access to potentially life-saving treatments.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Driver"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Monetization Failure",
+      "No Budget",
+      "Overhype",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Driver was a startup in the Health Care sector. Years of operation: 2018-2018. What they did: Cancer trial matching. Funding raised: $lowM. Why they failed: Bad pricing and funding. Takeaway: Validate willingness to pay. Failure categories: Monetization Failure, No Budget, Overhype, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "fb8d31bc-8c64-54ab-8845-47d3a2451d9e"
+  },
+  {
+    "id": "PITCH-112",
+    "category": "metaphorical_pitch",
+    "query": "We're building a marketplace for short looping videos where creators can post bite‑size, endless clips and fans can discover, follow, and tip their favorites—think of it as the Etsy of viral loops, delivering a scroll‑first, community‑driven experience.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Coub"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Coub was a startup in the Information sector. Years of operation: 9 (2012-2021). What they did: Short looping video app. Funding raised: $1M. Why they failed: Closed 2021; couldn't monetize; lost to TikTok. Takeaway: Timing and scale brutal. Failure categories: Competition, Giants, Monetization Failure, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "80ec5bef-e45e-575c-b6fd-d3ac41169bd3"
+  },
+  {
+    "id": "PITCH-113",
+    "category": "sector_pitch",
+    "query": "We’re building a self‑flying drone camera that autonomously navigates factory floors to capture high‑resolution visual data, eliminating manual inspections and cutting downtime. This gives manufacturers real‑time quality control and dramatically reduces inspection costs.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Lily Robotics"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants",
+      "No Budget",
+      "Overhype"
+    ],
+    "ground_truth_context": "Lily Robotics was a startup in the Manufacturing sector. Years of operation: 2013-2017. What they did: Self-flying drone camera. Funding raised: $15M+$34M pre-orders. Why they failed: Couldn’t deliver vs DJI. Takeaway: Don’t overpromise hardware. Failure categories: Competition, Execution Flaws, Giants, No Budget, Overhype.",
+    "generation_method": "groq",
+    "deterministic_record_id": "915d228e-b9d5-5c3a-bfde-15c6e4496f73"
+  },
+  {
+    "id": "PITCH-114",
+    "category": "sector_pitch",
+    "query": "We're building an e‑commerce platform that curates only sustainably sourced baby essentials—diapers, clothing, toys, and more—so busy parents can shop eco‑friendly products with confidence and convenience. Our subscription model ensures regular deliveries, reducing waste and simplifying life for modern families.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Ecomom"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Execution Flaws",
+      "Giants",
+      "No Budget",
+      "Toxicity/Trust Issues"
+    ],
+    "ground_truth_context": "Ecomom was a startup in the Retail Trade sector. Years of operation: 4 (2009-2013). What they did: Eco-friendly baby products e-commerce. Funding raised: $12M. Why they failed: Shut down 2013; mismanagement; lost to Amazon. Takeaway: Execution beats ethos. Failure categories: Execution Flaws, Giants, No Budget, Toxicity/Trust Issues.",
+    "generation_method": "groq",
+    "deterministic_record_id": "0984b968-4672-5352-a5f8-69707b820f61"
+  },
+  {
+    "id": "PITCH-115",
+    "category": "sector_pitch",
+    "query": "We’re building an on‑demand meal delivery platform that partners with hotels and short‑term rentals to bring chef‑crafted dishes straight to guests’ doors, so they can enjoy restaurant‑quality food without ever leaving the property.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "SpoonRocket"
+    ],
+    "expected_sector": "Accommodation and Food Services",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "Monetization Failure",
+      "No Budget"
+    ],
+    "ground_truth_context": "SpoonRocket was a startup in the Accommodation and Food Services sector. Years of operation: 4 (2013-2017). What they did: On-demand meal delivery. Funding raised: $13M. Why they failed: Closed 2017; thin margins; lost to DoorDash. Takeaway: Speed costs too much. Failure categories: Competition, Giants, Monetization Failure, No Budget.",
+    "generation_method": "groq",
+    "deterministic_record_id": "f0609bc0-8bec-578b-b6a2-095d73cc4019"
+  },
+  {
+    "id": "PITCH-116",
+    "category": "metaphorical_pitch",
+    "query": "We're building the ride‑hailing of mobile payments—a frictionless, on‑demand marketplace that lets anyone send or receive money with a tap, backed by enterprise‑grade security and instant settlement.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Mozido"
+    ],
+    "expected_sector": "Finance and Insurance",
+    "expected_failure_reasons": [
+      "Competition",
+      "Execution Flaws",
+      "Giants"
+    ],
+    "ground_truth_context": "Mozido was a startup in the Finance and Insurance sector. Years of operation: 2008-2017. What they did: Mobile payments platform. Funding raised: $185M. Why they failed: Lost to Square and mismanagement. Takeaway: Payments need execution. Failure categories: Competition, Execution Flaws, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "2313615f-60fa-58b9-8eb6-2e71837f3b41"
+  },
+  {
+    "id": "PITCH-117",
+    "category": "sector_pitch",
+    "query": "We're building a disease‑modifying therapeutic that halts and reverses early‑stage Alzheimer’s, delivering a safe, oral treatment that restores memory function. Our platform leverages novel biology to bring truly disease‑changing care to patients now.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Dthera Sciences"
+    ],
+    "expected_sector": "Health Care",
+    "expected_failure_reasons": [
+      "Niche Limits",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "Dthera Sciences was a startup in the Health Care sector. Years of operation: 2016-2020. What they did: Alzheimer’s therapeutic. Funding raised: $3M. Why they failed: Small market and funding. Takeaway: Niche needs deep pockets. Failure categories: Niche Limits, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "bf704cc4-5b0f-52ba-bb20-397e48119b7c"
+  },
+  {
+    "id": "PITCH-118",
+    "category": "sector_pitch",
+    "query": "We're building a next‑gen anime streaming platform that curates the best titles, offers personalized recommendations, and streams in ultra‑high quality with flexible subscription options, all while supporting creators directly.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Crunchyroll"
+    ],
+    "expected_sector": "Information",
+    "expected_failure_reasons": [
+      "Acquisition Stagnation",
+      "Competition",
+      "Giants"
+    ],
+    "ground_truth_context": "Crunchyroll was a startup in the Information sector. Years of operation: 15 (2006-2021). What they did: Anime streaming platform. Funding raised: $4.05M. Why they failed: Sold 2021; lost to Netflix. Takeaway: Niches get nabbed. Failure categories: Acquisition Stagnation, Competition, Giants.",
+    "generation_method": "groq",
+    "deterministic_record_id": "f00f5d83-0d8e-5b4d-ac93-f73bbd8c50f1"
+  },
+  {
+    "id": "PITCH-119",
+    "category": "sector_pitch",
+    "query": "We manufacture compact, affordable light‑field cameras that let anyone capture depth‑rich photos and video with a single click, and our modular production process drives down cost while accelerating time‑to‑market for developers and creators.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "Lytro"
+    ],
+    "expected_sector": "Manufacturing",
+    "expected_failure_reasons": [
+      "Competition",
+      "Giants",
+      "No Budget",
+      "Trend Shifts"
+    ],
+    "ground_truth_context": "Lytro was a startup in the Manufacturing sector. Years of operation: 2006-2018. What they did: Light-field cameras. Funding raised: $200M. Why they failed: Smartphones matched it vs Canon/Nikon. Takeaway: Cameras can’t beat smartphones. Failure categories: Competition, Giants, No Budget, Trend Shifts.",
+    "generation_method": "groq",
+    "deterministic_record_id": "68cfbcd2-fc01-5b9b-9e82-274bcbab9f2b"
+  },
+  {
+    "id": "PITCH-120",
+    "category": "metaphorical_pitch",
+    "query": "We’re building a curated marketplace where consumers can browse, customize, and instantly stream high‑resolution digital art screens to any wall, turning any space into a personal gallery with a few clicks. Think of it as the go‑to platform for buying, swapping, and subscribing to ever‑fresh digital canvases, all in one seamless retail experience.",
+    "expected_route": "hybrid_rag",
+    "expected_names": [
+      "ElectricObjects"
+    ],
+    "expected_sector": "Retail Trade",
+    "expected_failure_reasons": [
+      "Giants",
+      "Niche Limits",
+      "No Budget",
+      "Poor Market Fit"
+    ],
+    "ground_truth_context": "ElectricObjects was a startup in the Retail Trade sector. Years of operation: 6 (2014-2020). What they did: Digital art screens retailer. Funding raised: $6M. Why they failed: Closed 2020; niche demand; lost to TVs. Takeaway: Hardware's a gamble. Failure categories: Giants, Niche Limits, No Budget, Poor Market Fit.",
+    "generation_method": "groq",
+    "deterministic_record_id": "95df060b-eb33-5814-8b8c-7977202dd443"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-01",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failure records are in the Accommodation and Food Services sector?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 26,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Accommodation and Food Services"
+    },
+    "ground_truth_context": "sector=Accommodation and Food Services; count=26"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-02",
+    "category": "sql_analytics",
+    "query": "How many normalized non-thin companies belong to Finance and Insurance?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 49,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Finance and Insurance"
+    },
+    "ground_truth_context": "sector=Finance and Insurance; count=49"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-03",
+    "category": "sql_analytics",
+    "query": "How many startup failures are recorded for industry sector Health Care?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 58,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Health Care"
+    },
+    "ground_truth_context": "sector=Health Care; count=58"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-04",
+    "category": "sql_analytics",
+    "query": "How many historical startup records in Information are included in this corpus?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 154,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Information"
+    },
+    "ground_truth_context": "sector=Information; count=154"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-05",
+    "category": "sql_analytics",
+    "query": "How many businesses classified under Manufacturing appear in the non-thin dataset?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 29,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Manufacturing"
+    },
+    "ground_truth_context": "sector=Manufacturing; count=29"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-06",
+    "category": "sql_analytics",
+    "query": "How many Retail Trade startup post-mortems exist in the normalized records?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 90,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Retail Trade"
+    },
+    "ground_truth_context": "sector=Retail Trade; count=90"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-07",
+    "category": "sql_analytics",
+    "query": "How many failed companies are categorized as Accommodation and Food Services?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 26,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Accommodation and Food Services"
+    },
+    "ground_truth_context": "sector=Accommodation and Food Services; count=26"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-08",
+    "category": "sql_analytics",
+    "query": "How many unique Finance and Insurance startups appear in the failure dataset?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 49,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Finance and Insurance"
+    },
+    "ground_truth_context": "sector=Finance and Insurance; count=49"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-09",
+    "category": "sql_analytics",
+    "query": "How many dataset records have sector value Health Care?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 58,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Health Care"
+    },
+    "ground_truth_context": "sector=Health Care; count=58"
+  },
+  {
+    "id": "SQL-COUNT-SECTOR-10",
+    "category": "sql_analytics",
+    "query": "How many non-thin records belong to industry Information?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 154,
+    "answer_type": "count_by_sector",
+    "answer_dimensions": {
+      "sector": "Information"
+    },
+    "ground_truth_context": "sector=Information; count=154"
+  },
+  {
+    "id": "SQL-COUNT-REASON-01",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Acquisition Stagnation?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 91,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Acquisition Stagnation"
+    },
+    "ground_truth_context": "failure_reason=Acquisition Stagnation; count=91"
+  },
+  {
+    "id": "SQL-COUNT-REASON-02",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Competition?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 287,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Competition"
+    },
+    "ground_truth_context": "failure_reason=Competition; count=287"
+  },
+  {
+    "id": "SQL-COUNT-REASON-03",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Execution Flaws?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 57,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Execution Flaws"
+    },
+    "ground_truth_context": "failure_reason=Execution Flaws; count=57"
+  },
+  {
+    "id": "SQL-COUNT-REASON-04",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Giants?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 304,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Giants"
+    },
+    "ground_truth_context": "failure_reason=Giants; count=304"
+  },
+  {
+    "id": "SQL-COUNT-REASON-05",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with High Operational Costs?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 14,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "High Operational Costs"
+    },
+    "ground_truth_context": "failure_reason=High Operational Costs; count=14"
+  },
+  {
+    "id": "SQL-COUNT-REASON-06",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Monetization Failure?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 57,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Monetization Failure"
+    },
+    "ground_truth_context": "failure_reason=Monetization Failure; count=57"
+  },
+  {
+    "id": "SQL-COUNT-REASON-07",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Niche Limits?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 69,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Niche Limits"
+    },
+    "ground_truth_context": "failure_reason=Niche Limits; count=69"
+  },
+  {
+    "id": "SQL-COUNT-REASON-08",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with No Budget?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 75,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "No Budget"
+    },
+    "ground_truth_context": "failure_reason=No Budget; count=75"
+  },
+  {
+    "id": "SQL-COUNT-REASON-09",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Overhype?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 20,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Overhype"
+    },
+    "ground_truth_context": "failure_reason=Overhype; count=20"
+  },
+  {
+    "id": "SQL-COUNT-REASON-10",
+    "category": "sql_analytics",
+    "query": "How many non-thin startup failures were tagged with Platform Dependency?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 7,
+    "answer_type": "count_by_failure_reason",
+    "answer_dimensions": {
+      "failure_reason": "Platform Dependency"
+    },
+    "ground_truth_context": "failure_reason=Platform Dependency; count=7"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-01",
+    "category": "sql_analytics",
+    "query": "What is the average reported funding for non-thin startups in the Accommodation and Food Services sector?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 72269230.77,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Accommodation and Food Services"
+    },
+    "ground_truth_context": "sector=Accommodation and Food Services; average_funding_usd=72269230.77"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-02",
+    "category": "sql_analytics",
+    "query": "What is the mean funding raised by startups in Finance and Insurance?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 129100000.0,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Finance and Insurance"
+    },
+    "ground_truth_context": "sector=Finance and Insurance; average_funding_usd=129100000.0"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-03",
+    "category": "sql_analytics",
+    "query": "Calculate the average funding amount for failed companies classified as Health Care.",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 160973684.21,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Health Care"
+    },
+    "ground_truth_context": "sector=Health Care; average_funding_usd=160973684.21"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-04",
+    "category": "sql_analytics",
+    "query": "For Information, what is the average funding_usd across records with reported funding?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 123182305.19,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Information"
+    },
+    "ground_truth_context": "sector=Information; average_funding_usd=123182305.19"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-05",
+    "category": "sql_analytics",
+    "query": "What average startup funding is reported in the Manufacturing industry?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 387241379.31,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Manufacturing"
+    },
+    "ground_truth_context": "sector=Manufacturing; average_funding_usd=387241379.31"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-06",
+    "category": "sql_analytics",
+    "query": "Compute mean raised funding for non-thin Retail Trade startup records.",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 127583333.33,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Retail Trade"
+    },
+    "ground_truth_context": "sector=Retail Trade; average_funding_usd=127583333.33"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-07",
+    "category": "sql_analytics",
+    "query": "What is the average funding among normalized Accommodation and Food Services failure records?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 72269230.77,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Accommodation and Food Services"
+    },
+    "ground_truth_context": "sector=Accommodation and Food Services; average_funding_usd=72269230.77"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-08",
+    "category": "sql_analytics",
+    "query": "Give the mean funding_usd value for funded startups in Finance and Insurance.",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 129100000.0,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Finance and Insurance"
+    },
+    "ground_truth_context": "sector=Finance and Insurance; average_funding_usd=129100000.0"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-09",
+    "category": "sql_analytics",
+    "query": "How much funding did a typical failed startup in Health Care raise on average?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 160973684.21,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Health Care"
+    },
+    "ground_truth_context": "sector=Health Care; average_funding_usd=160973684.21"
+  },
+  {
+    "id": "SQL-AVG-FUNDING-10",
+    "category": "sql_analytics",
+    "query": "Report the average reported capital raised by Information startups.",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "expected_numeric_answer": 123182305.19,
+    "answer_type": "average_funding_by_sector",
+    "answer_dimensions": {
+      "sector": "Information"
+    },
+    "ground_truth_context": "sector=Information; average_funding_usd=123182305.19"
+  },
+  {
+    "id": "WEB-001",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 startup building autonomous AI agents for clinical trial recruitment.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-002",
+    "category": "web_fallback",
+    "query": "Find recent information about a newly launched 2026 company developing commercial fusion power for data centers.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-003",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 generative video startup that closed after failing to monetize creators.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-004",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2026 AI chip startup founded this year and its latest funding round.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-005",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 startup deploying humanoid robots in grocery warehouses.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-006",
+    "category": "web_fallback",
+    "query": "Find recent information about a new 2026 company offering autonomous taxis in European cities.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-007",
+    "category": "web_fallback",
+    "query": "Find recent information about 2025 shutdowns of startups building quantum-safe cloud security.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-008",
+    "category": "web_fallback",
+    "query": "Find recent information about the latest 2026 competitors in AI-generated drug discovery.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-009",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 climate startup producing sustainable aviation fuel from captured carbon.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-010",
+    "category": "web_fallback",
+    "query": "Find recent information about a recently launched 2026 company making brain-computer interfaces for gaming.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-011",
+    "category": "web_fallback",
+    "query": "Find recent information about 2025 funding and closures among startups building space-based solar power.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-012",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2026 startup providing AI companions for elderly care.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-013",
+    "category": "web_fallback",
+    "query": "Find recent information about the most recent 2025 commercial lunar logistics startup launches.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-014",
+    "category": "web_fallback",
+    "query": "Find recent information about a brand-new 2026 company making fully autonomous construction equipment.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-015",
+    "category": "web_fallback",
+    "query": "Find recent information about 2025 failures of startups developing foundation models for robotics.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-016",
+    "category": "web_fallback",
+    "query": "Find recent information about current 2026 startups building direct air capture plants with novel materials.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-017",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 startup launching a global network of drone delivery corridors.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-018",
+    "category": "web_fallback",
+    "query": "Find recent information about latest 2026 funding rounds for AI-native cybersecurity companies.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-019",
+    "category": "web_fallback",
+    "query": "Find recent information about new 2025 startups using synthetic biology to produce animal-free cocoa.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-020",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2026 startup offering personal AI tutors using real-time video avatars.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-021",
+    "category": "web_fallback",
+    "query": "Find recent information about which 2025 companies launched commercial solid-state batteries.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-022",
+    "category": "web_fallback",
+    "query": "Find recent information about new 2026 startups commercializing small modular nuclear reactors.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-023",
+    "category": "web_fallback",
+    "query": "Find recent information about a 2025 company building an AI operating system for hospitals.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-024",
+    "category": "web_fallback",
+    "query": "Find recent information about the latest 2026 startups using autonomous labs for materials science.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-025",
+    "category": "web_fallback",
+    "query": "Find recent information about 2025 startup shutdowns in the consumer spatial computing market.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-026",
+    "category": "web_fallback",
+    "query": "Find recent information about a newly founded 2026 startup building general-purpose household robots.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-027",
+    "category": "web_fallback",
+    "query": "Find recent information about brand-new 2025 companies building carbon-negative cement production.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-028",
+    "category": "web_fallback",
+    "query": "Find recent information about latest 2026 startup launches for autonomous maritime shipping.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-029",
+    "category": "web_fallback",
+    "query": "Find recent information about 2025 companies developing AI-designed personalized cancer vaccines.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  },
+  {
+    "id": "WEB-030",
+    "category": "web_fallback",
+    "query": "Find recent information about new 2026 competitors in commercial orbital debris removal.",
+    "expected_route": "web_fallback",
+    "expect_web_fallback": true,
+    "expected_names": [],
+    "ground_truth_context": "Out-of-domain or post-cutoff frontier startup query; current web sources are required."
+  }
+]

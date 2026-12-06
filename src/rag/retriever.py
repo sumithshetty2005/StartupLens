@@ -1,991 +1,883 @@
-import os
-import math
-import time
+"""LangGraph Corrective RAG pipeline for historical startup failure analysis."""
+
+import asyncio
+import atexit
+from contextvars import ContextVar
 import json
+import logging
+import os
 import re
-import hashlib
-from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from typing import Literal, TypedDict
+
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-from langchain_core.prompts import PromptTemplate
-from langchain_qdrant import QdrantVectorStore
-from qdrant_client import QdrantClient
-from pydantic import BaseModel, Field
 from duckduckgo_search import DDGS
+from google import genai
+from google.genai import types
+from langchain_core.documents import Document
+from langchain_core.runnables import RunnableConfig
+from langchain_groq import ChatGroq
+from langgraph.graph import END, START, StateGraph
+from qdrant_client import QdrantClient, models
 
-from src.rag.config import (
-    QDRANT_DIR,
-    TOP_K_RETRIEVE,
-    TOP_K_RERANK,
-    CONFIDENCE_THRESHOLD
-)
-from src.rag.embeddings import get_embeddings
-from src.rag.reranker import CrossEncoderReranker
-from src.agents.agent import groq_primary_model_name, groq_secondary_model_name
+from src.rag.analytics_tool import run_analytical_query
+from src.rag.config import settings
+from src.rag.embeddings import get_dense_embedding, get_sparse_embedding
+from src.rag.groq import invoke_groq_with_rotation
+from src.rag.query_processor import analyze_and_route_query
+from src.rag.qdrant_compat import build_qdrant_client
+from src.rag.reranker import CrossEncoderReranker, lost_in_the_middle_reorder
+from src.rag.schemas import QueryIntelligence
+from src.observability import trace_rag_step
 
-# In-memory query cache
-QUERY_CACHE = {}
 
-# Load environment variables without replacing platform-provided secrets.
 load_dotenv(override=False)
+logger = logging.getLogger(__name__)
+_LAST_RAG_ROUTE: ContextVar[str | None] = ContextVar("startuplens_last_rag_route", default=None)
+_LAST_RAG_RETRIEVED_NAMES: ContextVar[tuple[str, ...]] = ContextVar("startuplens_last_rag_retrieved_names", default=())
+_LAST_RAG_CITATION_IDS: ContextVar[tuple[str, ...]] = ContextVar("startuplens_last_rag_citation_ids", default=())
+_LAST_RAG_ANALYTICS: ContextVar[dict | None] = ContextVar("startuplens_last_rag_analytics", default=None)
 
-GROQ_PRIMARY_MODEL = groq_primary_model_name
-GROQ_SECONDARY_MODEL = groq_secondary_model_name
 
-def _is_groq_key_or_quota_error(error):
+class RAGState(TypedDict):
+    query: str
+    query_intel: QueryIntelligence
+    analytics_result: dict | None
+    candidates: list[dict]
+    reranked_docs: list[dict]
+    confidence_score: float
+    confidence_tier: Literal["HIGH", "MEDIUM", "LOW"]
+    web_results: list[dict]
+    final_response: dict
+
+
+_RISK_CATEGORIES = (
+    "Giants", "No Budget", "Competition", "Poor Market Fit",
+    "Acquisition Stagnation", "High Operational Costs", "Platform Dependency",
+    "Monetization Failure", "Niche Limits", "Execution Flaws", "Trend Shifts",
+    "Toxicity/Trust Issues", "Regulatory Pressure", "Overhype",
+)
+_STARTUP_RESPONSE_KEYS = (
+    "name", "sector", "years_of_operation", "product_type", "cash_burned", "peak_funding",
+    "funding", "total_funding", "funding_usd", "how_much_raised_raw", "failure_analysis",
+    "failure_reasons", "cause", "summary", "learnings", "source", "hybrid_score",
+    "similarity_score", "score", "similarity_percentage", "matched_features", "different_features",
+)
+_SYNTHESIS_RESPONSE_KEYS = (
+    "competitor_summary", "historical_failure_patterns", "market_saturation_analysis",
+    "opportunity_analysis", "risk_analysis", "recommendation", "contrarian_take",
+)
+
+_RERANKER: CrossEncoderReranker | None = None
+_QDRANT_CLIENT: QdrantClient | None = None
+_QDRANT_CLIENT_LOCK = Lock()
+
+
+def _is_groq_key_or_quota_error(error: Exception) -> bool:
     message = str(error).upper()
     return any(term in message for term in ("401", "429", "RATE LIMIT", "QUOTA", "INVALID_API_KEY", "RESOURCE_EXHAUSTED"))
 
-def invoke_groq(prompt, groq_key, values=None, temperature=0.0):
-    """Invoke configured Groq models, using Qwen if GPT-OSS is rate limited."""
-    if not groq_key:
-        raise ValueError("A Groq API key is required")
-    models = [GROQ_PRIMARY_MODEL, GROQ_SECONDARY_MODEL]
-    last_error = None
-    for model in models:
-        try:
-            options = {"temperature": temperature, "model_name": model, "groq_api_key": groq_key}
-            if model == GROQ_PRIMARY_MODEL:
-                options["max_tokens"] = 65536
-            if model == GROQ_SECONDARY_MODEL:
-                options["reasoning_format"] = "hidden"
-            llm = ChatGroq(**options)
-            if isinstance(prompt, str):
-                return llm.invoke(prompt)
-            return (prompt | llm).invoke(values or {})
-        except Exception as error:
-            last_error = error
-            message = str(error).upper()
-            is_model_limit = any(term in message for term in ("429", "RATE LIMIT", "TPM", "TOKENS PER MINUTE", "RESOURCE_EXHAUSTED"))
-            if model == GROQ_PRIMARY_MODEL and is_model_limit:
-                print(f"Groq {model} rate-limited; trying {GROQ_SECONDARY_MODEL}.")
-                continue
-            raise
-    raise last_error
-
-try:
-    embeddings_model = get_embeddings()
-except Exception as e:
-    print(f"Error initializing embeddings model: {e}")
-    embeddings_model = None
-
-# Global reranker instance to avoid re-instantiating on every request
-try:
-    global_reranker = CrossEncoderReranker()
-except Exception as e:
-    print(f"Error initializing CrossEncoderReranker: {e}")
-    global_reranker = None
-
-class FailedStartupInfo(BaseModel):
-    name: str = Field(description="Name of the startup")
-    sector: str = Field(description="The sector or industry it belonged to")
-    product_type: str = Field(description="What they did or their product/service")
-    cash_burned: str = Field(description="Total cash burned or how much they raised before failing")
-    years_of_operation: str = Field(description="Years of operation (format: start_year - end_year)")
-    failure_analysis: str = Field(description="Why they failed, main reasons for shutting down")
-    learnings: str = Field(description="Startup learnings or key takeaways from their failure")
-
-class FailedStartupResponse(BaseModel):
-    startups: list[FailedStartupInfo] = Field(description="List of maximum 3 relevant failed startups from the context")
-    summary: str = Field(description="A brief summary of why startups in this space typically fail")
-
-class QueryVariations(BaseModel):
-    variations: list[str] = Field(description="Exactly 3 semantic search variations of the original query.")
 
 def robust_parse_json(text: str) -> dict:
-    """
-    Robustly extract and parse the last JSON object from the text.
-    This prevents schema replication or formatting prefixes from breaking JSON parsing.
-    """
-    text = text.strip()
-    # Find all JSON-like blocks between { and }
-    matches = list(re.finditer(r'\{', text))
-    if not matches:
+    """Extract the outer JSON object from an LLM response."""
+    text = (text or "").strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
         return {}
-    
-    # Try finding the largest outermost JSON block first
-    first_brace = text.find('{')
-    last_brace = text.rfind('}')
-    if first_brace != -1 and last_brace != -1 and last_brace > first_brace:
-        candidate = text[first_brace:last_brace+1]
+    try:
+        value = json.loads(text[start:end + 1])
+        return value if isinstance(value, dict) else {}
+    except (json.JSONDecodeError, TypeError):
+        return {}
+
+
+def _groq_client(api_key: str, *, temperature: float) -> ChatGroq:
+    return ChatGroq(
+        model=settings.GENERATOR_MODEL_NAME,
+        temperature=temperature,
+        groq_api_key=api_key,
+        max_retries=0,
+    )
+
+
+def invoke_groq(prompt_or_messages, api_key: str | None = None, *, temperature: float = 0.0):
+    """Compatibility wrapper for call sites that need a Groq response directly."""
+    return invoke_groq_with_rotation(
+        lambda current_key: _groq_client(current_key, temperature=temperature),
+        prompt_or_messages,
+        api_key=api_key,
+    )
+
+
+def _make_qdrant_client() -> QdrantClient:
+    global _QDRANT_CLIENT
+    with _QDRANT_CLIENT_LOCK:
+        if _QDRANT_CLIENT is None:
+            _QDRANT_CLIENT = build_qdrant_client(settings.QDRANT_PATH, settings.QDRANT_URL)
+        return _QDRANT_CLIENT
+
+
+def _close_qdrant_client() -> None:
+    global _QDRANT_CLIENT
+    with _QDRANT_CLIENT_LOCK:
+        client = _QDRANT_CLIENT
+        _QDRANT_CLIENT = None
+    if client is not None:
         try:
-            parsed = json.loads(candidate)
-            # If it's just the schema metadata, keep looking
-            if "$defs" not in parsed and "properties" in parsed and "startups" in parsed:
-                # Schema block, skip
-                pass
-            else:
-                return parsed
+            client.close()
         except Exception:
-            pass
+            logger.exception("Failed to close shared Qdrant client during shutdown")
 
-    # Fallback: find all matching brace groups and try to parse them from the end
-    # (since the actual response is usually the last JSON block outputted)
-    brace_count = 0
-    start_idx = -1
-    for i, char in enumerate(text):
-        if char == '{':
-            if brace_count == 0:
-                start_idx = i
-            brace_count += 1
-        elif char == '}':
-            brace_count -= 1
-            if brace_count == 0 and start_idx != -1:
-                candidate = text[start_idx:i+1]
-                try:
-                    parsed = json.loads(candidate)
-                    if "$defs" not in parsed:
-                        return parsed
-                except Exception:
-                    pass
-                start_idx = -1
-                
-    # Final fallback: raw json loads
+
+atexit.register(_close_qdrant_client)
+
+
+def _qdrant_filter(filters: dict | None) -> models.Filter:
+    must = [
+        models.FieldCondition(
+            key="is_thin_record",
+            match=models.MatchValue(value=False),
+        )
+    ]
+    filters = filters or {}
+
+    sector = filters.get("sector")
+    if sector:
+        values = sector if isinstance(sector, list) else [sector]
+        if len(values) == 1:
+            must.append(models.FieldCondition(key="sector", match=models.MatchValue(value=values[0])))
+        else:
+            must.append(models.FieldCondition(key="sector", match=models.MatchAny(any=values)))
+
+    failure_reasons = filters.get("failure_reasons") or []
+    if isinstance(failure_reasons, str):
+        failure_reasons = [failure_reasons]
+    if failure_reasons:
+        must.append(models.FieldCondition(
+            key="failure_reasons",
+            match=models.MatchAny(any=failure_reasons),
+        ))
+
+    lower = filters.get("min_funding_usd")
+    upper = filters.get("max_funding_usd")
+    if lower is not None or upper is not None:
+        must.append(models.FieldCondition(
+            key="funding_usd",
+            range=models.Range(gte=lower, lte=upper),
+        ))
+    return models.Filter(must=must)
+
+
+def _normalize_payload(point) -> tuple[str, dict, str]:
+    payload = point.payload or {}
+    metadata = payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {}
+    record = dict(metadata)
+    for key, value in payload.items():
+        if key not in {"metadata", "page_content"} and key not in record:
+            record[key] = value
+    point_id = str(point.id)
+    record["point_id"] = point_id
+    record.setdefault("name", "")
+    page_content = payload.get("page_content") or record.get("serialized_text") or ""
+    return point_id, record, str(page_content)
+
+
+def _query_variants(intelligence: QueryIntelligence) -> list[str]:
+    variants = [intelligence.cleaned_query, intelligence.canonical_concept, *intelligence.sub_queries]
+    return list(dict.fromkeys(value.strip() for value in variants if value and value.strip()))[:4]
+
+
+def _retrieve_variants(client: QdrantClient, variants: list[str], query_filter: models.Filter) -> list[dict]:
+    deduplicated: dict[str, dict] = {}
+    for query in variants:
+        dense_vec = get_dense_embedding(query)
+        sparse_vec = get_sparse_embedding(query)
+        response = client.query_points(
+            collection_name=settings.COLLECTION_NAME,
+            prefetch=[
+                models.Prefetch(
+                    query=dense_vec,
+                    using="dense",
+                    filter=query_filter,
+                    limit=settings.PREFETCH_LIMIT,
+                ),
+                models.Prefetch(
+                    query=sparse_vec,
+                    using="sparse",
+                    filter=query_filter,
+                    limit=settings.PREFETCH_LIMIT,
+                ),
+            ],
+            query=models.FusionQuery(fusion=models.Fusion.RRF),
+            limit=settings.RRF_TOP_K,
+            with_payload=True,
+            with_vectors=False,
+        )
+        for point in response.points:
+            point_id, metadata, page_content = _normalize_payload(point)
+            name_key = str(metadata.get("name", "")).strip().casefold()
+            dedupe_key = name_key or str(metadata.get("parent_point_id") or point_id)
+            candidate = {
+                "name": metadata.get("name", ""),
+                "parent_point_id": metadata.get("parent_point_id"),
+                "point_id": point_id,
+                "score": float(point.score or 0.0),
+                "metadata": metadata,
+                "page_content": page_content,
+            }
+            previous = deduplicated.get(dedupe_key)
+            if previous is None or candidate["score"] > previous["score"]:
+                deduplicated[dedupe_key] = candidate
+
+    return sorted(deduplicated.values(), key=lambda item: item["score"], reverse=True)[:settings.RRF_TOP_K]
+
+
+@trace_rag_step("rag.preprocess_and_route", span_kind="CHAIN")
+def preprocess_and_route(state: RAGState) -> dict:
+    intelligence = analyze_and_route_query(state["query"])
+    return {"query_intel": intelligence}
+
+
+@trace_rag_step("rag.execute_analytics", span_kind="TOOL")
+def execute_analytics(state: RAGState) -> dict:
+    return {"analytics_result": run_analytical_query(state["query"])}
+
+
+@trace_rag_step("rag.hybrid_retrieve", span_kind="RETRIEVER")
+def hybrid_retrieve(state: RAGState) -> dict:
+    intelligence = state["query_intel"]
+    variants = _query_variants(intelligence)
     try:
-        return json.loads(text)
-    except Exception:
-        return {}
+        client = _make_qdrant_client()
+        strict_filter = _qdrant_filter(intelligence.extracted_filters)
+        candidates = _retrieve_variants(client, variants, strict_filter)
+        if intelligence.extracted_filters and len(candidates) < 5:
+            # Retry once with only the invariant thin-record exclusion.
+            relaxed_candidates = _retrieve_variants(client, variants, _qdrant_filter({}))
+            by_name = {
+                (str(candidate.get("name") or candidate.get("parent_point_id") or candidate["point_id"]).casefold()): candidate
+                for candidate in candidates
+            }
+            for candidate in relaxed_candidates:
+                key = str(candidate.get("name") or candidate.get("parent_point_id") or candidate["point_id"]).casefold()
+                if key not in by_name or candidate["score"] > by_name[key]["score"]:
+                    by_name[key] = candidate
+            candidates = sorted(by_name.values(), key=lambda item: item["score"], reverse=True)[:settings.RRF_TOP_K]
+        return {"candidates": candidates}
+    except Exception as error:
+        logger.error("Hybrid Qdrant retrieval failed (%s)", type(error).__name__)
+        return {"candidates": []}
 
-# Simple BM25 Implementation
-class SimpleBM25:
-    def __init__(self, corpus_docs: list, k1: float = 1.5, b: float = 0.75):
-        self.k1 = k1
-        self.b = b
-        self.docs = corpus_docs
-        self.doc_texts = []
-        
-        for doc in corpus_docs:
-            meta = doc.metadata
-            text = f"{meta.get('name', '')} {meta.get('sector', '')} {meta.get('what_they_did', '')} {meta.get('failure_analysis', '')} {meta.get('learnings', '')} {doc.page_content}"
-            self.doc_texts.append(text.lower())
-            
-        self.doc_len = [len(t.split()) for t in self.doc_texts]
-        self.avg_doc_len = sum(self.doc_len) / len(self.doc_len) if self.doc_len else 1.0
-        self.doc_count = len(self.doc_texts)
-        
-        self.dfs = {}
-        self.tfs = []
-        for text in self.doc_texts:
-            words = text.split()
-            tf = {}
-            for w in words:
-                tf[w] = tf.get(w, 0) + 1
-            self.tfs.append(tf)
-            for w in set(words):
-                self.dfs[w] = self.dfs.get(w, 0) + 1
-                
-        self.idfs = {}
-        for w, df in self.dfs.items():
-            self.idfs[w] = math.log((self.doc_count - df + 0.5) / (df + 0.5) + 1.0)
-            
-    def score(self, query: str) -> list[tuple[float, int]]:
-        query_words = query.lower().split()
-        scored_indices = []
-        for idx, tf in enumerate(self.tfs):
-            doc_score = 0.0
-            d_len = self.doc_len[idx]
-            for w in query_words:
-                if w in tf:
-                    w_tf = tf[w]
-                    idf = self.idfs.get(w, 0)
-                    denom = w_tf + self.k1 * (1 - self.b + self.b * (d_len / self.avg_doc_len))
-                    doc_score += idf * (w_tf * (self.k1 + 1)) / denom
-            scored_indices.append((doc_score, idx))
-        return sorted(scored_indices, key=lambda x: x[0], reverse=True)
 
-_bm25_instance = None
-_all_documents = []
+@trace_rag_step("rag.rerank_and_grade", span_kind="RERANKER")
+def rerank_and_grade(state: RAGState) -> dict:
+    global _RERANKER
+    candidates = state["candidates"][:settings.RRF_TOP_K]
+    if not candidates:
+        return {"reranked_docs": [], "confidence_score": 0.0, "confidence_tier": "LOW"}
+    try:
+        if _RERANKER is None:
+            _RERANKER = CrossEncoderReranker()
+        documents = [
+            Document(page_content=item["page_content"], metadata=item["metadata"])
+            for item in candidates
+        ]
+        scored = _RERANKER.rerank(
+            state["query_intel"].canonical_concept or state["query_intel"].cleaned_query,
+            documents,
+            top_k=settings.FINAL_TOP_K,
+        )
+        candidate_by_id = {item["point_id"]: item for item in candidates}
+        scored_items = []
+        for score, document in scored:
+            point_id = str(document.metadata.get("point_id", ""))
+            item = candidate_by_id.get(point_id)
+            if item is not None:
+                scored_items.append({**item, "cross_encoder_score": float(score), "doc": document})
 
-def get_bm25_index():
-    global _bm25_instance, _all_documents
-    if _bm25_instance is None:
-        try:
-            from src.rag.ingestion import load_documents_from_csvs
-            docs = load_documents_from_csvs()
-            _all_documents = docs
-            _bm25_instance = SimpleBM25(docs)
-        except Exception as e:
-            print(f"Error initializing BM25 from CSV: {e}")
-    return _bm25_instance, _all_documents
+        reordered_docs = lost_in_the_middle_reorder([item["doc"] for item in scored_items])
+        scored_by_id = {str(item["doc"].metadata.get("point_id", "")): item for item in scored_items}
+        reordered = [
+            scored_by_id[str(document.metadata.get("point_id", ""))]
+            for document in reordered_docs
+            if str(document.metadata.get("point_id", "")) in scored_by_id
+        ]
+        confidence = float(_RERANKER.confidence_score)
+        if confidence >= settings.HIGH_CONFIDENCE_THRESHOLD:
+            tier: Literal["HIGH", "MEDIUM", "LOW"] = "HIGH"
+        elif confidence >= settings.MEDIUM_CONFIDENCE_THRESHOLD:
+            tier = "MEDIUM"
+        else:
+            tier = "LOW"
+        return {"reranked_docs": reordered, "confidence_score": confidence, "confidence_tier": tier}
+    except Exception as error:
+        logger.error("Cross-encoder reranking failed (%s)", type(error).__name__)
+        return {"reranked_docs": [], "confidence_score": 0.0, "confidence_tier": "LOW"}
 
-def understand_query(query: str, groq_key: str) -> dict:
-    # Check cache first
-    query_clean = query.strip().lower()
-    query_hash = hashlib.md5(query_clean.encode('utf-8')).hexdigest()
-    if query_hash in QUERY_CACHE:
-        print(f"--> [Cache Hit] Query understanding found in cache for query: '{query[:50]}...'")
-        return QUERY_CACHE[query_hash]
-        
-    print(f"--> [Cache Miss] Extracting structured query metadata for: '{query[:50]}...'")
-    
-    prompt = PromptTemplate(
-        template="You are an expert business analyst. Analyze this startup idea query and extract query metadata.\n"
-                 "Return strictly valid JSON matching this exact structure, with no markdown code fences or other wrapper text:\n"
-                 "{{\n"
-                 '  "industry": "e.g. Agritech, EdTech, Fintech, BioTech, E-commerce, etc.",\n'
-                 '  "business_model": "e.g. B2B SaaS, B2C Subscription, Marketplace, Hardware, Drone-as-a-Service, etc.",\n'
-                 '  "core_product": "A brief description of what the core product or service is.",\n'
-                 '  "keywords": ["keyphrase1", "keyphrase2", "keyphrase3", "keyphrase4"],\n'
-                 '  "synonyms": ["synonym1", "synonym2", "synonym3"],\n'
-                 '  "canonical_concept": "A very short, simplified canonical concept phrase (3-6 words) representing the idea."\n'
-                 "}}\n\n"
-                 "Query: {query}\n\n"
-                 "JSON Output:",
-        input_variables=["query"]
+
+def _api_key(config: dict | None) -> str | None:
+    if not config:
+        return None
+    return (config.get("configurable") or {}).get("groq_api_key")
+
+
+def _is_google_search_rate_limited(error: Exception) -> bool:
+    response = getattr(error, "response", None)
+    status = (
+        getattr(error, "status_code", None)
+        or getattr(error, "code", None)
+        or getattr(response, "status_code", None)
     )
-    
-    try:
-        res = invoke_groq(prompt, groq_key, {"query": query}, temperature=0.0)
-        parsed = robust_parse_json(res.content)
-        required_keys = ["industry", "business_model", "core_product", "keywords", "synonyms", "canonical_concept"]
-        for k in required_keys:
-            if k not in parsed:
-                parsed[k] = "" if k not in ["keywords", "synonyms"] else []
-        if not parsed.get("canonical_concept"):
-            parsed["canonical_concept"] = " ".join(query.split()[:4])
-        QUERY_CACHE[query_hash] = parsed
-        return parsed
-    except Exception as e:
-        print(f"Query understanding failed: {e}")
-        if _is_groq_key_or_quota_error(e):
-            raise
-        fallback = {
-            "industry": "Unknown",
-            "business_model": "Unknown",
-            "core_product": query[:100],
-            "keywords": query.split()[:4],
-            "synonyms": [],
-            "canonical_concept": " ".join(query.split()[:4])
-        }
-        QUERY_CACHE[query_hash] = fallback
-        return fallback
-
-def get_query_expansion(query: str, metadata: dict, groq_key: str) -> list[str]:
-    # Check cache first
-    query_clean = query.strip().lower()
-    query_hash = hashlib.md5(f"expansion_{query_clean}".encode('utf-8')).hexdigest()
-    if query_hash in QUERY_CACHE:
-        return QUERY_CACHE[query_hash]
-        
-    
-    prompt = PromptTemplate(
-        template="You are a search query engineering assistant. Given a startup idea and its analyzed metadata, "
-                 "generate exactly 4 diverse, high-quality search variations to maximize retrieval recall in our database:\n"
-                 "1. A semantic variation (the same core concept rephrased differently)\n"
-                 "2. A keyword variation (concise, packed with core business and technical keywords)\n"
-                 "3. A synonym variation (substituting industry/domain words with synonyms)\n"
-                 "4. A concise canonical variation (highly simplified representation, 3-5 words)\n\n"
-                 "Original Query: {query}\n"
-                 "Metadata:\n"
-                 "- Industry: {industry}\n"
-                 "- Business Model: {business_model}\n"
-                 "- Keywords: {keywords}\n"
-                 "- Synonyms: {synonyms}\n"
-                 "- Canonical Concept: {canonical}\n\n"
-                 "Return ONLY a JSON object matching this exact structure with no other text:\n"
-                 '{{\n'
-                 '  "semantic": "...",\n'
-                 '  "keyword": "...",\n'
-                 '  "synonym": "...",\n'
-                 '  "canonical": "..."\n'
-                 '}}\n',
-        input_variables=["query", "industry", "business_model", "keywords", "synonyms", "canonical"]
+    message = f"{status or ''} {error}".upper()
+    return str(status) == "429" or any(
+        marker in message
+        for marker in ("RESOURCE_EXHAUSTED", "RATE LIMIT", "QUOTA EXCEEDED", "HTTP 429", "429 TOO MANY")
     )
-    
-    try:
-        res = invoke_groq(prompt, groq_key, {
-            "query": query,
-            "industry": metadata.get("industry", ""),
-            "business_model": metadata.get("business_model", ""),
-            "keywords": ", ".join(metadata.get("keywords", [])),
-            "synonyms": ", ".join(metadata.get("synonyms", [])),
-            "canonical": metadata.get("canonical_concept", "")
-        }, temperature=0.1)
-        parsed = robust_parse_json(res.content)
-        variations = []
-        for key in ["semantic", "keyword", "synonym", "canonical"]:
-            val = parsed.get(key, "").strip()
-            if val:
-                variations.append(val)
-        unique_vars = list(set([query] + variations))
-        QUERY_CACHE[query_hash] = unique_vars
-        return unique_vars
-    except Exception as e:
-        print(f"Query expansion failed: {e}")
-        if _is_groq_key_or_quota_error(e):
-            raise
-        canonical = metadata.get("canonical_concept", "")
-        keywords = metadata.get("keywords", [])
-        fallback = [query]
-        if canonical:
-            fallback.append(canonical)
-        if keywords:
-            fallback.append(" ".join(keywords[:3]))
-        unique_vars = list(set(fallback))
-        QUERY_CACHE[query_hash] = unique_vars
-        return unique_vars
 
-def rewrite_query(query: str, groq_key: str) -> list[str]:
-    metadata = understand_query(query, groq_key)
-    return get_query_expansion(query, metadata, groq_key)
 
-def web_fallback_search(query: str, groq_key: str, metadata: dict = None, local_matches: list = None) -> dict:
-    if metadata is None:
-        metadata = understand_query(query, groq_key)
-    if local_matches is None:
-        local_matches = []
-        
-    print(f"Executing Smart Web Fallback Search for query: '{query[:50]}...'")
-    
+def _web_search(query: str, api_key: str | None, intelligence: QueryIntelligence, local_records: list[dict]) -> dict:
     google_keys = os.environ.get("GOOGLE_API_KEYS", "") or os.environ.get("GOOGLE_API_KEY", "")
-    available_keys = []
-    if google_keys:
-        available_keys = [k.strip() for k in google_keys.split(',') if k.strip()]
-        
-    local_ref_str = "\n".join([
-        f"- {s.get('name')} ({s.get('sector')}): {s.get('product_type')} - failed due to: {s.get('failure_analysis')}"
-        for s in local_matches[:3]
-    ]) if local_matches else "None"
-    
-    for index, key in enumerate(available_keys):
+    keys = [key.strip() for key in google_keys.split(",") if key.strip()]
+    local_context = "\n".join(
+        f"{item.get('name')} ({item.get('sector')}): {item.get('failure_analysis')}"
+        for item in local_records[:3]
+    ) or "None"
+
+    for index, key in enumerate(keys):
         try:
-            print(f"Attempting Smart Web Grounding [Key {index+1}/{len(available_keys)}]...")
-            from google import genai
-            from google.genai import types
-            
-            client = genai.Client(api_key=key)
-            
-            prompt = f"""
-            You are an expert startup post-mortem analyst operating in fallback mode.
-            The user is building a startup with the following context:
-            - Original Query: {query}
-            - Industry: {metadata.get('industry', 'Unknown')}
-            - Business Model: {metadata.get('business_model', 'Unknown')}
-            - Canonical Concept: {metadata.get('canonical_concept', 'Unknown')}
-            - Keywords: {', '.join(metadata.get('keywords', []))}
-            
-            We found these top local database references (which may have low similarity but are contextual):
-            {local_ref_str}
-            
-            Use Google Search to identify and describe up to 3 real failed startups in this space.
-            
-            CRITICAL RULES:
-            1. Only list real startups that actually existed and failed. Do NOT make up names, invent placeholders like "None found", or invent stories.
-            2. If you cannot find failures for the exact specific niche, you MUST search for and list failed startups in the broader sector or related industries (e.g., agricultural automation, agritech, commercial drones, or hardware robotics failures).
-            3. Cite your sources in the 'summary' field using markdown links pointing directly to the source URLs from the search results.
-            4. Make sure every single startup returned has a valid name, sector, and failure analysis. Do NOT return dummy values.
-            
-            Format: You must output ONLY a JSON object matching this structure:
-            {{
-              "startups": [
-                {{
-                  "name": "Startup Name",
-                  "sector": "Sector/Industry",
-                  "product_type": "What they did",
-                  "cash_burned": "Estimated cash burned/raised",
-                  "years_of_operation": "Years active (e.g. 2018-2021)",
-                  "failure_analysis": "Why they failed",
-                  "learnings": "Key takeaway/learning",
-                  "source": "Full URL link to the search result article or reference about this startup failure"
-                }}
-              ],
-              "summary": "Detailed summary citing sources with URL markdown links"
-            }}
-            """
-            
-            config = types.GenerateContentConfig(
-                temperature=0.2,
-                tools=[{"google_search": {}}],
-            )
-            
-            response = client.models.generate_content(
+            prompt = f"""Use Google Search to find up to 3 real failed startups relevant to this query.
+Return only JSON with keys startups and summary. Each startup must contain name, sector, product_type,
+cash_burned, years_of_operation, failure_analysis, learnings, and source (a direct URL). Cite claims with URLs.
+Never invent startup names or unsupported failure details.
+
+Query: {query}
+Canonical concept: {intelligence.canonical_concept}
+Industry: {intelligence.industry}
+Local context: {local_context}
+"""
+            # Keep a private client for this call. Do not close a shared HTTP
+            # transport that another concurrent graph task may still be using.
+            google_client = genai.Client(api_key=key)
+            response = google_client.models.generate_content(
                 model="gemini-2.5-flash",
                 contents=prompt,
-                config=config
+                config=types.GenerateContentConfig(temperature=0.2, tools=[{"google_search": {}}]),
             )
-            
-            if response.text:
-                parsed = robust_parse_json(response.text)
-                if parsed and parsed.get("startups") and parsed.get("startups")[0].get("name") != "None found":
-                    print("--> Successfully retrieved failed startups using Smart Web Grounding!")
-                    return parsed
-        except Exception as gemini_e:
-            print(f"Gemini smart fallback search failed on Key {index+1}: {gemini_e}")
-            
-    # Fallback to DuckDuckGo search + Groq
-    print("Attempting DuckDuckGo search + Groq fallback...")
+            parsed = robust_parse_json(response.text or "")
+            if parsed.get("startups"):
+                return parsed
+        except Exception as error:
+            if _is_google_search_rate_limited(error):
+                logger.info(
+                    "Google Search grounding quota exhausted; switching directly to DuckDuckGo fallback"
+                )
+                break
+            logger.warning("Google Search grounding attempt %s failed (%s)", index + 1, type(error).__name__)
+
     search_results = []
     try:
         with DDGS() as ddgs:
-            words = query.split()
-            industry = words[0] if words else "tech"
-            ddg_query = f"failed {industry} startups post-mortem"
-            print(f"Searching DuckDuckGo for: '{ddg_query}'")
-            res = list(ddgs.text(ddg_query, max_results=5))
-            if not res:
-                simplified_query = " ".join(words[:4])
-                print(f"DDG returned empty, trying general query: 'failed startup {simplified_query}'")
-                res = list(ddgs.text(f"failed startup {simplified_query}", max_results=5))
-            for r in res:
+            for result in ddgs.text(f"failed {query} startup post-mortem", max_results=5):
                 search_results.append({
-                    "title": r.get("title", ""),
-                    "snippet": r.get("body", ""),
-                    "href": r.get("href", "")
+                    "title": result.get("title", ""),
+                    "snippet": result.get("body", ""),
+                    "url": result.get("href", ""),
                 })
-    except Exception as e:
-        print(f"DuckDuckGo search failed: {e}")
+    except Exception as error:
+        logger.warning("DuckDuckGo fallback failed (%s)", type(error).__name__)
 
-    
-    context_str = "\n\n".join([
-        f"Title: {item['title']}\nSnippet: {item['snippet']}\nSource: {item['href']}"
-        for item in search_results
-    ]) if search_results else "No online search results found."
+    if not api_key:
+        return {"startups": [], "summary": "No web search results could be grounded because no Groq key is available."}
+    prompt = f"""From only these search results, identify up to three real failed startups and explain the evidence.
+Return strict JSON with startups (each: name, sector, product_type, cash_burned, years_of_operation,
+failure_analysis, learnings, source) and summary. Cite the result URLs; if evidence is missing, say so.
+User query: {query}
+Search results: {json.dumps(search_results, ensure_ascii=False)}
+"""
+    response = invoke_groq(prompt, api_key, temperature=0.0)
+    parsed = robust_parse_json(str(response.content))
+    if not parsed:
+        return {"startups": [], "summary": "Web search returned no parseable grounded results."}
+    return parsed
 
-    prompt = PromptTemplate(
-        template="You are an expert startup post-mortem analyst operating in fallback mode.\n"
-                 "The user query '{query}' did not match any historical startup records in our database.\n"
-                 "Using the online search results below, identify up to 3 relevant failed startups in this space and summarize why startups in this niche fail.\n\n"
-                 "CRITICAL RULES:\n"
-                 "1. Only use facts present in the 'Search Results' below.\n"
-                 "2. Cite your sources in the 'summary' field using markdown links pointing directly to the URLs from the search results.\n"
-                 "3. If search results are empty or lack startup details, state clearly that no details were found.\n\n"
-                 "Search Results:\n{context}\n\n"
-                 "Format: You must output ONLY a JSON object matching this structure:\n"
-                 '{{\n'
-                 '  "startups": [\n'
-                 '    {{"name": "...", "sector": "...", "product_type": "...", "cash_burned": "...", "years_of_operation": "...", "failure_analysis": "...", "learnings": "..."}}\n'
-                 '  ],\n'
-                 '  "summary": "..."\n'
-                 '}}',
-        input_variables=["query", "context"]
-    )
-    
-    try:
-        res = invoke_groq(prompt, groq_key, {"query": query, "context": context_str}, temperature=0)
-        return robust_parse_json(res.content)
-    except Exception as e:
-        if _is_groq_key_or_quota_error(e):
-            raise
-        return {
-            "startups": [],
-            "summary": f"Low retrieval confidence and web fallback search failed. Error: {str(e)}"
+
+@trace_rag_step("rag.web_fallback", span_kind="RETRIEVER")
+def web_fallback(state: RAGState, config: RunnableConfig | None = None) -> dict:
+    local = [
+        {
+            "name": item.get("name"),
+            "sector": item["metadata"].get("sector", ""),
+            "failure_analysis": item["metadata"].get("why_they_failed", item["metadata"].get("failure_analysis", "")),
         }
+        for item in state["reranked_docs"][:3]
+    ]
+    found = _web_search(state["query_intel"].cleaned_query, _api_key(config), state["query_intel"], local)
+    results = []
+    for index, item in enumerate(found.get("startups", [])[:3], start=1):
+        item = dict(item)
+        item["citation_id"] = f"WEB-{index}"
+        item.setdefault("name", f"Web result {index}")
+        item.setdefault("sector", "N/A")
+        item.setdefault("years_of_operation", "N/A")
+        item.setdefault("product_type", "N/A")
+        item.setdefault("cash_burned", item.get("funding") or item.get("total_funding") or item.get("peak_funding") or "N/A")
+        item.setdefault("peak_funding", item.get("funding") or item.get("total_funding") or "N/A")
+        item.setdefault("failure_analysis", "No grounded failure details were returned.")
+        item.setdefault("learnings", "")
+        item.setdefault("hybrid_score", 0.0)
+        item.setdefault("similarity_score", item.get("score", item.get("hybrid_score", 0)))
+        item.setdefault("similarity_percentage", 0)
+        item.setdefault("matched_features", [])
+        item.setdefault("different_features", [])
+        item["source"] = f"[WEB-{index}] {item.get('source') or 'URL unavailable'}"
+        item["citation"] = item["source"]
+        results.append(item)
+    return {"web_results": results}
 
-def generate_similarity_explanations(query: str, startups: list, groq_key: str) -> list:
-    if not startups:
+
+def _format_local(item: dict, index: int) -> dict:
+    metadata = item["metadata"]
+    return {
+        "name": item.get("name") or metadata.get("name", "N/A"),
+        "sector": metadata.get("sector", "N/A"),
+        "years_of_operation": metadata.get("years_of_operation", "N/A"),
+        "product_type": metadata.get("what_they_did", metadata.get("product_type", "N/A")),
+        "cash_burned": metadata.get("cash_burned") or metadata.get("funding") or metadata.get("total_funding") or metadata.get("how_much_raised_raw") or metadata.get("funding_usd") or "N/A",
+        "peak_funding": metadata.get("peak_funding") or metadata.get("funding") or metadata.get("total_funding") or metadata.get("how_much_raised_raw") or metadata.get("funding_usd") or "N/A",
+        "failure_analysis": metadata.get("failure_analysis") or metadata.get("why_they_failed") or metadata.get("failure_reasons") or "N/A",
+        "learnings": metadata.get("learnings", metadata.get("takeaway", "N/A")),
+        "source": f"{metadata.get('source_file', metadata.get('source', 'Startup dataset'))} (Tabular Dataset)",
+        "hybrid_score": float(item.get("cross_encoder_score", 0.0)),
+        "similarity_score": float(item.get("cross_encoder_score", 0.0)),
+        "citation_id": f"DOC-{index}",
+        "failure_reasons": metadata.get("failure_reasons", []),
+    }
+
+
+def _similarity_explanations(query: str, startups: list[dict], api_key: str | None) -> list[dict]:
+    if not startups or not api_key:
         return []
-    prompt = PromptTemplate(
-        template="Compare the user's startup idea against the following failed startups. "
-                 "For each startup, calculate a similarity percentage (0-100) based on domain/product match, "
-                 "and list specific matched features/strengths (marked with checkmark ✓) and different features/risks (marked with crossmark ✗).\n\n"
-                 "User Startup Idea: {query}\n\n"
-                 "Failed Startups:\n{startups_data}\n\n"
-                 "Return strictly valid JSON matching this exact structure with no other text:\n"
-                 "{{\n"
-                 '  "explanations": [\n'
-                 '    {{\n'
-                 '      "name": "Startup Name",\n'
-                 '      "similarity_percentage": 85,\n'
-                 '      "matched_features": ["✓ Feature/Domain 1", "✓ Feature/Domain 2"],\n'
-                 '      "different_features": ["✗ Feature/Domain 1", "✗ Feature/Domain 2"]\n'
-                 '    }}\n'
-                 '  ]\n'
-                 "}}\n",
-        input_variables=["query", "startups_data"]
-    )
-    
-    startups_data = "\n---\n".join([
-        f"Name: {s.get('name')}\nSector: {s.get('sector')}\nWhat They Did: {s.get('product_type', s.get('what_they_did', ''))}\nWhy They Failed: {s.get('failure_analysis', s.get('why_they_failed', ''))}"
-        for s in startups
-    ])
-    
+    prompt = f"""Compare this startup idea with the supplied historical examples. Return JSON only:
+{{"explanations":[{{"name":"...","similarity_percentage":50,"matched_features":[],"different_features":[]}}]}}
+Use only the supplied fields. Query: {query}
+Examples: {json.dumps(startups, ensure_ascii=False)}
+"""
     try:
-        res = invoke_groq(prompt, groq_key, {"query": query, "startups_data": startups_data}, temperature=0.0)
-        parsed = robust_parse_json(res.content)
-        return parsed.get("explanations", [])
-    except Exception as e:
-        print(f"Failed to generate similarity explanations: {e}")
-        if _is_groq_key_or_quota_error(e):
+        response = invoke_groq(prompt, api_key, temperature=0.0)
+        return robust_parse_json(str(response.content)).get("explanations", [])
+    except Exception as error:
+        if _is_groq_key_or_quota_error(error):
             raise
+        logger.warning("Similarity explanation generation failed (%s)", type(error).__name__)
         return []
 
-def extract_failure_clusters(startups: list, groq_key: str) -> dict:
-    if not startups:
-        return {"clusters": {"Funding": 30, "PMF": 30, "Competition": 20, "Scaling": 10, "Regulation": 10}, "summary": "No data available."}
-    prompt = PromptTemplate(
-        template="Analyze the failure reasons for the following failed startups. "
-                 "Categorize/cluster their reasons into exactly these 6 buckets, assigning a percentage value to each based on prevalence. "
-                 "The percentages MUST sum up to exactly 100.\n"
-                 "Buckets: 'Funding', 'PMF', 'Competition', 'Scaling', 'Regulation', 'Execution'\n\n"
-                 "Failed Startups:\n{startups_data}\n\n"
-                 "Return strictly valid JSON matching this exact structure with no other text:\n"
-                 "{{\n"
-                 '  "clusters": {{\n'
-                 '    "Funding": 35,\n'
-                 '    "PMF": 25,\n'
-                 '    "Competition": 20,\n'
-                 '    "Scaling": 10,\n'
-                 '    "Regulation": 5,\n'
-                 '    "Execution": 5\n'
-                 '  }},\n'
-                 '  "summary": "Brief 1-2 sentence explanation of the dominant failure patterns, e.g. \'The most common failure pattern among similar startups is poor product-market fit (35%), followed by funding issues (25%).\'"\n'
-                 "}}\n",
-        input_variables=["startups_data"]
-    )
-    
-    startups_data = "\n---\n".join([
-        f"Name: {s.get('name')}\nWhy They Failed: {s.get('failure_analysis', s.get('why_they_failed', ''))}"
-        for s in startups
-    ])
-    
-    try:
-        res = invoke_groq(prompt, groq_key, {"startups_data": startups_data}, temperature=0.0)
-        parsed = robust_parse_json(res.content)
-        # Ensure sum is exactly 100
-        clusters = parsed.get("clusters", {})
-        total = sum(clusters.values())
-        if total != 100 and total > 0:
-            for k in clusters.keys():
-                clusters[k] = round((clusters[k] / total) * 100)
-            # Recheck and adjust rounding error
-            diff = 100 - sum(clusters.values())
-            if diff != 0 and clusters:
-                first_key = list(clusters.keys())[0]
-                clusters[first_key] += diff
-        return parsed
-    except Exception as e:
-        print(f"Failed to extract failure clusters: {e}")
-        if _is_groq_key_or_quota_error(e):
-            raise
-        return {
-            "clusters": {"Funding": 40, "PMF": 30, "Competition": 15, "Scaling": 10, "Regulation": 5},
-            "summary": "Typical failure patterns are dominated by Funding/Cash issues and Product-Market Fit constraints."
-        }
 
-def get_failed_startups_info(query: str, groq_api_key):
-    start_time = time.time()
-    local_client = None
-    local_vectorstore = None
-    try:
-        groq_api_key = groq_api_key.strip() if isinstance(groq_api_key, str) else groq_api_key
-        if not groq_api_key:
-            return {"startups": [], "summary": "API Key is required to run RAG pipeline."}
+def _risk_graph(records: list[dict]) -> dict:
+    counts = {name: 0 for name in _RISK_CATEGORIES}
+    total = 0
+    for record in records:
+        reasons = record.get("failure_reasons") or []
+        if isinstance(reasons, str):
+            try:
+                reasons = json.loads(reasons)
+            except json.JSONDecodeError:
+                reasons = [reasons]
+        for reason in reasons:
+            normalized = str(reason).casefold()
+            matched = next((name for name in _RISK_CATEGORIES if name.casefold() == normalized), None)
+            if matched:
+                counts[matched] += 1
+                total += 1
+    if total == 0:
+        return {"clusters": {}, "summary": "No tagged failure reasons were present in the matched records."}
+    clusters = {name: round(count * 100 / total) for name, count in counts.items() if count}
+    delta = 100 - sum(clusters.values())
+    if delta and clusters:
+        clusters[next(iter(clusters))] += delta
+    return {
+        "clusters": clusters,
+        "summary": f"Failure-category percentages aggregated from {total} tags across matched historical startups.",
+    }
 
+
+def _default_synthesis() -> dict:
+    return {
+        "competitor_summary": "No historical competitor summary was generated.",
+        "historical_failure_patterns": "No failure pattern summary was generated.",
+        "market_saturation_analysis": "Market saturation is inconclusive from the available context.",
+        "opportunity_analysis": "No distinct whitespace opportunity was established.",
+        "risk_analysis": "Review the cited records and analytics before drawing a conclusion.",
+        "recommendation": "Validate the key assumptions with customers and measurable pilots.",
+        "contrarian_take": {"consensus": "Insufficient evidence for a consensus view.", "reality": "Insufficient evidence for a contrarian conclusion."},
+    }
+
+
+def _normalize_failure_card(startup: dict) -> dict:
+    card = dict(startup)
+    funding = next((
+        str(card[key]).strip() for key in (
+            "cash_burned", "funding", "total_funding", "peak_funding", "funding_usd", "how_much_raised_raw"
+        ) if card.get(key) not in (None, "", "N/A", "n/a")
+    ), "N/A")
+    card["cash_burned"] = funding
+    peak_funding = next((
+        str(card[key]).strip() for key in (
+            "peak_funding", "funding", "total_funding", "funding_usd", "how_much_raised_raw"
+        ) if card.get(key) not in (None, "", "N/A", "n/a")
+    ), "N/A")
+    card["peak_funding"] = peak_funding
+    failure = next((
+        card.get(key) for key in ("failure_analysis", "failure_reasons", "cause", "summary")
+        if card.get(key) not in (None, "", "N/A", "n/a", "No grounded failure details were returned.")
+    ), None)
+    if isinstance(failure, list):
+        failure = [str(value).strip() for value in failure if str(value).strip()]
+        card["failure_analysis"] = failure or ["No grounded failure details were returned."]
+    else:
+        card["failure_analysis"] = str(failure).strip() if failure else "No grounded failure details were returned."
+    try:
+        similarity = float(card.get("similarity_percentage") or 0)
+    except (TypeError, ValueError):
+        similarity = 0
+    if not similarity:
+        score = card.get("similarity_score", card.get("score", card.get("hybrid_score", 0)))
         try:
-            local_client = QdrantClient(path=QDRANT_DIR)
-            local_vectorstore = QdrantVectorStore(
-                client=local_client,
-                collection_name="failed_startups",
-                embedding=embeddings_model
-            )
-        except Exception as e:
-            print(f"--> [Qdrant Error] Failed to initialize Qdrant local client inside query: {e}")
+            similarity = round(float(score) * 100)
+        except (TypeError, ValueError):
+            similarity = 1
+    card["similarity_percentage"] = max(1, min(99, round(similarity)))
+    return card
 
-        # 1. Query Understanding
-        metadata = understand_query(query, groq_api_key)
-        canonical_concept = metadata.get("canonical_concept", query)
-        
-        # 2. Query Expansion (using Canonical Concept as base)
-        variations = get_query_expansion(query, metadata, groq_api_key)
-        all_queries = list(set([query, canonical_concept] + variations))
-        print(f"Generated query variations for retrieval: {all_queries}")
 
-        bm25, all_docs = get_bm25_index()
+def _normalize_contrarian_take(candidate: object, startups: list[dict]) -> dict[str, str]:
+    reasons = []
+    for startup in startups:
+        failure = startup.get("failure_analysis") or startup.get("failure_reasons") or []
+        reasons.extend(failure if isinstance(failure, list) else [failure])
+    evidence = "; ".join(dict.fromkeys(str(reason).strip() for reason in reasons if str(reason).strip()))
+    if isinstance(candidate, dict):
+        strategic = str(candidate.get("strategic_risk") or candidate.get("consensus") or "").strip()
+        empirical = str(candidate.get("empirical_reality") or candidate.get("reality") or "").strip()
+    elif isinstance(candidate, str):
+        strategic, empirical = "", candidate.strip()
+    else:
+        strategic, empirical = "", ""
+    placeholders = ("insufficient evidence", "data unavailable", "n/a")
+    if any(term in strategic.casefold() for term in placeholders):
+        strategic = ""
+    if any(term in empirical.casefold() for term in placeholders):
+        empirical = ""
+    return {
+        "strategic_risk": strategic or (
+            f"Retrieved failure records repeatedly cite: {evidence[:500]}" if evidence
+            else "The retrieved records do not establish a specific strategic risk; validate key assumptions before scaling."
+        ),
+        "empirical_reality": empirical or (
+            f"The matched post-mortems document these outcomes: {evidence[:500]}" if evidence
+            else "The available historical records are too limited to establish a contrarian conclusion."
+        ),
+    }
 
-        # 3. Parallel Retrieval: Vector Search (Top 30) + BM25 Search (Top 30)
-        def run_vector_search():
-            results = {}
-            if not local_vectorstore:
-                print("--> [Qdrant Error] local_vectorstore is None inside search!")
-                return results
-            for q in all_queries:
-                try:
-                    res = local_vectorstore.similarity_search_with_relevance_scores(q, k=30)
-                    for doc, score in res:
-                        name = doc.metadata.get('name', '').strip().lower()
-                        if name not in results or results[name][0] < score:
-                            results[name] = (score, doc)
-                except Exception as e:
-                    print(f"Vector search failed: {e}")
-            return results
 
-        def run_bm25_search():
-            results = {}
-            if not bm25:
-                return results
-            for q in all_queries:
-                try:
-                    res = bm25.score(q)
-                    for score, idx in res:
-                        doc = all_docs[idx]
-                        name = doc.metadata.get('name', '').strip().lower()
-                        if name not in results or results[name][0] < score:
-                            results[name] = (score, doc)
-                except Exception as e:
-                    print(f"BM25 search failed: {e}")
-            return results
+@trace_rag_step("rag.synthesize_grounded", span_kind="CHAIN")
+def synthesize_grounded(state: RAGState, config: RunnableConfig | None = None) -> dict:
+    api_key = _api_key(config)
+    local_all = [_format_local(item, index) for index, item in enumerate(state["reranked_docs"], start=1)]
+    local_for_cards = local_all[:3]
+    web_results = state["web_results"]
+    if state["confidence_tier"] == "HIGH" and not web_results:
+        startup_cards = local_for_cards
+    else:
+        startup_cards = local_for_cards[:2] + web_results[:1]
+    explanations = _similarity_explanations(state["query_intel"].cleaned_query, local_for_cards, api_key)
+    explanation_map = {str(item.get("name", "")).casefold(): item for item in explanations}
+    for startup in startup_cards:
+        explanation = explanation_map.get(str(startup.get("name", "")).casefold(), {})
+        percentage = explanation.get("similarity_percentage", startup.get("similarity_percentage", 0))
+        try:
+            percentage_value = float(percentage or 0)
+        except (TypeError, ValueError):
+            percentage_value = 0
+        if not percentage_value:
+            score = explanation.get("similarity_score", explanation.get("score", startup.get("similarity_score", startup.get("hybrid_score", 0))))
+            try:
+                percentage_value = round(float(score) * 100)
+            except (TypeError, ValueError):
+                percentage_value = 1
+        try:
+            percentage_value = round(percentage_value)
+        except (TypeError, ValueError):
+            percentage_value = 1
+        startup["similarity_percentage"] = max(1, min(99, percentage_value))
+        startup["matched_features"] = explanation.get("matched_features", [])
+        startup["different_features"] = explanation.get("different_features", [])
 
-        with ThreadPoolExecutor(max_workers=2) as executor:
-            future_vector = executor.submit(run_vector_search)
-            future_bm25 = executor.submit(run_bm25_search)
-            vector_candidates = future_vector.result()
-            bm25_candidates = future_bm25.result()
+    docs_context = "\n\n".join(
+        f"[DOC-{index}: {item['name']}]\nSector: {item['sector']}\nProduct: {item['product_type']}\n"
+        f"Failure: {item['failure_analysis']}\nLearning: {item['learnings']}\n"
+        f"Failure reasons: {', '.join(item.get('failure_reasons') or [])}"
+        for index, item in enumerate(local_all, start=1)
+    ) or "No local records retrieved."
+    web_context = "\n\n".join(
+        f"[{item['citation_id']}: {item.get('name', 'Web result')}]\n{item.get('sector', '')}\n"
+        f"{item.get('product_type', '')}\n{item.get('failure_analysis', '')}\nSource: {item.get('source', '')}"
+        for item in web_results
+    ) or "No web results retrieved."
+    analytics = state["analytics_result"]
+    analytics_context = json.dumps(analytics, ensure_ascii=False, default=str) if analytics else "No aggregate query was run."
+    risk_graph = _risk_graph([item["metadata"] for item in state["reranked_docs"]])
+    score = float(state["confidence_score"])
+    confidence = state["confidence_tier"].title()
+    is_fallback = bool(web_results)
+    summary = analytics.get("summary", "") if analytics else ""
+    synthesis = _default_synthesis()
 
-        # 4. Metadata-based Boosting & Deduplication
-        all_candidate_names = set(vector_candidates.keys()) | set(bm25_candidates.keys())
-        combined_candidates = []
+    prompt = f"""You are a careful startup failure analyst. Ground every factual claim in the context below.
+Use exact local citation tags such as [DOC-1: Company] and web citation tags such as [WEB-1].
+Do not invent companies, amounts, events, dates, or causal claims. If evidence is missing, say so.
+Use the SQL analytics result for aggregate questions; do not recalculate aggregates from sampled cases.
 
-        # Find min/max for BM25 scores to do Min-Max Normalization
-        bm25_scores = [bm25_candidates[n][0] for n in all_candidate_names if n in bm25_candidates]
-        max_bm25 = max(bm25_scores) if bm25_scores else 0.0
-        min_bm25 = min(bm25_scores) if bm25_scores else 0.0
+Return only a JSON object with exactly these top-level keys:
+startups, summary, is_fallback, confidence_level, hybrid_score, risk_graph, synthesis, local_references.
+Each startup object must contain name, sector, years_of_operation, product_type, cash_burned, peak_funding,
+failure_analysis, learnings, source, hybrid_score, similarity_percentage, matched_features, different_features.
+Synthesis must contain competitor_summary, historical_failure_patterns, market_saturation_analysis,
+opportunity_analysis, risk_analysis, recommendation, and contrarian_take with consensus and reality.
+Risk_graph must contain clusters and summary. Keep the supplied retrieved startup fields accurate.
 
-        for name in all_candidate_names:
-            v_score, doc_v = vector_candidates.get(name, (0.0, None))
-            b_score, doc_b = bm25_candidates.get(name, (0.0, None))
-            doc = doc_v if doc_v else doc_b
-            if not doc:
-                continue
+User query: {state['query_intel'].cleaned_query}
+Canonical concept: {state['query_intel'].canonical_concept}
+Confidence: {confidence} ({score:.4f})
+SQL analytics result: {analytics_context}
+Local records:
+{docs_context}
+Web records:
+{web_context}
+Computed failure-category clusters: {json.dumps(risk_graph)}
+Return no more than 3 startup cards.
+"""
 
-            # Normalize BM25 via Min-Max
-            norm_b = (b_score - min_bm25) / (max_bm25 - min_bm25) if max_bm25 > min_bm25 else (1.0 if max_bm25 > 0 else 0.0)
-            norm_v = max(0.0, min(1.0, v_score))
-
-            # Metadata Boosting
-            doc_sector = doc.metadata.get('sector', '').lower()
-            doc_desc = doc.metadata.get('what_they_did', doc.page_content).lower()
-            boost = 0.0
-            
-            ext_ind = metadata.get('industry', '').lower()
-            ext_bm = metadata.get('business_model', '').lower()
-            
-            if ext_ind and (ext_ind in doc_sector or ext_ind in doc_desc):
-                boost += 0.05
-            if ext_bm and ext_bm in doc_desc:
-                boost += 0.05
-            
-            boosted_v = min(1.0, norm_v + boost)
-            boosted_b = min(1.0, norm_b + boost)
-
-            combined_candidates.append({
-                "name": name,
-                "doc": doc,
-                "raw_vector": v_score,
-                "raw_bm25": b_score,
-                "norm_vector": boosted_v,
-                "norm_bm25": boosted_b
+    try:
+        response = invoke_groq(prompt, api_key, temperature=0.1)
+        generated = robust_parse_json(str(response.content))
+        if analytics is None and isinstance(generated.get("summary"), str) and generated["summary"].strip():
+            summary = generated["summary"].strip()
+        if isinstance(generated.get("synthesis"), dict):
+            synthesis.update({
+                key: value
+                for key, value in generated["synthesis"].items()
+                if key in _SYNTHESIS_RESPONSE_KEYS
             })
-
-        # Sort by average score to select top 15 candidates for CrossEncoder Reranking
-        for c in combined_candidates:
-            c["initial_rank_score"] = 0.5 * c["norm_vector"] + 0.5 * c["norm_bm25"]
-            
-        top_15_candidates = sorted(combined_candidates, key=lambda x: x["initial_rank_score"], reverse=True)[:15]
-        top_15_docs = [c["doc"] for c in top_15_candidates]
-        print(f"Hybrid retrieval and boosting selected {len(top_15_docs)} candidate documents for reranking.")
-
-        # 5. Cross-Encoder Reranking on Top 15 candidates using global_reranker
-        rerank_scores_map = {}
-        if global_reranker:
-            reranked_results = global_reranker.rerank(canonical_concept, top_15_docs, top_k=TOP_K_RERANK)
-            for score, doc in reranked_results:
-                rerank_scores_map[doc.metadata.get('name', '').strip().lower()] = score
-        
-        # 6. Hybrid Score Calculation & Level Decision
-        final_startups = []
-        for idx, doc in enumerate(top_15_docs):
-            name_clean = doc.metadata.get('name', '').strip().lower()
-            cross_score = rerank_scores_map.get(name_clean, 0.0)
-            
-            candidate_item = next(c for c in top_15_candidates if c["name"] == name_clean)
-            
-            hybrid_score = (
-                0.30 * candidate_item["norm_vector"] +
-                0.20 * candidate_item["norm_bm25"] +
-                0.50 * cross_score
-            )
-            
-            final_startups.append({
-                "name": doc.metadata.get('name', 'N/A'),
-                "sector": doc.metadata.get('sector', 'N/A'),
-                "years_of_operation": doc.metadata.get('years_of_operation', 'N/A'),
-                "product_type": doc.metadata.get('what_they_did', doc.metadata.get('product_type', 'N/A')),
-                "cash_burned": doc.metadata.get('cash_burned', 'N/A'),
-                "failure_analysis": doc.metadata.get('failure_analysis', 'N/A'),
-                "learnings": doc.metadata.get('learnings', 'N/A'),
-                "vector_score": float(candidate_item["raw_vector"]),
-                "bm25_score": float(candidate_item["raw_bm25"]),
-                "crossencoder_score": float(cross_score),
-                "hybrid_score": float(hybrid_score),
-                "doc": doc
-            })
-
-        # Sort final list by hybrid score
-        final_startups = sorted(final_startups, key=lambda x: x["hybrid_score"], reverse=True)
-        top_hybrid_score = final_startups[0]["hybrid_score"] if final_startups else 0.0
-        print(f"Top Hybrid Confidence Score: {top_hybrid_score:.4f}")
-
-        # Determine Confidence Level
-        confidence_level = "Low"
-        if top_hybrid_score >= 0.70:
-            confidence_level = "High"
-        elif top_hybrid_score >= 0.40:
-            confidence_level = "Medium"
-        print(f"Determined Confidence Level: {confidence_level}")
-
-        fallback_reason = "None"
-        is_fallback = False
-        output_startups = []
-        summary = ""
-
-        # Fetch local candidates for formatting
-        local_candidates = final_startups[:TOP_K_RERANK]
-        local_docs_formatted = []
-        for l in local_candidates:
-            matched_source = l["doc"].metadata.get("source", "Startup Failures.csv")
-            source_display = matched_source.replace(".csv", "")
-            local_docs_formatted.append({
-                "name": l["name"],
-                "sector": l["sector"],
-                "years_of_operation": l["years_of_operation"],
-                "product_type": l["product_type"],
-                "cash_burned": l["cash_burned"],
-                "failure_analysis": l["failure_analysis"],
-                "learnings": l["learnings"],
-                "source": f"{source_display} (Tabular Dataset)",
-                "hybrid_score": l["hybrid_score"]
-            })
-
-        if confidence_level == "High":
-            output_startups = local_docs_formatted[:3]
-            is_fallback = False
-            
-            context_str = "\n---\n".join([
-                f"- Name: {s['name']}\n- Why They Failed: {s['failure_analysis']}" for s in output_startups
-            ])
-            prompt = PromptTemplate(
-                template="Summarize typical failure reasons for a startup in the '{query}' space based strictly on these local examples:\n{context}\nOutput summary in 2 sentences:",
-                input_variables=["query", "context"]
-            )
-            summary = invoke_groq(prompt, groq_api_key, {"query": query, "context": context_str}, temperature=0).content.strip()
-
-        elif confidence_level == "Medium":
-            fallback_reason = "Score is Medium (0.40 - 0.69). Enriched with Web sources."
-            is_fallback = True
-            web_data = web_fallback_search(query, groq_api_key, metadata, local_docs_formatted)
-            web_startups = web_data.get("startups", [])
-            for ws in web_startups:
-                ws["source"] = ws.get("source", "Web Grounding")
-                ws["hybrid_score"] = 0.50
-            
-            output_startups = local_docs_formatted[:2] + web_startups[:1]
-            summary = web_data.get("summary", "Analysis enriched with live web sources.")
-
-        else:
-            fallback_reason = "Score is Low (< 0.40). Enriched with Web sources."
-            is_fallback = True
-            web_data = web_fallback_search(query, groq_api_key, metadata, local_docs_formatted)
-            web_startups = web_data.get("startups", [])
-            for ws in web_startups:
-                ws["source"] = ws.get("source", "Web Grounding")
-                ws["hybrid_score"] = 0.20
-            output_startups = local_docs_formatted[:2] + web_startups[:1]
-            summary = "Analysis of relevant startup failures and market indicators in this category."
-
-        # 8. Similarity Explanation
-        local_startups_only = [s for s in output_startups if "Tabular Dataset" in s.get("source", "")]
-        explanations = generate_similarity_explanations(query, local_startups_only, groq_api_key)
-        exp_map = {e.get("name", "").strip().lower(): e for e in explanations}
-        
-        for s in output_startups:
-            name_clean = s.get("name", "").strip().lower()
-            if name_clean in exp_map:
-                exp = exp_map[name_clean]
-                s["similarity_percentage"] = exp.get("similarity_percentage", 50)
-                s["matched_features"] = exp.get("matched_features", [])
-                s["different_features"] = exp.get("different_features", [])
+            if not isinstance(synthesis.get("contrarian_take"), dict):
+                synthesis["contrarian_take"] = _default_synthesis()["contrarian_take"]
             else:
-                s["similarity_percentage"] = round(s.get("hybrid_score", 0.5) * 100)
-                s["matched_features"] = ["✓ Related sector or technology focus"]
-                s["different_features"] = ["✗ Different scaling timeline or market dynamics"]
+                synthesis["contrarian_take"] = {
+                    **_default_synthesis()["contrarian_take"],
+                    **{
+                        key: value
+                        for key, value in synthesis["contrarian_take"].items()
+                        if key in {"consensus", "reality"}
+                    },
+                }
+        if not isinstance(generated.get("risk_graph"), dict):
+            generated["risk_graph"] = risk_graph
+    except Exception as error:
+        if _is_groq_key_or_quota_error(error):
+            raise
+        logger.warning("Grounded synthesis failed (%s)", type(error).__name__)
+        if not summary:
+            summary = "Retrieved evidence was insufficient to produce a grounded summary."
 
-        # 9. Failure Pattern Clustering
-        all_for_clustering = output_startups + local_docs_formatted[:3]
-        seen_names = set()
-        unique_for_clustering = []
-        for s in all_for_clustering:
-            n = s.get("name", "").lower()
-            if n not in seen_names:
-                seen_names.add(n)
-                unique_for_clustering.append(s)
-                
-        risk_graph = extract_failure_clusters(unique_for_clustering, groq_api_key)
+    if not summary:
+        summary = "No matching historical startup records were found."
+    normalized_startups = [_normalize_failure_card(item) for item in startup_cards[:3]]
+    normalized_local = [_normalize_failure_card(item) for item in local_for_cards[:3]]
+    contrarian_take = _normalize_contrarian_take(synthesis.get("contrarian_take"), normalized_startups)
+    previous_contrarian = synthesis.get("contrarian_take")
+    synthesis["contrarian_take"] = {
+        **(previous_contrarian if isinstance(previous_contrarian, dict) else {}),
+        **contrarian_take,
+    }
+    final_response = {
+        "startups": [
+            {key: startup.get(key) for key in _STARTUP_RESPONSE_KEYS}
+            for startup in normalized_startups
+        ],
+        "summary": summary,
+        "is_fallback": is_fallback,
+        "confidence_level": confidence,
+        "hybrid_score": score,
+        "risk_graph": risk_graph,
+        "synthesis": synthesis,
+        "contrarian_take": contrarian_take,
+        "local_references": [
+            {key: startup.get(key) for key in _STARTUP_RESPONSE_KEYS}
+            for startup in normalized_local
+        ],
+    }
+    return {"final_response": final_response}
 
-        # 9.5 AI Analyst Synthesis Stage
-        synthesis = synthesize_failure_intelligence(query, output_startups, local_docs_formatted[:3], groq_api_key)
 
-        # 10. Logging
-        log_entry = {
-            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "original_query": query,
-            "canonical_query": canonical_concept,
-            "expanded_queries": all_queries,
-            "retrieved_documents": [s["name"] for s in final_startups[:10]],
-            "vector_score": float(final_startups[0]["vector_score"]) if final_startups else 0.0,
-            "bm25_score": float(final_startups[0]["bm25_score"]) if final_startups else 0.0,
-            "crossencoder_score": float(final_startups[0]["crossencoder_score"]) if final_startups else 0.0,
-            "hybrid_score": float(top_hybrid_score),
-            "confidence_level": confidence_level,
-            "fallback_reason": fallback_reason
-        }
-        
-        with open("rag_pipeline_debug.log", "a", encoding="utf-8") as log_file:
-            log_file.write(json.dumps(log_entry) + "\n")
+def _after_route(state: RAGState) -> str:
+    route = state["query_intel"].route
+    if route == "sql_analytics":
+        return "execute_analytics"
+    if route == "web_fallback":
+        return "web_fallback"
+    return "hybrid_retrieve"
 
-        print(f"E2E Latency: {time.time() - start_time:.2f}s")
-        
-        return {
-            "startups": output_startups,
-            "summary": summary,
-            "is_fallback": is_fallback,
-            "confidence_level": confidence_level,
-            "hybrid_score": float(top_hybrid_score),
-            "risk_graph": risk_graph,
-            "synthesis": synthesis,
-            "local_references": local_docs_formatted[:3]
-        }
 
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        if _is_groq_key_or_quota_error(e):
-            return {"_groq_retryable_error": str(e)}
+def _after_grade(state: RAGState) -> str:
+    if state["query_intel"].route == "web_fallback" or state["confidence_tier"] in {"MEDIUM", "LOW"}:
+        return "web_fallback"
+    return "synthesize_grounded"
+
+
+def build_rag_graph():
+    graph = StateGraph(RAGState)
+    graph.add_node("preprocess_and_route", preprocess_and_route)
+    graph.add_node("execute_analytics", execute_analytics)
+    graph.add_node("hybrid_retrieve", hybrid_retrieve)
+    graph.add_node("rerank_and_grade", rerank_and_grade)
+    graph.add_node("web_fallback", web_fallback)
+    graph.add_node("synthesize_grounded", synthesize_grounded)
+
+    graph.add_edge(START, "preprocess_and_route")
+    graph.add_conditional_edges(
+        "preprocess_and_route",
+        _after_route,
+        {
+            "execute_analytics": "execute_analytics",
+            "web_fallback": "web_fallback",
+            "hybrid_retrieve": "hybrid_retrieve",
+        },
+    )
+    graph.add_edge("execute_analytics", "synthesize_grounded")
+    graph.add_edge("hybrid_retrieve", "rerank_and_grade")
+    graph.add_conditional_edges(
+        "rerank_and_grade",
+        _after_grade,
+        {"web_fallback": "web_fallback", "synthesize_grounded": "synthesize_grounded"},
+    )
+    graph.add_edge("web_fallback", "synthesize_grounded")
+    graph.add_edge("synthesize_grounded", END)
+    return graph.compile()
+
+
+rag_graph = build_rag_graph()
+
+
+def _initial_state(query: str) -> RAGState:
+    return {
+        "query": query,
+        "query_intel": QueryIntelligence(cleaned_query=query),
+        "analytics_result": None,
+        "candidates": [],
+        "reranked_docs": [],
+        "confidence_score": 0.0,
+        "confidence_tier": "LOW",
+        "web_results": [],
+        "final_response": {},
+    }
+
+
+async def aget_failed_startups_info(
+    query: str,
+    groq_api_key: str | None = None,
+    *,
+    include_eval_meta: bool = False,
+) -> dict:
+    """Asynchronously invoke CRAG; optionally return route metadata for evaluation only."""
+    _LAST_RAG_ROUTE.set(None)
+    _LAST_RAG_RETRIEVED_NAMES.set(())
+    _LAST_RAG_CITATION_IDS.set(())
+    _LAST_RAG_ANALYTICS.set(None)
+    config = {"configurable": {"groq_api_key": groq_api_key}} if groq_api_key else None
+    try:
+        result = await rag_graph.ainvoke(_initial_state(query), config=config)
+        intelligence = result.get("query_intel")
+        if intelligence is not None:
+            _LAST_RAG_ROUTE.set(intelligence.route)
+        retrieved_names = [
+            str(item.get("name", ""))
+            for item in result.get("reranked_docs", [])
+            if item.get("name")
+        ]
+        analytics_result = result.get("analytics_result") or {}
+        _LAST_RAG_ANALYTICS.set(analytics_result if isinstance(analytics_result, dict) else None)
+        analytics_rows = analytics_result.get("rows", []) if isinstance(analytics_result, dict) else []
+        retrieved_names.extend(
+            str(row.get("name", "")) for row in analytics_rows
+            if isinstance(row, dict) and row.get("name")
+        )
+        # Keep ordering while avoiding duplicate names from contextual retrieval + SQL.
+        _LAST_RAG_RETRIEVED_NAMES.set(tuple(dict.fromkeys(retrieved_names)))
+        citation_ids = [f"DOC-{index}" for index, _ in enumerate(result.get("reranked_docs", []), start=1)]
+        citation_ids.extend(f"WEB-{index}" for index, _ in enumerate(result.get("web_results", []), start=1))
+        _LAST_RAG_CITATION_IDS.set(tuple(citation_ids))
+        response = result.get("final_response", {})
+        if include_eval_meta:
+            response = dict(response)
+            response["_eval_meta"] = {"route": intelligence.route if intelligence is not None else None}
+        return response
+    except Exception as error:
+        if _is_groq_key_or_quota_error(error):
+            return {"_groq_retryable_error": "Groq API key failed or rate limit was reached"}
+        logger.error("CRAG graph failed (%s)", type(error).__name__)
         return {
             "startups": [],
-            "summary": f"Data processing error: {str(e)}.",
+            "summary": "Data processing error while retrieving startup records.",
             "is_fallback": True,
             "confidence_level": "Low",
             "hybrid_score": 0.0,
-            "risk_graph": {"clusters": {"Funding": 100}, "summary": "Error loading failure clusters."},
-            "synthesis": {
-                "competitor_summary": "Error running synthesis.",
-                "historical_failure_patterns": "Error running synthesis.",
-                "market_saturation_analysis": "Error running synthesis.",
-                "opportunity_analysis": "Error running synthesis.",
-                "risk_analysis": "Error running synthesis.",
-                "recommendation": "Error running synthesis.",
-                "contrarian_take": {
-                    "consensus": "Error retrieving consensus view.",
-                    "reality": "Error retrieving contrarian reality."
-                }
-            },
-            "local_references": []
+            "risk_graph": {"clusters": {}, "summary": "Retrieval failed."},
+            "synthesis": _default_synthesis(),
+            "local_references": [],
         }
-    finally:
-        if local_client:
-            try:
-                local_client.close()
-                print("--> [Qdrant] Directory lock released successfully.")
-            except Exception as close_e:
-                print(f"--> [Qdrant Error] Failed to release directory lock: {close_e}")
 
-def synthesize_failure_intelligence(query: str, startups: list, local_references: list, groq_key: str) -> dict:
-    prompt = PromptTemplate(
-        template="You are a principal startup investment analyst. "
-                 "Perform a final synthesized failure intelligence analysis for a new startup concept:\n"
-                 "Startup Concept: {query}\n\n"
-                 "Failed Startups Context (mixture of database records and grounded web search results):\n"
-                 "{startups_data}\n\n"
-                 "Additional Database References:\n"
-                 "{references_data}\n\n"
-                 "Synthesize this intelligence and return strictly valid JSON matching this exact structure with no other text:\n"
-                 "{{\n"
-                 '  "competitor_summary": "A brief overview of how past competitors positioned themselves and failed.",\n'
-                 '  "historical_failure_patterns": "Key failure patterns extracted from the matched records (e.g., funding gaps, PMF issues).",\n'
-                 '  "market_saturation_analysis": "An assessment of whether this market is oversaturated or if there is a true entry opportunity.",\n'
-                 '  "opportunity_analysis": "The clear whitespace or pivot opportunities identified from competitor post-mortems.",\n'
-                 '  "risk_analysis": "Key execution and strategic risks for the founder to watch out for.",\n'
-                 '  "recommendation": "Principal\'s recommendation: key actions to mitigate risks and proceed (e.g. secure B2B pilot, etc.)",\n'
-                 '  "contrarian_take": {{\n'
-                 '    "consensus": "The mainstream consensus/belief or obvious assumption about this business idea.",\n'
-                 '    "reality": "The non-obvious reality, counter-intuitive insight, or hidden risk revealed by historical failure records."\n'
-                 '  }}\n'
-                 "}}\n",
-        input_variables=["query", "startups_data", "references_data"]
-    )
-    
-    startups_data = "\n---\n".join([
-        f"Name: {s.get('name')}\nSector: {s.get('sector')}\nWhat They Did: {s.get('product_type', s.get('what_they_did', ''))}\nWhy They Failed: {s.get('failure_analysis', s.get('why_they_failed', ''))}\nTakeaway: {s.get('learnings', '')}"
-        for s in startups
-    ])
-    
-    references_data = "\n---\n".join([
-        f"Name: {s.get('name')}\nWhy They Failed: {s.get('failure_analysis')}"
-        for s in local_references
-    ])
-    
+
+def get_failed_startups_info(query: str, groq_api_key: str | None = None) -> dict:
+    """Synchronous compatibility entrypoint used by the existing Flask server."""
     try:
-        res = invoke_groq(prompt, groq_key, {
-            "query": query,
-            "startups_data": startups_data,
-            "references_data": references_data
-        }, temperature=0.2)
-        parsed = robust_parse_json(res.content)
-        
-        default_synthesis = {
-            "competitor_summary": "No consensus competitor history available.",
-            "historical_failure_patterns": "Typical failure patterns could not be synthesized.",
-            "market_saturation_analysis": "Market saturation data is inconclusive.",
-            "opportunity_analysis": "No distinct whitespace identified.",
-            "risk_analysis": "Standard execution risks apply.",
-            "recommendation": "Maintain standard risk mitigation protocols.",
-            "contrarian_take": {
-                "consensus": "Mainstream belief suggests this is a standard market opportunity with linear growth potential.",
-                "reality": "Historical evidence reveals high hidden churn due to customer acquisition costs outstripping lifetime value."
-            }
-        }
-        
-        # Clean up any literal "string" values and strip markdown asterisks
-        for k in ["competitor_summary", "historical_failure_patterns", "market_saturation_analysis", "opportunity_analysis", "risk_analysis", "recommendation"]:
-            if parsed.get(k) == "string":
-                parsed[k] = default_synthesis[k]
-            elif parsed.get(k):
-                parsed[k] = str(parsed[k]).replace("*", "")
-                
-        if isinstance(parsed.get("contrarian_take"), dict):
-            for sub_k in ["consensus", "reality"]:
-                if parsed["contrarian_take"].get(sub_k) == "string":
-                    parsed["contrarian_take"][sub_k] = default_synthesis["contrarian_take"][sub_k]
-                elif parsed["contrarian_take"].get(sub_k):
-                    parsed["contrarian_take"][sub_k] = str(parsed["contrarian_take"][sub_k]).replace("*", "")
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(aget_failed_startups_info(query, groq_api_key))
 
-        # Ensure all keys exist
-        for k, v in default_synthesis.items():
-            if k not in parsed or not parsed[k]:
-                parsed[k] = v
-            elif k == "contrarian_take":
-                if not isinstance(parsed[k], dict):
-                    parsed[k] = v
-                else:
-                    for sub_k, sub_v in v.items():
-                        if sub_k not in parsed[k] or not parsed[k][sub_k] or parsed[k][sub_k] == "string":
-                            parsed[k][sub_k] = sub_v
-                        elif parsed[k][sub_k]:
-                            parsed[k][sub_k] = str(parsed[k][sub_k]).replace("*", "")
-        return parsed
-    except Exception as e:
-        print(f"Synthesis failed: {e}")
-        if _is_groq_key_or_quota_error(e):
-            raise
+    config = {"configurable": {"groq_api_key": groq_api_key}} if groq_api_key else None
+    try:
+        result = rag_graph.invoke(_initial_state(query), config=config)
+        intelligence = result.get("query_intel")
+        if intelligence is not None:
+            _LAST_RAG_ROUTE.set(intelligence.route)
+        return result.get("final_response", {})
+    except Exception as error:
+        if _is_groq_key_or_quota_error(error):
+            return {"_groq_retryable_error": "Groq API key failed or rate limit was reached"}
+        logger.error("CRAG graph failed (%s)", type(error).__name__)
         return {
-            "competitor_summary": "Data unavailable due to synthesis error.",
-            "historical_failure_patterns": "Data unavailable.",
-            "market_saturation_analysis": "Data unavailable.",
-            "opportunity_analysis": "Data unavailable.",
-            "risk_analysis": "Data unavailable.",
-            "recommendation": "Data unavailable.",
-            "contrarian_take": {
-                "consensus": "Mainstream belief suggests this is a standard market opportunity.",
-                "reality": "Historical evidence reveals high customer acquisition costs."
-            }
+            "startups": [],
+            "summary": "Data processing error while retrieving startup records.",
+            "is_fallback": True,
+            "confidence_level": "Low",
+            "hybrid_score": 0.0,
+            "risk_graph": {"clusters": {}, "summary": "Retrieval failed."},
+            "synthesis": _default_synthesis(),
+            "local_references": [],
         }
+
+
+def get_last_rag_route() -> str | None:
+    """Return the route selected in the current async context (used by eval tooling)."""
+    return _LAST_RAG_ROUTE.get()
+
+
+def get_last_rag_run_metadata() -> dict:
+    """Expose per-call graph metadata to the evaluator without changing API JSON."""
+    route = _LAST_RAG_ROUTE.get()
+    return {
+        "route": route,
+        "_eval_meta": {"route": route},
+        "retrieved_names": list(_LAST_RAG_RETRIEVED_NAMES.get()),
+        "citation_ids": list(_LAST_RAG_CITATION_IDS.get()),
+        "analytics_result": _LAST_RAG_ANALYTICS.get(),
+    }

@@ -4,7 +4,7 @@ emoji: 🔎
 colorFrom: gray
 colorTo: indigo
 sdk: docker
-app_port: 7860
+app_port: 8000
 pinned: false
 ---
 
@@ -16,7 +16,7 @@ pinned: false
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-black?style=flat-square&logo=vercel)](https://startup-lens-ten.vercel.app)
 [![Demo Video](https://img.shields.io/badge/Demo_Video-Google_Drive-4285F4?style=flat-square&logo=googledrive&logoColor=white)](https://drive.google.com/drive/u/0/folders/1Fiobl0-W6ajw6asrBZznjJ7qF0629BAj)
-[![Stack](https://img.shields.io/badge/Stack-FastAPI_%7C_LangGraph_%7C_ChromaDB_%26_Qdrant_%7C_Gemini_2.5_%7C_React-009688?style=flat-square)](https://github.com/sumithshetty2005/StartupLens)
+[![Stack](https://img.shields.io/badge/Stack-FastAPI_%7C_LangGraph_%7C_Qdrant_%7C_Phoenix_%7C_React-009688?style=flat-square)](https://github.com/sumithshetty2005/StartupLens)
 [![RAG Engine](https://img.shields.io/badge/RAG_Engine-Hybrid_Dense_%2B_BM25_%2B_Cross--Encoder_CRAG-6366F1?style=flat-square)](https://github.com/sumithshetty2005/StartupLens)
 
 <br/>
@@ -62,7 +62,7 @@ StartupLens is an autonomous venture intelligence and market validation co-pilot
 
 ### Real-Time Autonomous Agent Execution & Retrieval Monitor
 - **Live Grounding Telemetry:** Streams real-time sub-agent execution progress as the Web Researcher activates Google Search grounding tools to gather active competitor metrics and market shifts.
-- **Dual Vector Space Matching:** Concurrently executes dense semantic similarity scans across Qdrant and ChromaDB vector collections populated with curated failure post-mortems.
+- **Hybrid Vector Matching:** Uses Qdrant named dense and sparse vectors with reciprocal-rank fusion over curated failure post-mortems.
 - **Transparent Audit Trail:** Provides complete visibility into active API key rotation sequences, query variation generation, and cross-encoder relevance reranking milestones.
 
 <br clear="both"/>
@@ -82,7 +82,7 @@ StartupLens is an autonomous venture intelligence and market validation co-pilot
 
 ## High-Level Design (HLD)
 
-StartupLens decouples interactive presentation, gateway routing, multi-agent reasoning, and corrective hybrid vector retrieval into distinct, resilient architectural tiers:
+StartupLens serves a FastAPI application on port `8000`. The RAG endpoint uses a SHA-256 keyed Redis cache, an async LangGraph CRAG graph, hybrid Qdrant retrieval, confidence-based correction, and grounded synthesis. `/analyze` executes the existing synchronous agent interface in a worker thread.
 
 ```mermaid
 flowchart LR
@@ -94,76 +94,72 @@ flowchart LR
         UI <--> Auth
     end
 
-    subgraph GatewayTier["Gateway & Caching Tier (Hugging Face Spaces :7860)"]
-        Gateway["FastAPI Gateway Controller<br/>(/analyze • /api/failed-startups)"]
-        Cache[("Redis / FakeRedis Cache<br/>(MD5 Hash-Keyed • 24h TTL)")]
-        Rotator["Multi-Key Shifter Engine<br/>(Round-Robin Gemini Rotation)"]
-        Gateway <--> Cache
-        Gateway --> Rotator
+    subgraph GatewayTier["API Tier (FastAPI :8000)"]
+        Gateway["FastAPI<br/>/analyze • /api/failed-startups • /health"]
+        Cache[("Async Redis / FakeRedis<br/>SHA-256 normalized query key • 86400s TTL")]
+        Gateway -->|RAG request| Cache
+        Cache -->|cache miss| Router
+        Cache -->|cache hit| Gateway
     end
 
-    subgraph AgentTier["Multi-Agent Orchestration Tier (LangGraph)"]
-        MasterNode["Master Analyst & Orchestrator Node<br/>(Thesis Deconstruction & Metric Synthesis)"]
-        WebNode["Web Researcher Agent<br/>(Live Google Search Grounding)"]
-        DebateNode["Adversarial Investment Boardroom<br/>(Bull Agent • Bear Agent • Judge Agent)"]
-        EconNode["Unit Economics & Market Sizing Node<br/>(TAM / SAM / SOM Calculation)"]
-        MasterNode --> WebNode
-        MasterNode --> DebateNode
-        MasterNode --> EconNode
+    subgraph AgentTier["/analyze Agent Path"]
+        Agent["src/agents/agent.py<br/>synchronous agent call in asyncio.to_thread"]
     end
 
     subgraph RAGTier["Corrective RAG (CRAG) Tier"]
-        QueryExp["Query Expansion Node<br/>(Tri-Variation Generator)"]
-        VectorDB[("ChromaDB & Qdrant Collections<br/>BAAI/bge-base-en-v1.5 (768d)")]
-        BM25["BM25 Lexical Keyword Engine<br/>(Sparse TF-IDF Post-Mortem Index)"]
+        Router["Query normalization & routing<br/>single structured Groq call"]
+        Analytics["Read-only SQL analytics<br/>SQLite startups table"]
+        VectorDB[("Qdrant named vectors<br/>dense: 768d Cosine • sparse: BM25")]
+        RRF["Dense + sparse prefetch<br/>RRF k=60 • top 20"]
         Rerank["Cross-Encoder Reranker<br/>ms-marco-MiniLM-L-6-v2"]
-        Gate{"Confidence Evaluator<br/>Score_hybrid >= 0.35?"}
-        Fallback["Agentic Web Fallback<br/>(DuckDuckGo Live Search)"]
-        RiskClust["Risk Taxonomy Synthesizer<br/>(Cluster Distribution Engine)"]
+        Gate{"Confidence tier<br/>HIGH ≥0.65 • MEDIUM ≥0.40 • LOW <0.40"}
+        Fallback["Google Search grounding<br/>DuckDuckGo fallback"]
+        Synthesis["Grounded JSON synthesis<br/>Groq key rotation via GROQ_API_KEYS"]
 
-        QueryExp --> VectorDB
-        QueryExp --> BM25
-        VectorDB --> Rerank
-        BM25 --> Rerank
+        Router -->|sql_analytics| Analytics
+        Router -->|hybrid_rag| VectorDB
+        VectorDB --> RRF
+        RRF --> Rerank
         Rerank --> Gate
-        Gate -- "Low (< 0.35)" --> Fallback
-        Gate -- "High (>= 0.35)" --> RiskClust
-        Fallback --> RiskClust
+        Gate -- "MEDIUM / LOW" --> Fallback
+        Gate -- "HIGH" --> Synthesis
+        Fallback --> Synthesis
+        Analytics --> Synthesis
     end
 
     subgraph FoundationTier["Foundation Model Inference Tier"]
         Gemini["Google Gemini 2.5 Flash<br/>(Native Search Grounding & Reasoning)"]
-        Groq["Groq Cloud / Qwen 3.8 & GPT-OSS-120B<br/>(High-Throughput Post-Mortem Synthesis)"]
+        Groq["Groq Cloud<br/>router + generator models"]
     end
 
     UI -->|"Concurrent POST /analyze"| Gateway
     UI -->|"Concurrent POST /api/failed-startups"| Gateway
-    Rotator --> MasterNode
-    Gateway --> QueryExp
-    WebNode <-->|"Grounding Calls"| Gemini
-    DebateNode <--> Gemini
-    EconNode <--> Gemini
-    RiskClust --> Groq
-    Groq --> Gateway
-    Gemini --> Gateway
+    Gateway --> Agent
+    Router <--> Groq
+    Analytics <--> Groq
+    Agent <--> Gemini
+    Fallback <--> Gemini
+    Synthesis --> Groq
+    Synthesis --> Gateway
+    Synthesis -. "OpenTelemetry spans" .-> Phoenix["Arize Phoenix"]
 ```
 
 ### Architectural Decision Records (ADRs)
 
-- **ADR-001: Corrective RAG (CRAG) Confidence-Gated Web Fallback (`Score_hybrid < 0.35`)**
+- **ADR-001: Corrective RAG (CRAG) Confidence-Tier Web Fallback**
   - *Context:* Historical startup failure datasets cannot cover emerging micro-niches or hyper-recent market events. Relying purely on local vector retrieval produces sparse or hallucinated context for novel business models.
-  - *Decision:* Implemented a tri-part hybrid scoring algorithm ($0.30 \cdot S_{\text{vector}} + 0.20 \cdot S_{\text{BM25}} + 0.50 \cdot S_{\text{cross-encoder}}$). When composite confidence falls below `0.35`, the engine flags the retrieval as **Low Confidence** and activates `DuckDuckGo` web fallback search, dynamically fusing web crawler signals with local records prior to LLM synthesis.
-  - *Consequences:* Eliminates dead-end failure queries for novel business models while protecting vector cache integrity for established industry sectors.
+  - *Decision:* Dense and sparse Qdrant prefetches are fused using RRF; cross-encoder sigmoid scores produce weighted top-three confidence. The configured `0.65`/`0.40` thresholds determine confidence tiers. Medium/low confidence or explicit current-events routing activates Google Search grounding with DuckDuckGo fallback.
+  - *Consequences:* Adds live web evidence when the historical corpus has low reranker confidence or the query explicitly requests current events.
 
-- **ADR-002: Multi-Tenant API Key Rotation & Cross-Vendor LLM Failover**
+- **ADR-002: Groq API Key Rotation**
   - *Context:* High-concurrency analysis workloads encounter strict per-minute quota limits on free-tier foundation model APIs (`429 Too Many Requests`).
-  - *Decision:* Developed an automatic round-robin key shifter in `src/server.py` supporting comma-separated `GOOGLE_API_KEYS`. If all Gemini keys encounter exhaustion or service unavailability (`503`), the gateway automatically fails over to Groq (`qwen/qwen3.8-27b`) or `openai/gpt-oss-120b`.
-  - *Consequences:* Provides enterprise-grade resilience, prevents request drops during traffic spikes, and ensures uninterrupted demo usability.
+  - *Decision:* Google credentials are selected by the agent integration; Groq credentials are parsed from comma-separated `GROQ_API_KEYS` in `src/rag/config.py` and rotated by `src/rag/groq.py` on 401/429 responses, including one delayed full-pool retry after all keys receive 429.
+  - *Consequences:* RAG calls can continue with another configured Groq key when a key is invalid or rate-limited.
 
-- **ADR-003: MD5-Keyed Semantic Memo Caching with 24-Hour TTL**
+- **ADR-003: SHA-256 Query Cache with 24-Hour TTL**
   - *Context:* Re-running identical market validation queries generates redundant LLM grounding calls, increasing external latency and API costs.
-  - *Decision:* Deployed `RedisCacheManager` with deterministic MD5 hashing over normalized tuples (`idea:industry:geo_market`). In offline or fallback modes, it automatically routes through an in-memory `fakeredis` dict cache without requiring architectural changes.
-  - *Consequences:* Delivers sub-millisecond memo retrieval for cached analyses and guarantees consistent 24-hour cache invalidation.
+  - *Decision:* `src/cache.py::AsyncCacheManager` uses `startuplens:v2:rag:{sha256_normalized_query}` and an 86400-second TTL, falling back to `fakeredis.aioredis` if Redis is unavailable.
+  - *Consequences:* Serves cached RAG responses until the 24-hour TTL expires and keeps the API available when Redis is unreachable.
 
 ---
 
@@ -175,142 +171,97 @@ The following state machine illustrates the exact execution transitions implemen
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idle: Awaiting Request
-    Idle --> Ingestion: POST /analyze & POST /api/failed-startups
-    
-    state Ingestion {
-        [*] --> CheckCache
-        CheckCache --> CacheHit: MD5 Key Exists in Redis
-        CheckCache --> ParallelFork: Cache Miss
-    }
-    
-    CacheHit --> [*]: Return 200 OK (Sub-Millisecond)
-    
-    state ParallelFork {
-        [*] --> LangGraphPipeline: Branch A (/analyze)
-        [*] --> CRAGPipeline: Branch B (/api/failed-startups)
-        
-        state LangGraphPipeline {
-            [*] --> DeconstructThesis: Master Analyst
-            DeconstructThesis --> LiveWebGrounding: Web Researcher (Gemini 2.5)
-            LiveWebGrounding --> AdversarialDebate: Bull vs Bear Agent
-            AdversarialDebate --> AdjudicateVerdict: Venture Judge Agent (Verdict & Confidence)
-            AdjudicateVerdict --> FinancialProjections: TAM/SAM/SOM & Unit Economics
-            FinancialProjections --> [*]
-        }
-        
-        state CRAGPipeline {
-            [*] --> QueryUnderstanding: Extract Canonical Concept
-            QueryUnderstanding --> QueryExpansion: Generate 3 Semantic Variations
-            QueryExpansion --> HybridSearch: Dense Qdrant + Sparse BM25
-            HybridSearch --> CrossEncoderRerank: ms-marco-MiniLM-L-6-v2 (Top-5)
-            CrossEncoderRerank --> ConfidenceGate: Compute Score_hybrid
-            
-            state ConfidenceGate <<choice>>
-            ConfidenceGate --> LocalSynthesis: Score_hybrid >= 0.35 (High/Med)
-            ConfidenceGate --> WebFallback: Score_hybrid < 0.35 (Low)
-            
-            WebFallback --> LiveSearchScrape: DuckDuckGo DDGS Execution
-            LiveSearchScrape --> ContextEnrichment: Merge Web Signals + Local Corpus
-            ContextEnrichment --> PostMortemSynthesis: Groq / Qwen 3.8 LLM
-            LocalSynthesis --> PostMortemSynthesis: Groq / Qwen 3.8 LLM
-            
-            PostMortemSynthesis --> RiskTaxonomyClustering: Cluster Failure Modes
-            RiskTaxonomyClustering --> ContrarianSynthesis: Consensus vs Reality Take
-            ContrarianSynthesis --> [*]
-        }
-    }
-    
-    ParallelFork --> Aggregation: Both Branches Completed
-    
-    state Aggregation {
-        [*] --> ValidateSchema: Pydantic & JSON Sanitize
-        ValidateSchema --> AutoHealJSON: Repair Missing Brackets / Control Chars
-        AutoHealJSON --> PopulateCache: Write to Redis (TTL 86400s)
-        PopulateCache --> [*]
-    }
-    
-    Aggregation --> Idle: Dispatch Unified JSON Payload to Client
+    [*] --> Request
+    Request --> Analyze: POST /analyze
+    Analyze --> [*]: Gemini agent via worker thread
+    Request --> CacheLookup: POST /api/failed-startups
+    CacheLookup --> ReturnCached: SHA-256 key hit
+    ReturnCached --> [*]
+    CacheLookup --> Preprocess: Cache miss
+    Preprocess --> Route
+    Route --> Analytics: sql_analytics
+    Route --> HybridSearch: hybrid_rag
+    Route --> WebFallback: web_fallback
+    HybridSearch --> Rerank: Qdrant dense + BM25 sparse with RRF
+    Rerank --> ConfidenceGate: CrossEncoder confidence
+    ConfidenceGate --> LocalSynthesis: Confidence >= 0.65 (HIGH)
+    ConfidenceGate --> WebFallback: Confidence < 0.65 (MEDIUM / LOW)
+    WebFallback --> GroundWeb: Google Search grounding
+    GroundWeb --> DuckDuckGo: Google grounding unavailable
+    Analytics --> Synthesis
+    LocalSynthesis --> Synthesis
+    DuckDuckGo --> Synthesis
+    Synthesis --> Groq: GROQ_API_KEYS rotation
+    Groq --> CacheWrite: Successful response
+    CacheWrite --> [*]
 ```
 
 ### 2. Analytical Data & Vector Schema Model
 
-The data layer models relationships between raw post-mortem datasets (`data/CSV`), enriched structured records (`data/startup_knowledge_base.json`), dense vector payloads (`data/qdrant`), and synthesized investment memos:
+The implemented data layer normalizes the CSV and JSON sources into `StartupRecord` values, then writes vector points to Qdrant, an analytics table to SQLite, and successful RAG responses to Redis:
 
 ```mermaid
 erDiagram
     STARTUP_RECORD {
-        string name PK "Startup Name"
-        string sector "Industry Classification"
-        string years_of_operation "Operational Timeline"
-        string what_they_did "Product & Value Proposition"
-        string cash_burned "Capital Raised / Burned"
-        string failure_analysis "Root Cause of Mortality"
-        string learnings "Key Takeaway for Founders"
-        string source "Origin Dataset File"
+        string point_id PK "Deterministic UUID5"
+        string content_hash "SHA-256 of normalized record"
+        string name "Startup Name"
+        string sector "Dataset sector"
+        int start_year "Parsed start year"
+        int end_year "Parsed end year"
+        float funding_usd "Normalized funding"
+        string what_they_did "Product description"
+        string why_they_failed "Failure explanation"
+        string takeaway "Founder takeaway"
+        string failure_reasons "Failure category list"
+        boolean is_thin_record "Thin record flag"
     }
 
-    VECTOR_PAYLOAD {
-        string point_id PK "UUID"
-        float768 vector "BAAI/bge-base-en-v1.5 Embedding"
-        string page_content "Narrative Dense Document"
-        json metadata "Enriched Metadata Dictionary"
+    QDRANT_POINT {
+        string point_id PK "UUID5"
+        float768 dense "Named vector: BGE base, Cosine"
+        sparse_vector sparse "Named vector: BM25, IDF"
+        json payload "Serialized record and metadata"
     }
 
-    ANALYSIS_MEMO {
-        string memo_id PK "MD5 Hash (idea:industry:geo)"
-        string idea "Startup Thesis Text"
-        string industry "Target Sector"
-        string geographic_market "Target Market"
-        int viability_score "Composite Viability (0-100)"
-        datetime created_at "Generation Timestamp"
-        int cache_ttl "Expiration (86400s)"
+    SQLITE_STARTUPS {
+        string name "Startup name"
+        string sector "Dataset sector"
+        int start_year "Start year"
+        int end_year "End year"
+        float lifespan_years "Years of operation"
+        float funding_usd "Normalized funding"
+        string what_they_did "Product description"
+        string why_they_failed "Failure explanation"
+        string takeaway "Founder takeaway"
+        string failure_reasons "JSON/list text"
+        boolean is_thin_record "Thin record flag"
     }
 
-    RESEARCH_DATA {
-        string memo_id FK "Foreign Key to Memo"
-        json competitors "Top 3 Competitor Landscape"
-        string opportunity "Whitespace Discovery"
-        json market_trends "Key Industry Trends"
-        json market_sizing "TAM, SAM, SOM Financial Projections"
+    REDIS_ENTRY {
+        string key PK "startuplens:v2:rag:{sha256}"
+        json value "Dashboard response"
+        int ttl_seconds "86400"
     }
 
-    STRATEGY_DATA {
-        string memo_id FK "Foreign Key to Memo"
-        json roadmap "3-Phase Execution Strategy"
-        json business_models "Monetization Frameworks"
-        json user_acquisition "Go-To-Market Channels"
-        json financials "Unit Economics & Break-Even"
-        json swot "SWOT Strategic Matrix"
-        json investment_debate "Bull, Bear & Judge Verdict"
-    }
-
-    RISK_GRAPH {
-        string memo_id FK "Foreign Key to Memo"
-        int cluster_funding "Funding & Cash Burn %"
-        int cluster_pmf "Product-Market Fit %"
-        int cluster_competition "Competitor Saturation %"
-        int cluster_scaling "Premature Scaling %"
-        int cluster_regulation "Legal & Compliance %"
-    }
-
-    STARTUP_RECORD ||--|| VECTOR_PAYLOAD : "ingested into"
-    ANALYSIS_MEMO ||--|| RESEARCH_DATA : "contains"
-    ANALYSIS_MEMO ||--|| STRATEGY_DATA : "generates"
-    ANALYSIS_MEMO ||--|| RISK_GRAPH : "synthesizes"
+    STARTUP_RECORD ||--|| QDRANT_POINT : "indexed as"
+    STARTUP_RECORD ||--|| SQLITE_STARTUPS : "loaded for analytics"
 ```
 
 ### 3. Component & REST API Contract Matrix
 
 | Component / Route | Implementation File | Input Parameters & Signature | Output Structure & Contract | SLA / Resiliency Policy |
 | :--- | :--- | :--- | :--- | :--- |
-| **`POST /analyze`** | `src/server.py` | `{idea, industry, geographic_market, custom_api_key}` | Structured JSON: `research` (Competitors, TAM/SAM/SOM), `strategy` (Viability Score, Roadmap, Boardroom Debate). | Sub-millisecond on Redis cache hit; 20–35s on cold LLM generation with multi-key round-robin failover. |
-| **`POST /api/failed-startups`** | `src/server.py` | `{query, custom_api_key}` | Structured JSON: `startups` (Top 3 failed peers), `summary`, `confidence_level`, `risk_graph`, `synthesis` (Contrarian take). | 15–25s SLA; automated fallback to DuckDuckGo search if hybrid confidence score < 0.35. |
-| **`GET /`** | `src/server.py` | None | `{"status": "StartupLens Flask API is running"}` | Immediate health-check ping for Docker and Hugging Face container probes. |
+| **`POST /analyze`** | `src/server.py` | `{idea, industry, geographic_market, custom_api_key}` | Structured JSON: `research` and `strategy`. | Calls the synchronous `src/agents/agent.py` interface through `asyncio.to_thread`; this route does not use the RAG Redis cache. |
+| **`POST /api/failed-startups`** | `src/server.py` | `{query, bypass_cache?, custom_api_key?}` | Dashboard-compatible RAG JSON with `startups`, `summary`, `confidence_level`, `risk_graph`, `synthesis`, and references. | Async LangGraph; web fallback on medium/low confidence or explicit current-events route. |
+| **`GET /health`** | `src/server.py` | None | Qdrant collection/vector count, Redis/FakeRedis backend, Phoenix status. | Live dependency checks. |
+| **`GET /`** | `src/server.py` | None | `{"status": "StartupLens FastAPI is running"}` | Liveness endpoint. |
 | **`create_agent_graph()`** | `src/agents/agent.py` | `(target_model_name, target_api_key)` | `NativeAgentWrapper(client, model_name, config)` with Google Search Grounding tool enabled. | Enforces `gemini-2.5-flash` with zero-temperature structured JSON generation. |
-| **`get_failed_startups_info()`** | `src/rag/retriever.py` | `(query: str, groq_api_key: str)` | Enriched failure dictionary matching `FailedStartupResponse` Pydantic model. | Automated defensive resource management with mandatory `finally: local_client.close()`. |
-| **`CrossEncoderReranker.rerank()`**| `src/rag/reranker.py` | `(query: str, documents: list, top_k=5)` | List of tuples `(sigmoid_score, doc)` sorted descending by cross-encoder relevance. | CPU-optimized local inference with batch prediction over `[query, doc.page_content]` pairs. |
-| **`load_documents_from_csvs()`** | `src/rag/ingestion.py` | None (reads `data/CSV/` & `data/startup_knowledge_base.json`) | Enriched LangChain `Document` list with standardized schema and deduplicated startup keys. | Executed during offline index builds; outputs dense vector payloads to Qdrant storage. |
+| **`aget_failed_startups_info()`** | `src/rag/retriever.py` | `(query: str, groq_api_key: str | None = None, include_eval_meta: bool = False)` | Dashboard-compatible response dictionary; optional `_eval_meta.route` for evaluation. | Awaits the module-level compiled LangGraph CRAG graph; retrieval uses a process-wide, lock-protected Qdrant client singleton. |
+| **`get_failed_startups_info()`** | `src/rag/retriever.py` | `(query: str, groq_api_key: str | None = None)` | Same response dictionary as the async entrypoint. | Synchronous compatibility wrapper over the compiled graph; shares the process-wide Qdrant client singleton. |
+| **`CrossEncoderReranker.rerank()`**| `src/rag/reranker.py` | `(query: str, documents: list, top_k=5)` | Up to five `(sigmoid_score, doc)` tuples sorted by cross-encoder relevance. | Local batch prediction over `[query, doc.page_content]` pairs; weighted top-three confidence is calculated from the full scored list. |
+| **`lost_in_the_middle_reorder()`** | `src/rag/reranker.py` | `(docs: list)` | Reordered final document list for context assembly. | Applied to the final five reranked documents before synthesis. |
+| **`load_and_normalize_records()`** | `src/rag/ingestion.py` | None (reads seven CSVs and `data/startup_knowledge_base.json`) | Normalized `StartupRecord` records, including funding, years, failure flags, source, and content hash. | Offline ingestion incrementally upserts deterministic UUID5 records with named dense and sparse vectors into Qdrant. |
 
 ### 4. End-to-End Multi-Agent & Vector Retrieval Sequence
 
@@ -324,49 +275,44 @@ sequenceDiagram
     actor Founder as Venture Evaluator / Founder
     participant UI as React / TypeScript Client
     participant GW as FastAPI Gateway & Cache Manager
-    participant LG as LangGraph Multi-Agent Orchestrator
+    participant AG as Google GenAI Agent Wrapper
     participant GEM as Gemini 2.5 Flash (Search Grounded)
     participant CRAG as Corrective RAG (CRAG) Engine
-    participant VEC as ChromaDB / Qdrant & BM25 Store
+    participant VEC as Qdrant dense + sparse vectors
     participant RERANK as Cross-Encoder Reranker (ms-marco)
-    participant GROQ as Groq / Qwen Post-Mortem Synthesizer
+    participant GROQ as Groq (GROQ_API_KEYS rotation)
 
     Founder->>UI: Submit Startup Thesis, Industry Sector & Target Market
-    UI->>GW: Concurrent POST /analyze and POST /api/failed-startups
-    
-    rect rgb(245, 247, 250)
-        note over GW: Evaluate Redis Cache (MD5 Hash Key)
-        alt Cache Hit
-            GW-->>UI: Immediate 200 OK (Cached Intelligence Memo)
-        else Cache Miss
-            GW->>LG: Dispatch Thesis to Master Analyst
-            GW->>CRAG: Dispatch Query to Vector Retrieval Pipeline
-        end
-    end
+    UI->>GW: POST /analyze and POST /api/failed-startups
 
-    par LangGraph Execution
-        LG->>GEM: Master Analyst extracts parameters & thesis constraints
-        LG->>GEM: Web Researcher invokes Google Search Grounding for live competitors & whitespace
-        LG->>GEM: Bull & Bear Agents simulate adversarial investment boardroom
-        GEM-->>LG: Structured JSON: Competitors, Trends, Market Sizing & Judge Verdict
-    and Corrective RAG (CRAG) Execution
-        CRAG->>CRAG: Generate 3 semantic search variations
-        CRAG->>VEC: Parallel Vector Search + BM25 Lexical Scan (Top-20 candidates)
+    par /analyze agent path (no RAG Redis cache)
+        GW->>AG: Run synchronous agent in asyncio.to_thread
+        AG->>GEM: Agent reasoning and Google Search grounding
+        GEM-->>AG: Structured research and strategy JSON
+        AG-->>GW: Analysis response
+    and /api/failed-startups CRAG path
+        GW->>GW: Check SHA-256 query key in Redis (86400s TTL)
+        alt Cache Hit
+            GW-->>UI: Return cached RAG response
+        else Cache Miss
+            GW->>CRAG: Invoke async LangGraph CRAG graph
+        CRAG->>CRAG: Normalize, route, and make up to 4 deduplicated query variants
+        CRAG->>VEC: Named dense + BM25 sparse prefetch; RRF k=60 (Top-20 candidates)
         VEC-->>RERANK: Candidate failure records
-        RERANK->>RERANK: Score candidate relevance via ms-marco Cross-Encoder (Top-5)
-        alt Hybrid Confidence Score >= 0.35
+        RERANK->>RERANK: ms-marco CrossEncoder weighted top-3 confidence: HIGH >= 0.65; MEDIUM >= 0.40
+        alt Confidence >= 0.65 (HIGH)
             RERANK->>GROQ: Forward verified local post-mortem cases
-        else Hybrid Confidence Score < 0.35
-            RERANK->>CRAG: Trigger Agentic Web Fallback (DuckDuckGo Live Search)
+        else Confidence < 0.65 (MEDIUM / LOW) or explicit web_fallback route
+            RERANK->>CRAG: Try Google Search grounding, then DuckDuckGo fallback
             CRAG->>GROQ: Forward fused local & web-grounded post-mortems
         end
-        GROQ-->>CRAG: Synthesize Post-Mortems, Risk Graph Clusters & Contrarian Take
+        GROQ-->>CRAG: Grounded synthesis and response fields
+            CRAG-->>GW: Dashboard-compatible RAG JSON
+            GW->>GW: Cache successful response in Redis
+        end
     end
 
-    LG->>GW: Deliver Viability Index (0-100), Roadmap & Financial Projections
-    CRAG->>GW: Deliver Failure Intelligence, Risk Graph & Case Studies
-    GW->>GW: Sanitize JSON Schema, Validate Types & Populate Redis Cache
-    GW-->>UI: Return Comprehensive Venture Intelligence JSON Payload
+    GW-->>UI: Return route-specific JSON response
     UI->>Founder: Render Interactive KPI Visualizations, Radar Charts & PDF Memo
 ```
 
@@ -388,7 +334,7 @@ StartupLens decomposes market validation into specialized agentic roles and retr
 | **Unit Economics & Financial Projections** | Computes baseline unit economics, capital requirement thresholds, growth vectors, and break-even horizons modeled for the specific geographic market. | Revenue per User, Minimum Capital Expenditure Breakdown (Dev, Marketing, Ops), Break-Even Horizon (months), and Projected MoM Growth. |
 | **Market Sizing & Demographic Profiler** | Calculates market size tiers for the target geographic territory and maps generational audience distribution cohorts. | TAM, SAM, SOM Financial Estimates with Confidence % and Calculation Rationale; Age Cohort Distribution (18–24, 25–34, 35–44, 45+). |
 | **Contrarian Reality Synthesizer** | Audits mainstream consensus assumptions against empirical post-mortem evidence to uncover non-obvious operational landmines. | Contrarian Intelligence Pair: *Mainstream Consensus* vs. *Empirical Reality*. |
-| **Resilience & Key Rotation Gateway** | Dispatches requests across multiple Gemini API keys to bypass rate limits, falls back to Groq / Qwen / GPT-OSS-120B on exhaustion, and caches analyses in Redis. | Zero-Downtime Multi-Key Round-Robin Routing, Automatic Secondary Model Failover, and Sub-Millisecond Cache Hits. |
+| **Resilience & Key Rotation** | Uses comma-separated `GROQ_API_KEYS` with explicit-key rotation on 401/429; the helper retries the full pool once after an 8-second delay if every key is rate-limited. | RAG requests can continue with another configured key; successful RAG responses are cached in Redis. |
 | **Interactive Canvas & Export Engine** | Renders dynamic radar/bar/pie analytics and graph nodes with high-contrast presentation and client-side PDF memo export. | Interactive Visual Canvas, Live SVG/Canvas Visualizations, and Print-Optimized Executive Investment Memos. |
 
 ---
@@ -405,20 +351,9 @@ $$
 
 *Each parameter is scored on a normalized scale ($0 \le S_i \le 100$) by the Master Analyst Agent based on grounded competitive density, regulatory overhead, and capital requirements.*
 
-### Hybrid Retrieval Confidence Score
+### Retrieval confidence and corrective fallback
 
-To ensure that historical post-mortems accurately represent the founder's space, the Corrective RAG (CRAG) pipeline evaluates candidate failure cases using a three-tier hybrid scoring formulation:
-
-$$
-\text{Score}_{\text{hybrid}} = 0.30 \cdot S_{\text{vector}} + 0.20 \cdot S_{\text{BM25}} + 0.50 \cdot S_{\text{cross-encoder}}
-$$
-
-Where:
-- $S_{\text{vector}} \in [0, 1]$ represents normalized cosine similarity generated by `BAAI/bge-base-en-v1.5` embeddings.
-- $S_{\text{BM25}} \in [0, 1]$ represents min-max normalized term frequency-inverse document frequency over post-mortem corpora.
-- $S_{\text{cross-encoder}} \in [0, 1]$ represents the softmax logit output of the `ms-marco-MiniLM-L-6-v2` cross-encoder reranker.
-
-If $\text{Score}_{\text{hybrid}} < 0.35$ (the configured `CONFIDENCE_THRESHOLD`), the retrieval engine tags the confidence as **Low** and activates the **Agentic Web Fallback** (`duckduckgo-search`), fusing live search signals with the local corpus before final LLM synthesis.
+Qdrant fuses dense and sparse prefetch results with reciprocal-rank fusion (`Rrf(k=60)`). `CrossEncoderReranker` sigmoid-normalizes reranker logits and calculates the top-three confidence as `0.5*s1 + 0.3*s2 + 0.2*s3`. `src/rag/config.py` sets HIGH at `0.65` and MEDIUM at `0.40`; lower confidence or the explicit `web_fallback` route triggers web grounding. These tiers are distinct from the Qdrant RRF ranking score.
 
 ---
 
@@ -430,17 +365,18 @@ If $\text{Score}_{\text{hybrid}} < 0.35$ (the configured `CONFIDENCE_THRESHOLD`)
 | **Styling & Icons** | Tailwind CSS, Lucide React | High-contrast executive theme design with responsive layout systems. |
 | **Data Visualization** | Recharts, Mermaid.js | Interactive pie, bar, radar charts, and dynamic topological architecture graphs. |
 | **State & Authentication** | Supabase Auth, React Hooks | User session management, guest mode switching, and cloud analysis persistence. |
-| **Backend & Routing** | FastAPI / Flask, Python 3.10 | REST API endpoints (`/analyze`, `/api/failed-startups`), CORS governance, JSON sanitization. |
-| **Caching Layer** | Redis, FakeRedis | MD5-hashed query keying with 24-hour TTL caching for sub-millisecond memo retrieval. |
-| **Agent Orchestration** | LangGraph, LangChain, Google GenAI SDK | Multi-agent coordination, prompt routing, and search grounding tool integration. |
+| **Backend & Routing** | FastAPI, Uvicorn, Python 3.10+ | Async REST endpoints (`/analyze`, `/api/failed-startups`, `/health`) with permissive CORS. |
+| **Caching Layer** | `redis.asyncio`, `fakeredis.aioredis` | SHA-256 normalized RAG query keys, 86400-second TTL, safe in-memory fallback. |
+| **Agent Orchestration** | LangGraph CRAG, Google GenAI SDK, LangChain Groq | LangGraph routes RAG nodes; `/analyze` uses `NativeAgentWrapper`; LangChain `ChatGroq` handles query routing, analytics, and synthesis. |
 | **Primary Reasoning LLM** | Google Gemini 2.5 Flash | Structured reasoning, parameter extraction, and real-time Google Search grounding. |
 | **Secondary & Fallback LLMs** | Groq / Qwen 2.5/3.8, GPT-OSS-120B | High-throughput post-mortem synthesis, contrarian extraction, and quota failover. |
-| **Vector Database** | ChromaDB, Qdrant | Dense vector storage and similarity search for startup post-mortem records. |
-| **Dense Embeddings** | `BAAI/bge-base-en-v1.5` (HuggingFace) | 768-dimensional local dense embeddings optimized for semantic search. |
+| **Vector Database** | Qdrant | Named dense and BM25 sparse vectors, reciprocal-rank fusion, payload filters. |
+| **Dense / Sparse Embeddings** | FastEmbed `BAAI/bge-base-en-v1.5`, `Qdrant/bm25` | Qdrant named vectors `dense` (768 dimensions, Cosine) and `sparse` (BM25 sparse vector with IDF modifier). |
 | **Reranking Engine** | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Sentence-transformers cross-encoder for deep query-document relevance scoring. |
-| **Lexical Search** | Custom BM25 | In-memory TF-IDF/BM25 engine for exact keyword and terminology matching. |
-| **Containerization** | Docker, Dockerfile | Containerized multi-stage Python 3.10 production image. |
-| **Cloud Hosting** | Hugging Face Spaces, Vercel | Containerized backend hosting (port 7860) and edge-deployed frontend SPA. |
+| **Lexical Search** | Qdrant sparse BM25 | Sparse prefetch fused with dense retrieval using RRF. |
+| **Tracing** | Arize Phoenix, OpenTelemetry, OpenInference | Optional graph/node spans; collector failure does not block startup. |
+| **Containerization** | Docker Compose | API (8000), Qdrant (6333), Redis (6379), Phoenix (6006/4317). |
+| **Frontend Hosting** | Vercel | React SPA deployment; backend deployment target is environment-specific. |
 
 ---
 
@@ -453,9 +389,11 @@ If $\text{Score}_{\text{hybrid}} < 0.35$ (the configured `CONFIDENCE_THRESHOLD`)
 ```
 StartupLens/
 ├── data/                                 # Datasets & vector storage
-│   ├── CSV/                              # Raw sector post-mortems (Healthcare, Retail, Finance, etc.)
+│   ├── CSV/                              # Seven raw sector and consolidated CSV files
 │   ├── qdrant/                           # Local Qdrant vector collection and lock files
-│   └── startup_knowledge_base.json       # Structured knowledge base records
+│   ├── startup_knowledge_base.json       # Structured enrichment knowledge base
+│   ├── eval_benchmark.json               # Fixed 20-case smoke benchmark
+│   └── golden_eval_dataset.json          # Labeled 180-query evaluation dataset
 ├── docs/                                 # Documentation & media assets
 │   ├── images/                           # System and workflow diagrams
 │   └── screenshots/                      # Framed UI screenshots (landing, input, execution, report)
@@ -478,13 +416,22 @@ StartupLens/
 │   │   ├── config.py                     # Model configurations, weights, and thresholds
 │   │   ├── embeddings.py                 # Dense vector embedding model loader
 │   │   ├── enrichment.py                 # Grounded context enrichment functions
+│   │   ├── schemas.py                    # StartupRecord, QueryIntelligence, response schemas
 │   │   ├── ingestion.py                  # CSV/JSON preprocessing and vector collection builder
+│   │   ├── query_processor.py             # Query normalization, structured routing, metadata filters
+│   │   ├── analytics_tool.py              # Read-only SQL analytics over normalized startup records
 │   │   ├── reranker.py                   # Local Cross-Encoder reranking pipeline
 │   │   ├── retriever.py                  # Hybrid search (Dense + BM25 + Cross-Encoder) & CRAG logic
+│   │   ├── groq.py                       # Shared explicit-key Groq rotation and retries
+│   │   ├── generate_golden_dataset.py     # Generate the labeled 180-query evaluation dataset
 │   │   └── __init__.py
+│   ├── cache.py                          # Async Redis cache with FakeRedis fallback
+│   ├── observability.py                  # Guarded Arize Phoenix OpenTelemetry tracing
 │   ├── main.py                           # CLI analysis runner and terminal interface
-│   ├── server.py                         # FastAPI/Flask production gateway, Redis cache, key rotators
+│   ├── server.py                         # Async FastAPI gateway, Redis cache, lifespan warmup
 │   └── __init__.py
+├── docker-compose.yml                    # API, Qdrant, Redis, and Phoenix services
+├── eval_ragas.py                         # Smoke, full, and retrieval-only RAG evaluation
 ├── .env.example                          # Environment configuration template
 ├── API_DOCS.md                           # Interactive Swagger & API contract specification
 ├── Dockerfile                            # Production container build specification
@@ -534,15 +481,19 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 # Install backend dependencies
 pip install -r requirements.txt
 
-# Ingest startup failure corpora into Qdrant/ChromaDB
+# Normalize startup failure corpora and upsert into Qdrant
 python -m src.rag.ingestion
+
+# Evaluate retrieval against the 120 labeled golden startup pitches
+python eval_ragas.py --mode full --retrieval-only
 ```
 
 ### Backend Service Startup
 Launch the API gateway:
 
 ```bash
-python src/server.py
+python -m src.main
+# Or: uvicorn src.server:app --host 0.0.0.0 --port 8000 --reload
 ```
 *The interactive API documentation is accessible at `http://localhost:8000/docs` (or root health check at `http://localhost:8000/`).*
 
@@ -560,9 +511,37 @@ npm run dev
 Build and run the containerized backend locally:
 
 ```bash
-docker build -t startuplens-backend .
-docker run -p 7860:7860 --env-file .env startuplens-backend
+docker-compose up --build
 ```
+
+On the first deployment, populate the Compose Qdrant service from another terminal after the stack is up:
+
+```bash
+docker-compose exec api python -m src.rag.ingestion
+```
+
+### RAG Evaluation
+
+The CI smoke mode runs the fixed 20-case benchmark without external LLM judging. Cases execute sequentially with a configurable inter-query delay (`--delay`; defaults to 4 seconds for smoke and 5 seconds for full mode). Generate the full labeled corpus once with Groq (pitch generation is semaphore-limited and request-paced), then choose full end-to-end evaluation or retrieval-only ranking metrics:
+
+```bash
+python -m src.rag.generate_golden_dataset
+python eval_ragas.py --mode smoke
+python eval_ragas.py --mode full
+python eval_ragas.py --mode full --retrieval-only
+```
+
+The full dataset is `data/golden_eval_dataset.json`; retrieval-only evaluates its 120 labeled pitches without invoking the query router or answer generator. Reports are written to `ragas_eval_results.json`.
+
+#### Verified retrieval benchmark (120 pitches)
+
+| Category | Cases | Recall@5 | MRR@5 | NDCG@5 |
+| :--- | ---: | ---: | ---: | ---: |
+| Sector-Specific Pitches | 90 | 97.8% | 0.944 | 0.952 |
+| Metaphorical Pitches | 30 | 96.7% | 0.867 | 0.893 |
+| Overall | 120 | 97.5% | 0.924 | 0.937 |
+
+This is a stratified, six-sector, zero-leakage retrieval evaluation run with `python eval_ragas.py --mode full --retrieval-only`.
 
 ---
 
@@ -575,13 +554,13 @@ docker run -p 7860:7860 --env-file .env startuplens-backend
 ### Production Deployment
 
 #### Hugging Face Spaces (Backend Container)
-1. Initialize a new Docker Space on Hugging Face configured for port `7860`.
+1. Configure the deployment to expose the FastAPI container on port `8000` (the Dockerfile and Compose configuration use port 8000).
 2. Connect the GitHub repository or push directly to the HF Space remote repository.
 3. Configure Repository Secrets:
    - `GOOGLE_API_KEYS`: Comma-delimited list of Google Gemini API keys.
-   - `GROQ_API_KEY`: Groq Cloud API key for fast failure synthesis and fallback.
-   - `PORT`: Set to `7860`.
-4. Hugging Face automatically executes `Dockerfile`, installs dependencies, pre-stages the Python environment, and exposes the REST API on port `7860`.
+   - `GROQ_API_KEYS`: Comma-separated Groq Cloud keys for router, synthesis, and automatic 401/429 rotation (a single key is also accepted).
+   - `PORT`: Set to `8000` when deploying the current Docker image.
+4. The deployment builds the Docker image, installs requirements, pre-stages embedding/reranker models, and exposes the REST API on port `8000`.
 
 #### Vercel Edge Deployment (Frontend Client)
 1. Import the `frontend/` directory into Vercel.
@@ -590,17 +569,18 @@ docker run -p 7860:7860 --env-file .env startuplens-backend
    - `VITE_API_BASE_URL`: URL of the deployed backend container (e.g., `https://<hf-space-id>.hf.space`).
    - `VITE_SUPABASE_URL`: (Optional) Supabase project URL for authentication.
    - `VITE_SUPABASE_ANON_KEY`: (Optional) Supabase anonymous public key.
+   - Backend: set `SUPABASE_URL` (or `SUPABASE_JWKS_URL`) to verify signed-in API requests. Set server-only `SUPABASE_JWT_SECRET` only when the project still uses HS256 signing; asymmetric signing uses Supabase JWKS. Guest API calls remain available without a token.
 4. Deploy the production edge build (`npm run build`).
 
 ### Operational Troubleshooting
 
 | Issue / Symptom | Root Cause | Resolution Protocol |
 | :--- | :--- | :--- |
-| `API_QUOTA_EXHAUSTED` (HTTP 429) | Primary Gemini API key exhausted daily request or token quota. | Add multiple Gemini keys separated by commas in `GOOGLE_API_KEYS`. For secondary failover, configure `GROQ_API_KEYS` as comma-separated keys; each is tried in order. `GROQ_API_KEY` remains supported as a legacy/single-key setting. |
-| `Qdrant Local Lock Error` | Previous process retained the directory lock on `data/qdrant/.lock`. | Terminate orphan Python processes or manually remove the lockfile: `rm data/qdrant/.lock`. The retriever includes defensive `finally` lock release logic. |
+| `API_QUOTA_EXHAUSTED` (HTTP 429) | Primary Gemini API key exhausted daily request or token quota. | Add multiple Gemini keys separated by commas in `GOOGLE_API_KEYS`; configure comma-separated Groq keys in `GROQ_API_KEYS` for RAG calls. Groq rotates on 401/429 and retries the full pool once after an 8-second wait when every key is rate-limited. |
+| `Qdrant Local Lock Error` | Another process may still own the local Qdrant directory lock. | Stop the process using `data/qdrant/.lock` and restart the service; the retriever shares one process-wide client and closes it at interpreter exit. |
 | Cold-Start Timeout on Initial Request | Cloud container spun down on free-tier hosting. | Allow 30–50 seconds for the container to reload model weights (`bge-base-en-v1.5` and `ms-marco-MiniLM-L-6-v2`) into memory. All subsequent requests respond immediately. |
-| Missing `GROQ_API_KEY` in RAG endpoint | `/api/failed-startups` requires Groq for fast failure summarization. | Verify `GROQ_API_KEY` is present in `.env` or input a temporary key via the frontend Key Override modal in the Dashboard. |
-| CORS Header Block | Frontend origin rejected by backend. | `server.py` enables `CORS(app, resources={r"/*": {"origins": "*"}})`. Ensure API requests hit the exact backend domain and protocol (`https://`). |
+| Missing Groq key in RAG endpoint | `/api/failed-startups` uses Groq for query routing, analytics, and grounded synthesis. | Set `GROQ_API_KEYS` in `.env` or provide a temporary key via the Dashboard Key Override modal. |
+| CORS Header Block | Frontend origin rejected by backend. | `src/server.py` configures FastAPI `CORSMiddleware`; ensure requests use the deployed API host and protocol (`https://`). |
 
 </details>
 

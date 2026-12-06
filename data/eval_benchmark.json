@@ -1,0 +1,162 @@
+[
+  {
+    "id": "SEC-01",
+    "category": "sector_specific",
+    "query": "Validate a startup idea for robotic coffee kiosks serving espresso in office lobbies.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Cafe X"],
+    "relevant_keywords": ["robotic coffee", "coffee kiosk", "low adoption", "Starbucks"]
+  },
+  {
+    "id": "SEC-02",
+    "category": "sector_specific",
+    "query": "What can a digital personal lending platform learn from high-default online lenders?",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Avant"],
+    "relevant_keywords": ["personal loans", "lending", "defaults", "credit risk"]
+  },
+  {
+    "id": "SEC-03",
+    "category": "sector_specific",
+    "query": "Assess an asthma and allergy tracking app with personalized health recommendations.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Aira Health"],
+    "relevant_keywords": ["asthma", "allergy", "health app", "small user base"]
+  },
+  {
+    "id": "SEC-04",
+    "category": "sector_specific",
+    "query": "Find lessons from industrial drone hardware and software companies competing with DJI.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Airware", "Aria Insights"],
+    "relevant_keywords": ["industrial drones", "drone hardware", "DJI", "high costs"]
+  },
+  {
+    "id": "SEC-05",
+    "category": "sector_specific",
+    "query": "Evaluate a fashion app where people swap clothes and dresses with one another.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["99dresses"],
+    "relevant_keywords": ["fashion swapping", "clothing", "low retention", "funding"]
+  },
+  {
+    "id": "SEC-06",
+    "category": "sector_specific",
+    "query": "What risks affect mobile educational games for young children?",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Airy Labs"],
+    "relevant_keywords": ["educational mobile games", "kids", "too many games", "focus"]
+  },
+  {
+    "id": "SEC-07",
+    "category": "sector_specific",
+    "query": "Validate a direct-to-consumer meal-kit subscription using perishable ingredients.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Chef'd"],
+    "relevant_keywords": ["meal kit", "high costs", "food", "subscription"]
+  },
+  {
+    "id": "SEC-08",
+    "category": "sector_specific",
+    "query": "Analyze a network of EV battery-swap stations for passenger cars.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Better Place"],
+    "relevant_keywords": ["swappable batteries", "infrastructure", "Tesla", "buy-in"]
+  },
+  {
+    "id": "MET-01",
+    "category": "metaphorical_pitch",
+    "query": "Uber for robotic baristas: autonomous coffee kiosks that can be deployed anywhere.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Cafe X"],
+    "relevant_keywords": ["robotic coffee", "kiosk", "low adoption", "operational costs"]
+  },
+  {
+    "id": "MET-02",
+    "category": "metaphorical_pitch",
+    "query": "Tinder for closet clothing swaps: match people who want to exchange fashion items.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["99dresses"],
+    "relevant_keywords": ["fashion swapping", "retention", "clothing", "marketplace"]
+  },
+  {
+    "id": "MET-03",
+    "category": "metaphorical_pitch",
+    "query": "Robinhood for borrowers: a mobile marketplace for unsecured personal loans.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Avant"],
+    "relevant_keywords": ["personal loans", "defaults", "underwriting", "lending"]
+  },
+  {
+    "id": "MET-04",
+    "category": "metaphorical_pitch",
+    "query": "Duolingo for kids' mobile games: short playful lessons delivered through educational apps.",
+    "expected_route": "hybrid_rag",
+    "expected_names": ["Airy Labs"],
+    "relevant_keywords": ["educational mobile games", "kids", "product focus", "cash ran out"]
+  },
+  {
+    "id": "SQL-01",
+    "category": "metadata_analytics",
+    "query": "How many fintech startups failed due to Giants?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "relevant_keywords": ["finance and insurance", "Giants", "count"]
+  },
+  {
+    "id": "SQL-02",
+    "category": "metadata_analytics",
+    "query": "Which hardware or drone startups raised over $50M?",
+    "expected_route": "sql_analytics",
+    "expected_names": ["Airware", "Better Place", "GoPro Karma", "August Home"],
+    "relevant_keywords": ["manufacturing", "drone", "funding", "50000000"]
+  },
+  {
+    "id": "SQL-03",
+    "category": "metadata_analytics",
+    "query": "What is the average funding of failed healthcare startups?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "relevant_keywords": ["health care", "average", "funding"]
+  },
+  {
+    "id": "SQL-04",
+    "category": "metadata_analytics",
+    "query": "What are the top failure reasons in retail startups?",
+    "expected_route": "sql_analytics",
+    "expected_names": [],
+    "relevant_keywords": ["retail trade", "failure reasons", "distribution"]
+  },
+  {
+    "id": "WEB-01",
+    "category": "recent_or_out_of_domain",
+    "query": "What is the best-funded brand-new AI startup launched in 2026?",
+    "expected_route": "web_fallback",
+    "expected_names": [],
+    "relevant_keywords": ["2026", "new startup", "AI", "funding"]
+  },
+  {
+    "id": "WEB-02",
+    "category": "recent_or_out_of_domain",
+    "query": "Summarize 2025 regulations affecting commercial drone delivery companies.",
+    "expected_route": "web_fallback",
+    "expected_names": [],
+    "relevant_keywords": ["2025", "regulations", "commercial drone", "delivery"]
+  },
+  {
+    "id": "WEB-03",
+    "category": "recent_or_out_of_domain",
+    "query": "Who are the current 2026 competitors for AI pediatric asthma-monitoring apps?",
+    "expected_route": "web_fallback",
+    "expected_names": [],
+    "relevant_keywords": ["2026", "current competitors", "AI", "pediatric asthma"]
+  },
+  {
+    "id": "WEB-04",
+    "category": "recent_or_out_of_domain",
+    "query": "Find the latest 2025 quantum-computing startup shutdowns and explain why they closed.",
+    "expected_route": "web_fallback",
+    "expected_names": [],
+    "relevant_keywords": ["2025", "quantum computing", "startup shutdown", "latest"]
+  }
+]

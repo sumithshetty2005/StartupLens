@@ -43,10 +43,13 @@ const failureTabs = {
 interface LandingPageProps {
     onStart: () => void;
     onStartAsGuest: () => void;
+    onRegister: () => void;
+    openSignInRequest: boolean;
+    onSignInRequestHandled: () => void;
     user: any;
 }
 
-const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, user }) => {
+const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, onRegister, openSignInRequest, onSignInRequestHandled, user }) => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [agentStep, setAgentStep] = useState(0);
     const [billingCycle, setBillingCycle] = useState<'monthly' | 'annually'>('monthly');
@@ -59,10 +62,16 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, user
     const [showAuthModal, setShowAuthModal] = useState(false);
     const [authEmail, setAuthEmail] = useState('');
     const [authPassword, setAuthPassword] = useState('');
-    const [isSignUp, setIsSignUp] = useState(false);
     const [authError, setAuthError] = useState('');
     const [authLoading, setAuthLoading] = useState(false);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+
+    useEffect(() => {
+        if (!openSignInRequest) return;
+        setAuthError('');
+        setShowAuthModal(true);
+        onSignInRequestHandled();
+    }, [openSignInRequest, onSignInRequestHandled]);
 
     const handleStartClick = () => {
         if (user) {
@@ -78,26 +87,30 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, user
         setAuthLoading(true);
         setAuthError('');
         try {
-            if (isSignUp) {
-                const { error, data } = await supabase.auth.signUp({
-                    email: authEmail,
-                    password: authPassword,
-                });
-                if (error) throw error;
-                if (data.user && data.session === null) {
-                    setAuthError('Sign up successful! Please check your email for the confirmation link.');
-                }
-            } else {
-                const { error } = await supabase.auth.signInWithPassword({
-                    email: authEmail,
-                    password: authPassword,
-                });
-                if (error) throw error;
-            }
+            const { error } = await supabase.auth.signInWithPassword({
+                email: authEmail,
+                password: authPassword,
+            });
+            if (error) throw error;
         } catch (err: any) {
             console.error(err);
             setAuthError(err.message || 'Authentication failed.');
         } finally {
+            setAuthLoading(false);
+        }
+    };
+
+    const handleOAuthSignIn = async (provider: 'google' | 'github') => {
+        setAuthLoading(true);
+        setAuthError('');
+        try {
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider,
+                options: { redirectTo: window.location.origin },
+            });
+            if (error) throw error;
+        } catch (err: any) {
+            setAuthError(err.message || `Could not sign in with ${provider}.`);
             setAuthLoading(false);
         }
     };
@@ -1097,6 +1110,15 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, user
                                 <div className="flex-grow border-t border-gray-200"></div>
                             </div>
 
+                            <div className="grid grid-cols-2 gap-3">
+                                <button type="button" disabled={authLoading} onClick={() => void handleOAuthSignIn('google')} className="border border-[#C0C0C0] px-3 py-2.5 text-xs font-bold text-[#111827] hover:border-[#111827] disabled:opacity-50">
+                                    Continue with Google
+                                </button>
+                                <button type="button" disabled={authLoading} onClick={() => void handleOAuthSignIn('github')} className="border border-[#C0C0C0] px-3 py-2.5 text-xs font-bold text-[#111827] hover:border-[#111827] disabled:opacity-50">
+                                    Continue with GitHub
+                                </button>
+                            </div>
+
                             {/* Option 3: Email + Password Form */}
                             <form onSubmit={handleEmailAuth} className="space-y-3 pt-1">
                                 <div>
@@ -1127,17 +1149,21 @@ const LandingPage: React.FC<LandingPageProps> = ({ onStart, onStartAsGuest, user
                                     disabled={authLoading}
                                     className="w-full flex items-center justify-center gap-2 py-2.5 bg-black hover:bg-neutral-950 text-white transition-colors text-xs font-bold uppercase tracking-wider font-mono rounded-none mt-4 border border-black"
                                 >
-                                    {authLoading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : (isSignUp ? 'Create Account' : 'Sign In')}
+                                    {authLoading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : 'Sign In'}
                                 </button>
                             </form>
 
                             {/* Switcher link */}
                             <div className="text-center pt-2">
                                 <button
-                                    onClick={() => { setIsSignUp(!isSignUp); setAuthError(''); }}
+                                    onClick={() => {
+                                        setShowAuthModal(false);
+                                        onRegister();
+                                        setAuthError('');
+                                    }}
                                     className="text-[10px] text-[#4B5563] hover:text-[#111827] underline tracking-wide font-mono"
                                 >
-                                    {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create one"}
+                                    Don't have an account? Create one
                                 </button>
                             </div>
                         </div>
