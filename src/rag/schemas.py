@@ -48,6 +48,8 @@ class GhostTownStartup(BaseModel):
     peak_funding: str = "N/A"
     failure_analysis: str = "N/A"
     learnings: str = "N/A"
+    primary_trap: str = ""
+    mitigation_steps: list[str] = Field(default_factory=list)
     source: str = ""
     hybrid_score: float = 0.0
     similarity_percentage: int = 50

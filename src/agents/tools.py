@@ -10,7 +10,7 @@ from google import genai
 from google.genai import types
 from langchain_groq import ChatGroq
 
-from src.agents.schemas import MarketSizing, ResearchOutput
+from src.agents.schemas import FailedStartupItem, MarketSizing, ResearchOutput
 from src.rag.config import settings
 from src.rag.groq import get_groq_api_keys, invoke_groq_with_rotation
 
@@ -241,6 +241,119 @@ def _normalize_crag_startup(item: dict) -> dict:
     return startup
 
 
+def _derive_primary_trap(startup: dict, allow_explicit: bool = True) -> str:
+    explicit = str(startup.get("primary_trap") or "").strip()
+    source = str(startup.get("source") or startup.get("source_file") or "")
+    is_tabular = "tabular dataset" in source.casefold() or bool(re.search(r"\.csv\b", source, re.IGNORECASE))
+    if explicit and not is_tabular and allow_explicit:
+        return explicit[:80]
+
+    failures = startup.get("failure_analysis") or _failure_bullets(startup)
+    top_failure = failures[0] if isinstance(failures, list) and failures else str(failures)
+    signal = f"{startup.get('learnings', '')} {top_failure}".casefold()
+    if any(term in signal for term in ("winner take all", "winners take all", "network effect", "dominant leader", "lost to", "market leader")):
+        return "Winners Take All"
+    if any(term in signal for term in ("platform dependency", "platform dependence", "platform policy", "platform changes", "single platform")):
+        return "Platform Dependency"
+    if any(term in signal for term in ("premature scaling", "scaled too quickly", "expanded too quickly", "overexpansion", "grew too fast", "rapid expansion")):
+        return "Premature Scaling"
+    if any(term in signal for term in ("unit economics", "cash burn", "high operational cost", "operational cost", "acquisition cost", "unsustainable cost", "poor margins", "unprofitable", "monetization")):
+        return "Unit Economics Breakdown"
+    if any(term in signal for term in ("poor market fit", "product-market fit", "market fit", "low adoption", "low demand", "no demand", "weak adoption", "users did not")):
+        return "Weak Product-Market Fit"
+    if any(term in signal for term in ("competition", "competitive", "incumbent", "competitor", "crowded market", "giants")):
+        return "Competitive Entrenchment"
+    if any(term in signal for term in ("acquisition stagnation", "customer acquisition", "distribution channel", "could not acquire users")):
+        return "Acquisition and Distribution Gap"
+    if any(term in signal for term in ("trust", "fraud", "safety", "quality control", "regulatory", "compliance")):
+        return "Trust and Execution Risk"
+    return "Unvalidated Market Assumptions"
+
+
+def _synthesize_mitigation_steps(idea: str, industry: str, primary_trap: str) -> list[str]:
+    concept = " ".join((idea or "the startup concept").split())
+    if len(concept) > 90:
+        concept = concept[:87].rsplit(" ", 1)[0] + "…"
+    market = (industry or "target").strip()
+    focus = f"{concept} in {market}" if market else concept
+
+    playbooks = {
+        "Winners Take All": [
+            f"Concentrate {focus} in one customer segment or geography until customers and partners create a clear local advantage.",
+            "Track repeat use, retention, and partner density by cohort; expand only after agreed go/no-go thresholds are met.",
+            "Build a defensible wedge through owned relationships, differentiated supply, or proprietary workflow data before broad expansion.",
+        ],
+        "Premature Scaling": [
+            f"Run {focus} as a focused pilot; hold new regions, features, and permanent hires until the core use case repeats reliably.",
+            "Release marketing and hiring spend in stages tied to activation, retention, and customer-acquisition payback targets.",
+            "Review churn and failed onboarding weekly, fix the largest activation barrier, and recheck unit economics before each expansion.",
+        ],
+        "Unit Economics Breakdown": [
+            f"Model per-customer contribution margin for {focus}, including fulfillment, support, incentives, and refunds before setting price.",
+            "Set a maximum acquisition cost and payback window; pause channels that miss the pre-agreed cohort targets.",
+            "Validate willingness to pay with a small paid pilot before committing to inventory, subsidies, or fixed operating costs.",
+        ],
+        "Weak Product-Market Fit": [
+            f"Test the core job for {focus} with target customers through interviews and a small paid or concierge pilot before broad build-out.",
+            "Measure activation, repeat use, and retention by cohort; interview users who stop and fix the clearest value or onboarding gap.",
+            "Freeze nonessential features and expansion until customers repeatedly use the core offer and show willingness to pay.",
+        ],
+        "Competitive Entrenchment": [
+            f"Narrow {focus} to an underserved segment with a specific unmet job, rather than matching incumbents feature for feature.",
+            "Run a side-by-side pilot against the leading alternative and require a measurable customer outcome before scaling spend.",
+            "Secure a focused distribution channel or partnership and prove retention there before entering a broad head-to-head market.",
+        ],
+        "Platform Dependency": [
+            f"Keep direct customer relationships and consented customer data for {focus}; do not let one platform own the full funnel.",
+            "Build a second acquisition and distribution path, and document a manual fallback for platform policy or API changes.",
+            "Track leads and revenue concentration by platform, then set a cap and diversify before the largest source becomes critical.",
+        ],
+        "Acquisition and Distribution Gap": [
+            f"Test two repeatable acquisition channels for {focus} with a narrow {industry or 'target customer'} segment before adding reach.",
+            "Measure qualified activation and retention by channel, not clicks; pause sources that fail the pre-set payback target.",
+            "Build one owned distribution loop through referrals, partners, or direct customer relationships before increasing paid spend.",
+        ],
+        "Trust and Execution Risk": [
+            f"Pilot {focus} with explicit service, safety, and quality standards that customers can verify before rollout.",
+            "Assign an owner and weekly review to each critical operational or compliance control; log exceptions and close them promptly.",
+            "Expand only after the pilot meets agreed customer trust, service reliability, and compliance targets across multiple cohorts.",
+        ],
+    }
+    return playbooks.get(primary_trap, [
+        f"Test the riskiest assumption behind {focus} with customer interviews and a small paid pilot before committing major spend.",
+        "Translate the failure lesson into one measurable weekly guardrail for retention, cash, or service quality and assign an owner.",
+        "Set written go/no-go thresholds in advance; pause expansion when the evidence misses them and revise the offer with customers.",
+    ])
+
+
+def _survival_playbook(startup: dict, idea: str, industry: str) -> dict:
+    source = str(startup.get("source") or startup.get("source_file") or "")
+    is_tabular = "tabular dataset" in source.casefold() or bool(re.search(r"\.csv\b", source, re.IGNORECASE))
+    generated_steps = startup.get("mitigation_steps")
+    if isinstance(generated_steps, str):
+        generated_steps = [generated_steps]
+    if not isinstance(generated_steps, list):
+        generated_steps = []
+    generated_steps = list(dict.fromkeys(step.strip() for step in (generated_steps or []) if isinstance(step, str) and step.strip()))
+    primary_trap = _derive_primary_trap(startup, allow_explicit=not is_tabular and len(generated_steps) >= 3)
+
+    if is_tabular:
+        steps = _synthesize_mitigation_steps(idea, industry, primary_trap)
+    else:
+        steps = list(dict.fromkeys(generated_steps))[:3]
+        for step in _synthesize_mitigation_steps(idea, industry, primary_trap):
+            if len(steps) >= 3:
+                break
+            if step not in steps:
+                steps.append(step)
+
+    validated = FailedStartupItem.model_validate({
+        "primary_trap": primary_trap,
+        "mitigation_steps": steps,
+    })
+    return validated.model_dump()
+
+
 def _contrarian_from_failures(startups: list[dict], candidate: object) -> dict[str, str]:
     reasons = [reason for startup in startups for reason in _failure_bullets(startup)]
     evidence = "; ".join(dict.fromkeys(reasons))
@@ -280,6 +393,8 @@ async def crag_postmortem_tool(idea: str, industry: str) -> dict:
         for item in (result.get("startups") or [])
         if isinstance(item, dict)
     ]
+    for startup in startups:
+        startup.update(_survival_playbook(startup, idea, industry))
     risk_graph = result.get("risk_graph") if isinstance(result.get("risk_graph"), dict) else {}
     synthesis = result.get("synthesis") if isinstance(result.get("synthesis"), dict) else {}
     contrarian_candidate = synthesis.get("contrarian_take") or result.get("contrarian_take")

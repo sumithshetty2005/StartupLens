@@ -37,6 +37,13 @@ class ResearchOutput(StrictModel):
     market_sizing: MarketSizing
 
 
+class FailedStartupItem(StrictModel):
+    """Required survival-playbook fields for each historical failure card."""
+
+    primary_trap: str = Field(min_length=1)
+    mitigation_steps: list[Annotated[str, Field(min_length=1)]] = Field(min_length=3, max_length=3)
+
+
 class ViabilitySubScores(StrictModel):
     """Founder-favorable scores from 0 to 100 for each dimension."""
 

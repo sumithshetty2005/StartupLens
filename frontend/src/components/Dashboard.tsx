@@ -360,13 +360,66 @@ const normalizeFailedStartupsData = (value: unknown): JsonRecord | null => {
     };
 };
 
-const findSharedConceptTerms = (concept: string, startup: JsonRecord): string[] => {
-    const ignored = new Set(['about', 'after', 'also', 'and', 'from', 'into', 'that', 'their', 'these', 'this', 'through', 'with', 'your', 'they', 'them', 'the', 'for', 'are', 'was', 'were', 'will', 'can', 'our', 'its', 'have', 'has', 'using', 'based']);
-    const words = (text: string) => text.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
-    const conceptTerms = new Set(words(concept).filter((word) => !ignored.has(word)));
-    const evidence = [startup.product_type, startup.sector, startup.learnings, ...asArray(startup.failure_analysis)]
-        .map((value) => asText(value, '')).join(' ');
-    return [...new Set(words(evidence).filter((word) => conceptTerms.has(word) && !ignored.has(word)))].slice(0, 5);
+const getSurvivalPlaybook = (startup: JsonRecord, idea: string, industry: string) => {
+    const learning = asText(startup.learnings, '');
+    const topFailure = asArray(startup.failure_analysis)[0] ?? '';
+    const signal = `${learning} ${asText(topFailure, '')}`.toLowerCase();
+    let primaryTrap = asText(startup.primary_trap, '').trim();
+    if (!primaryTrap) {
+        if (/winner take all|winners take all|network effect|lost to|market leader/.test(signal)) primaryTrap = 'Winners Take All';
+        else if (/platform depend|platform polic|single platform/.test(signal)) primaryTrap = 'Platform Dependency';
+        else if (/premature scal|scaled too quickly|expanded too quickly|overexpansion|grew too fast|rapid expansion/.test(signal)) primaryTrap = 'Premature Scaling';
+        else if (/unit economics|cash burn|operational cost|acquisition cost|poor margin|unprofitable|monetization/.test(signal)) primaryTrap = 'Unit Economics Breakdown';
+        else if (/poor market fit|product.market fit|low adoption|low demand|no demand|weak adoption/.test(signal)) primaryTrap = 'Weak Product-Market Fit';
+        else if (/competition|competitive|incumbent|competitor|crowded market|giants/.test(signal)) primaryTrap = 'Competitive Entrenchment';
+        else primaryTrap = 'Unvalidated Market Assumptions';
+    }
+
+    const concept = (idea.trim() || 'your startup concept').replace(/\s+/g, ' ').slice(0, 90);
+    const market = industry.trim() || 'target customers';
+    const fallbacks: Record<string, string[]> = {
+        'Winners Take All': [
+            `Focus ${concept} on one segment or geography until customers and partners create a clear local advantage.`,
+            'Track repeat use, retention, and partner density by cohort; expand only after pre-set go/no-go thresholds are met.',
+            'Build a defensible wedge through owned relationships, differentiated supply, or proprietary workflow data before broad expansion.',
+        ],
+        'Premature Scaling': [
+            `Pilot ${concept} with one ${market} segment; hold new regions, features, and permanent hires until the core use case repeats.`,
+            'Release marketing and hiring spend in stages tied to activation, retention, and customer-acquisition payback.',
+            'Review churn and failed onboarding weekly, fix the largest barrier, and recheck unit economics before expansion.',
+        ],
+        'Unit Economics Breakdown': [
+            `Model per-customer contribution margin for ${concept}, including fulfillment, support, incentives, and refunds before pricing.`,
+            'Set a maximum acquisition cost and payback window; pause channels that miss pre-agreed cohort targets.',
+            'Validate willingness to pay with a small paid pilot before committing to inventory, subsidies, or fixed operating costs.',
+        ],
+        'Weak Product-Market Fit': [
+            `Test the core job for ${concept} with ${market} through interviews and a small paid or concierge pilot.`,
+            'Measure activation, repeat use, and retention by cohort; interview users who stop and fix the clearest value or onboarding gap.',
+            'Freeze nonessential features and expansion until customers repeatedly use the core offer and show willingness to pay.',
+        ],
+        'Competitive Entrenchment': [
+            `Narrow ${concept} to an underserved ${market} segment with a specific unmet job instead of matching incumbents feature for feature.`,
+            'Run a side-by-side pilot against the leading alternative and require a measurable customer outcome before scaling spend.',
+            'Prove retention in a focused distribution channel or partnership before entering a broad head-to-head market.',
+        ],
+        'Platform Dependency': [
+            `Keep direct customer relationships and consented customer data for ${concept}; do not let one platform own the full funnel.`,
+            'Build a second acquisition and distribution path, with a manual fallback for platform policy or API changes.',
+            'Track leads and revenue by platform, set a concentration cap, and diversify before the largest source becomes critical.',
+        ],
+        'Unvalidated Market Assumptions': [
+            `Test the riskiest assumption behind ${concept} with customer interviews and a small paid pilot before major spend.`,
+            'Turn the failure lesson into a measurable weekly guardrail for retention, cash, or service quality and assign an owner.',
+            'Set written go/no-go thresholds in advance; pause expansion when evidence misses them and revise the offer with customers.',
+        ],
+    };
+    const defaults = fallbacks[primaryTrap] ?? fallbacks['Unvalidated Market Assumptions'];
+    const supplied = asArray(startup.mitigation_steps)
+        .filter((step): step is string => typeof step === 'string' && Boolean(step.trim()))
+        .map((step) => step.trim());
+    const mitigationSteps = [...new Set([...supplied, ...defaults])].slice(0, 3);
+    return { primaryTrap, mitigationSteps };
 };
 
 const readAnalysisSse = async (response: Response, onAgentStep: (node: string, status: string) => void): Promise<JsonRecord> => {
@@ -2053,7 +2106,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                 
                                 {/* Failed Startups Cards */}
                                 <div className="grid grid-cols-1 gap-6">
-                                    {startups.map((startup: any, i: number) => (
+                                    {startups.map((startup: any, i: number) => {
+                                        const playbook = getSurvivalPlaybook(asRecord(startup), idea, industry);
+                                        return (
                                          <div key={i} className="p-8 md:p-10 bg-white border border-black/10 transition-all duration-[350ms] ease-out shadow-none print-card flex flex-col gap-6 relative overflow-hidden group hover:translate-y-[-6px] hover:border-[#111827] min-h-[400px]">
                                              <div className="absolute top-0 left-0 w-full h-1 bg-[#111827] transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-[350ms]"></div>
                                              
@@ -2125,40 +2180,22 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                      </div>
                                                  </div>
 
-                                                 {/* Similarity Explanation / Feature Checklist */}
-                                                 <div className="bg-black/5 p-4 border border-black/10 h-[180px] overflow-y-auto flex flex-col justify-between space-y-4">
-                                                     <div>
-                                                         <span className="text-[10px] text-[#111827] uppercase tracking-brand font-bold block mb-2 font-mono">Concept Similarity Check</span>
-                                                         {startup.matched_features.length === 0 && startup.different_features.length === 0 && (
-                                                             <p className="text-xs text-black/60 leading-relaxed">
-                                                                 Shared concept terms: {findSharedConceptTerms(idea, startup).join(', ') || 'No clear shared terms found in the available descriptions.'}
-                                                             </p>
-                                                         )}
-                                                         <div className="space-y-2">
-                                                             {asArray(startup.matched_features ?? []).map((feat: string, idx: number) => (
-                                                                 <div key={idx} className="flex items-start space-x-2 text-xs text-emerald-800">
-                                                                     <span className="font-bold flex-shrink-0 text-emerald-600">✓</span>
-                                                                     <span className="font-medium">{feat.replace(/^[✓\s✗]+/, '')}</span>
-                                                                 </div>
-                                                             ))}
-                                                             {asArray(startup.different_features ?? []).map((feat: string, idx: number) => (
-                                                                 <div key={idx} className="flex items-start space-x-2 text-xs text-rose-800">
-                                                                     <span className="font-bold flex-shrink-0 text-rose-600">✗</span>
-                                                                     <span className="font-medium">{feat.replace(/^[✓\s✗]+/, '')}</span>
-                                                                 </div>
-                                                             ))}
+                                                 <div className="min-h-[220px] border border-emerald-700/20 bg-emerald-50/30 p-4 flex flex-col gap-4">
+                                                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-900/10 pb-3">
+                                                         <span className="text-[10px] text-[#111827] uppercase tracking-brand font-bold font-mono">How to Survive This Trap</span>
+                                                         <div className="flex flex-col items-end gap-1">
+                                                             <span className="text-[9px] text-black/50 uppercase tracking-wider font-mono">Primary Trap</span>
+                                                             <span className="border border-emerald-800/20 bg-white px-2 py-1 text-[10px] text-emerald-900 font-bold font-mono uppercase">{playbook.primaryTrap}</span>
                                                          </div>
                                                      </div>
-                                                     <div className="flex items-center justify-between text-[10px] text-black/55 font-mono">
-                                                         <span>Overall similarity score</span>
-                                                         <span>{startup.similarity_percentage}%</span>
-                                                     </div>
-                                                     <div className="w-full bg-black/10 h-1 rounded-none overflow-hidden">
-                                                         <div 
-                                                             className="bg-black/80 h-full" 
-                                                             style={{ width: `${startup.similarity_percentage || 50}%` }}
-                                                         ></div>
-                                                     </div>
+                                                     <ul className="space-y-3">
+                                                         {playbook.mitigationSteps.map((step: string, idx: number) => (
+                                                             <li key={idx} className="flex items-start gap-2.5 text-xs leading-relaxed text-[#1F2937]">
+                                                                 <span aria-hidden="true" className="mt-px flex-shrink-0 font-bold text-emerald-700">→</span>
+                                                                 <span>{step}</span>
+                                                             </li>
+                                                         ))}
+                                                     </ul>
                                                  </div>
                                              </div>
                                              
@@ -2176,7 +2213,8 @@ const Dashboard: React.FC<DashboardProps> = ({ onBack, user, isGuest, onLogout }
                                                 </div>
                                              </div>
                                          </div>
-                                     ))}
+                                        );
+                                    })}
                                   </div>
                                   
                                   {/* Startup Risk Graph Section */}

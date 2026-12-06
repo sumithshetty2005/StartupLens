@@ -60,7 +60,7 @@ _RISK_CATEGORIES = (
 _STARTUP_RESPONSE_KEYS = (
     "name", "sector", "years_of_operation", "product_type", "cash_burned", "peak_funding",
     "funding", "total_funding", "funding_usd", "how_much_raised_raw", "failure_analysis",
-    "failure_reasons", "cause", "summary", "learnings", "source", "hybrid_score",
+    "failure_reasons", "cause", "summary", "learnings", "primary_trap", "mitigation_steps", "source", "hybrid_score",
     "similarity_score", "score", "similarity_percentage", "matched_features", "different_features",
 )
 _SYNTHESIS_RESPONSE_KEYS = (
@@ -640,7 +640,11 @@ Use the SQL analytics result for aggregate questions; do not recalculate aggrega
 Return only a JSON object with exactly these top-level keys:
 startups, summary, is_fallback, confidence_level, hybrid_score, risk_graph, synthesis, local_references.
 Each startup object must contain name, sector, years_of_operation, product_type, cash_burned, peak_funding,
-failure_analysis, learnings, source, hybrid_score, similarity_percentage, matched_features, different_features.
+failure_analysis, learnings, source, hybrid_score, similarity_percentage, matched_features, different_features,
+primary_trap, and exactly three concise mitigation_steps. Infer the primary trap only from the supplied failure
+evidence. Make the mitigation steps practical guardrails tailored to the user query and failure mode; these are
+recommendations, not claims about the historical company. If the evidence is unclear, use "Unclear from sources"
+as the trap and still provide three cautious, testable guardrails.
 Synthesis must contain competitor_summary, historical_failure_patterns, market_saturation_analysis,
 opportunity_analysis, risk_analysis, recommendation, and contrarian_take with consensus and reality.
 Risk_graph must contain clusters and summary. Keep the supplied retrieved startup fields accurate.
@@ -660,6 +664,19 @@ Return no more than 3 startup cards.
     try:
         response = invoke_groq(prompt, api_key, temperature=0.1)
         generated = robust_parse_json(str(response.content))
+        generated_cards = generated.get("startups")
+        if isinstance(generated_cards, list):
+            generated_by_name = {
+                str(item.get("name", "")).casefold(): item
+                for item in generated_cards
+                if isinstance(item, dict) and item.get("name")
+            }
+            for startup in startup_cards:
+                playbook = generated_by_name.get(str(startup.get("name", "")).casefold(), {})
+                if playbook.get("primary_trap"):
+                    startup["primary_trap"] = playbook["primary_trap"]
+                if isinstance(playbook.get("mitigation_steps"), list):
+                    startup["mitigation_steps"] = playbook["mitigation_steps"]
         if analytics is None and isinstance(generated.get("summary"), str) and generated["summary"].strip():
             summary = generated["summary"].strip()
         if isinstance(generated.get("synthesis"), dict):
